@@ -1,7 +1,55 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+
 import { allPlaylistTracks } from "@/data/playlists";
 import { useNowPlaying } from "@/features/music/hooks/use-now-playing";
 import { isNowPlayingMatch } from "@/features/music/lib/match";
 import { cn } from "@/lib/utils";
+
+/** Pan speed in px/s; the pauses at each end add to the cycle length. */
+const MARQUEE_SPEED_PX_PER_S = 30;
+
+/**
+ * Single line that pans left to show its overflowing end, pauses, and pans back.
+ * Static when the text fits; scrollable by hand instead under reduced motion.
+ */
+function Marquee({ children }: { children: ReactNode }) {
+  const viewportRef = useRef<HTMLSpanElement>(null);
+  const contentRef = useRef<HTMLSpanElement>(null);
+  const [overflow, setOverflow] = useState(0);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) {
+      return undefined;
+    }
+    const measure = () => setOverflow(Math.max(0, content.scrollWidth - viewport.clientWidth));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  // The pan takes 70% of the keyframes; the other 30% is the pause at each end.
+  // SAFETY: React passes `--*` custom properties through to the DOM; CSSProperties just doesn't list them.
+  const style = {
+    "--marquee-shift": `-${overflow}px`,
+    "--marquee-duration": `${Math.max(3, overflow / MARQUEE_SPEED_PX_PER_S / 0.7)}s`,
+  } as CSSProperties;
+
+  return (
+    <span ref={viewportRef} className="now-playing-marquee">
+      <span
+        ref={contentRef}
+        data-overflowing={overflow > 0 || undefined}
+        style={overflow > 0 ? style : undefined}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
 
 /**
  * Sticky Last.fm strip that mirrors `SiteHeader` gutters and branding width.
@@ -125,15 +173,24 @@ export function NowPlayingBar() {
                 )}
 
                 <div className="min-w-0 flex-1">
+                  {/* Mobile: one line that pans back and forth so the whole track, artist and album are readable. */}
                   <TitleLink
                     {...(trackUrl ? { href: trackUrl, target: "_blank", rel: "noreferrer" } : {})}
-                    className="block truncate text-sm leading-none font-semibold text-foreground"
+                    className="block text-sm leading-5 font-semibold text-foreground sm:hidden"
+                  >
+                    <Marquee>
+                      {displayTitle}
+                      <span className="font-normal text-muted-foreground">
+                        {displayArtist ? ` · ${displayArtist}` : ""}
+                        {displayAlbum ? ` · ${displayAlbum}` : ""}
+                      </span>
+                    </Marquee>
+                  </TitleLink>
+                  <TitleLink
+                    {...(trackUrl ? { href: trackUrl, target: "_blank", rel: "noreferrer" } : {})}
+                    className="hidden truncate text-sm leading-none font-semibold text-foreground sm:block"
                   >
                     {displayTitle}
-                    <span className="font-normal text-muted-foreground sm:hidden">
-                      {displayArtist ? ` · ${displayArtist}` : ""}
-                      {displayAlbum ? ` · ${displayAlbum}` : ""}
-                    </span>
                   </TitleLink>
                   <div className="mt-0.5 hidden truncate text-xs leading-none text-muted-foreground sm:block">
                     {displayArtist}

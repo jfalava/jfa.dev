@@ -24,6 +24,43 @@
     background: color-mix(in oklch, var(--foreground) 18%, transparent);
   }
 
+  /* Mobile now-playing line: pans to its end and back (see `Marquee` in now-playing-bar.tsx). */
+  .now-playing-marquee {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .now-playing-marquee > span {
+    display: inline-block;
+  }
+
+  .now-playing-marquee > span[data-overflowing] {
+    animation: now-playing-marquee var(--marquee-duration) ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .now-playing-marquee {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .now-playing-marquee > span[data-overflowing] {
+      animation: none;
+    }
+  }
+
+  @keyframes now-playing-marquee {
+    0%,
+    15% {
+      transform: translateX(0);
+    }
+    85%,
+    100% {
+      transform: translateX(var(--marquee-shift));
+    }
+  }
+
   /* Subtle blueprint grid behind component previews. */
   .preview-grid {
     background-image:
