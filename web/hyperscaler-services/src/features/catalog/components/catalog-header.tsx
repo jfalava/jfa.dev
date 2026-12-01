@@ -3,7 +3,7 @@ import { webPackages } from "@jfa.dev/common/web-packages";
 import { X } from "lucide-react";
 
 import { ServiceSearchPalette } from "@/components/service-search-palette";
-import { importServices } from "@/data/services";
+import type { importServices } from "@/data/services";
 import type { PageTranslations } from "@/features/catalog/lib/translations";
 import type { ServiceSearchIndex } from "@/lib/service-search";
 

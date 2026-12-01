@@ -207,8 +207,8 @@ export function createLocalDataSection(manager: UserManager): SettingsSectionRow
     ),
     description: (
       <fbt desc="Explains what clearing local data removes in user settings">
-        Remove local lists, this browser's identity, and Keweke's stored browser data. Remote lists
-        are not deleted.
+        Remove local lists, this browser&apos;s identity, and Keweke&apos;s stored browser data.
+        Remote lists are not deleted.
       </fbt>
     ),
     content: (

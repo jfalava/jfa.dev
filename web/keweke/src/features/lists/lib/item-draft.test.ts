@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { hasItemDraftErrors, validateItemDraft, type ItemDraft } from "./item-draft";
+import { hasItemDraftErrors, validateItemDraft } from "./item-draft";
+import type { ItemDraft } from "./item-draft";
 
 const VALID_DRAFT: ItemDraft = {
   name: "Microwave popcorn",

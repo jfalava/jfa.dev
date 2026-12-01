@@ -1,10 +1,7 @@
 import { userListsSigningPayload } from "@jfa.dev/common/crypto";
 
-import {
-  ensureLocalIdentity,
-  signLocalPayload,
-  type LocalIdentity,
-} from "@/features/auth/lib/local-identity";
+import { ensureLocalIdentity, signLocalPayload } from "@/features/auth/lib/local-identity";
+import type { LocalIdentity } from "@/features/auth/lib/local-identity";
 import { getUserLists } from "@/features/auth/server/users";
 import { saveRemoteLists } from "@/features/lists/lib/local-list-store";
 

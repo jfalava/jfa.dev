@@ -34,11 +34,16 @@ export function SonnerSection() {
           <Button
             variant="outline"
             onPress={() =>
-              toast.promise(new Promise((resolve) => setTimeout(resolve, 1200)), {
-                loading: "Saving list…",
-                success: "Saved Weekend groceries.",
-                error: "Could not save.",
-              })
+              toast.promise(
+                new Promise((resolve) => {
+                  setTimeout(resolve, 1200);
+                }),
+                {
+                  loading: "Saving list…",
+                  success: "Saved Weekend groceries.",
+                  error: "Could not save.",
+                },
+              )
             }
           >
             Promise

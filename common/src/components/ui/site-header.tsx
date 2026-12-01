@@ -7,7 +7,8 @@ import { Kbd, KbdGroup } from "./kbd";
 import { ThemeToggle } from "./theme-toggle";
 
 import { ArrowUpRight, ChevronDown, Home } from "lucide-react";
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Menu as MenuPrimitive, Popover as PopoverPrimitive } from "react-aria-components";
 
 export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "title"> {
@@ -26,7 +27,7 @@ export interface SiteHeaderProps extends Omit<ComponentProps<"header">, "title">
    * The web packages offered by the brand switcher. When provided, the brand
    * title becomes a dropdown listing every package with its mounted routes.
    */
-  packages?: WebPackage[];
+  packages?: Array<WebPackage>;
   /**
    * When set, the package with this mount path is excluded from the brand
    * switcher dropdown — the current package should not link to itself.
@@ -202,7 +203,7 @@ function GitHubMark({ className }: { className?: string }) {
 interface PackageSwitcherProps {
   ariaLabel: string;
   githubHref?: string;
-  packages: WebPackage[];
+  packages: Array<WebPackage>;
   subtitle?: ReactNode;
   title: string;
   titleSmol: string;

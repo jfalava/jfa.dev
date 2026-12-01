@@ -1,3 +1,5 @@
+// The guard's whole job is to wrap Alchemy's effect/http HttpClient, which Effect marks unstable.
+// @effect-diagnostics unstableApiUsage:off
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";

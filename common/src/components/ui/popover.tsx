@@ -1,18 +1,27 @@
-// oxlint-disable typescript/no-explicit-any, typescript/no-unsafe-assignment -- popover wraps DialogTrigger with passthrough any props for compat
 "use client";
 
 import { cn } from "../../lib/utils";
 
+import type * as React from "react";
 import {
   Button as AriaButton,
   Dialog as AriaDialog,
   DialogTrigger as AriaDialogTrigger,
   Popover as AriaPopover,
 } from "react-aria-components";
+import type {
+  ButtonProps as AriaButtonProps,
+  DialogTriggerProps as AriaDialogTriggerProps,
+  PopoverProps as AriaPopoverProps,
+} from "react-aria-components";
 
-// oxlint-disable-next-line typescript/no-explicit-any -- Popover wraps DialogTrigger which has complex ChildrenOrFunction types
-export function Popover(props: any) {
-  const { open, isOpen, onOpenChange, children, ...rest } = props;
+export function Popover({
+  open,
+  isOpen,
+  onOpenChange,
+  children,
+  ...rest
+}: AriaDialogTriggerProps & { open?: boolean }) {
   const isOpenValue = isOpen ?? open;
   return (
     <AriaDialogTrigger
@@ -26,8 +35,11 @@ export function Popover(props: any) {
   );
 }
 
-// oxlint-disable-next-line typescript/no-explicit-any -- PopoverTrigger passes props through to the React Aria Button
-export function PopoverTrigger({ className, children, ...props }: any) {
+export function PopoverTrigger({
+  className,
+  children,
+  ...props
+}: Omit<AriaButtonProps, "className"> & { className?: string }) {
   return (
     <AriaButton
       data-slot="popover-trigger"
@@ -42,14 +54,18 @@ export function PopoverTrigger({ className, children, ...props }: any) {
   );
 }
 
-// oxlint-disable-next-line typescript/no-explicit-any -- PopoverContent wraps AriaPopover with passthrough props
 export function PopoverContent({
   className,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...props
-}: any) {
+}: Omit<AriaPopoverProps, "className" | "children"> & {
+  className?: string;
+  children?: React.ReactNode;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+}) {
   return (
     <AriaPopover
       data-slot="popover-content"

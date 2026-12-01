@@ -2,7 +2,7 @@ import { fbs } from "fbtee";
 
 import type { ListView } from "@/features/lists/lib/list-view";
 
-const tabs: readonly { id: ListView }[] = [{ id: "list" }, { id: "inventory" }];
+const tabs: ReadonlyArray<{ id: ListView }> = [{ id: "list" }, { id: "inventory" }];
 
 function tabLabel(view: ListView): string {
   return view === "list"

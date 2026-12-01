@@ -1,4 +1,5 @@
-import { useTheme, type ThemeMode } from "../../hooks/use-theme";
+import { useTheme } from "../../hooks/use-theme";
+import type { ThemeMode } from "../../hooks/use-theme";
 
 import { Button } from "./button";
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu";

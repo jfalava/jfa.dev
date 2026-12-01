@@ -1,4 +1,5 @@
 import { Button, Input } from "@jfa.dev/common/ui";
+import * as Match from "effect/Match";
 import { fbs } from "fbtee";
 import { Check, Shield, Smartphone } from "lucide-react";
 
@@ -158,26 +159,32 @@ export function createPairingSection(manager: UserManager): SettingsSectionRow {
               {manager.pairingCode}
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              {manager.pairingStatus?.status === "pending" ? (
-                <fbt desc="Pairing code status while waiting for another device to approve it">
-                  Waiting for approval on your other device…
-                </fbt>
-              ) : manager.pairingStatus?.status === "approved" ? (
-                <fbt desc="Pairing code status after another device approved it">
-                  Device approved! Ready to connect.
-                </fbt>
-              ) : manager.pairingStatus?.status === "expired" ? (
-                <fbt desc="Pairing code status after the code expired">
-                  Pairing code has expired. Please create a new one.
-                </fbt>
-              ) : manager.pairingStatus?.status === "missing" ? (
-                <fbt desc="Pairing code status when the server no longer knows the code">
-                  Pairing code is unavailable or expired.
-                </fbt>
-              ) : (
-                <fbt desc="Pairing code status while the first status check is running">
-                  Checking pairing status…
-                </fbt>
+              {Match.value(manager.pairingStatus?.status).pipe(
+                Match.when("pending", () => (
+                  <fbt desc="Pairing code status while waiting for another device to approve it">
+                    Waiting for approval on your other device…
+                  </fbt>
+                )),
+                Match.when("approved", () => (
+                  <fbt desc="Pairing code status after another device approved it">
+                    Device approved! Ready to connect.
+                  </fbt>
+                )),
+                Match.when("expired", () => (
+                  <fbt desc="Pairing code status after the code expired">
+                    Pairing code has expired. Please create a new one.
+                  </fbt>
+                )),
+                Match.when("missing", () => (
+                  <fbt desc="Pairing code status when the server no longer knows the code">
+                    Pairing code is unavailable or expired.
+                  </fbt>
+                )),
+                Match.orElse(() => (
+                  <fbt desc="Pairing code status while the first status check is running">
+                    Checking pairing status…
+                  </fbt>
+                )),
               )}
             </p>
             {manager.pairingStatus?.status === "approved" ? (

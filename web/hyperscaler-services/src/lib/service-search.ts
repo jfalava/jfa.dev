@@ -1,6 +1,8 @@
-import Fuse, { type FuseIndex, type IFuseOptions } from "fuse.js";
+import Fuse from "fuse.js";
+import type { FuseIndex, IFuseOptions } from "fuse.js";
 
-import { serviceProviders, type ServiceMapping, type ServiceProvider } from "@/data/services";
+import { serviceProviders } from "@/data/services";
+import type { ServiceMapping, ServiceProvider } from "@/data/services";
 
 export type ServiceSearchScope = "service" | "provider" | "category" | "description";
 type SearchScope = ServiceSearchScope;
@@ -9,11 +11,11 @@ type SearchFieldKind = SearchScope | "alias";
 export interface SearchField {
   kind: SearchFieldKind;
   normalizedText: string;
-  tokens: readonly string[];
+  tokens: ReadonlyArray<string>;
 }
 
 interface IndexedService {
-  fields: readonly SearchField[];
+  fields: ReadonlyArray<SearchField>;
   service: ServiceMapping;
   sourceIndex: number;
 }
@@ -30,20 +32,20 @@ export interface FuzzySearchDocument {
 
 /** An immutable, reusable search index for the static service catalog. */
 export interface ServiceSearchIndex {
-  entries: readonly IndexedService[];
+  entries: ReadonlyArray<IndexedService>;
   fuzzyIndex: Fuse<FuzzySearchDocument>;
 }
 
 /** JSON-safe search data generated from the static catalog during the build. */
 export interface SerializedServiceSearchIndex {
-  fieldsByService: readonly (readonly SearchField[])[];
-  fuzzyDocuments: readonly FuzzySearchDocument[];
+  fieldsByService: ReadonlyArray<ReadonlyArray<SearchField>>;
+  fuzzyDocuments: ReadonlyArray<FuzzySearchDocument>;
   fuseIndex: ReturnType<FuseIndex<FuzzySearchDocument>["toJSON"]>;
 }
 
 /** A ranked service result returned by the catalog search engine. */
 export interface ServiceSearchResult {
-  matchedTerms: readonly string[];
+  matchedTerms: ReadonlyArray<string>;
   score: number;
   service: ServiceMapping;
 }
@@ -68,7 +70,7 @@ const fuzzySearchOptions: IFuseOptions<FuzzySearchDocument> = {
   threshold: fuzzyMatchThreshold,
 };
 
-const searchAliases = new Map<string, readonly string[]>([
+const searchAliases = new Map<string, ReadonlyArray<string>>([
   ["aks", ["kubernetes", "k8s"]],
   ["cloud functions", ["serverless", "faas"]],
   ["cloud run gke", ["kubernetes", "k8s"]],
@@ -98,20 +100,20 @@ const searchScopeAliases = new Map<string, SearchScope>([
 function normalizeSearchText(value: string): string {
   return value
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
-function tokenize(value: string): readonly string[] {
+function tokenize(value: string): ReadonlyArray<string> {
   return value ? value.split(" ") : [];
 }
 
 /** Parsed scope and terms from a service search query. */
 export interface ParsedServiceSearchQuery {
   normalizedQuery: string;
-  queryTokens: readonly string[];
+  queryTokens: ReadonlyArray<string>;
   scope?: SearchScope;
 }
 
@@ -119,7 +121,8 @@ export interface ParsedServiceSearchQuery {
 export function parseServiceSearchQuery(query: string): ParsedServiceSearchQuery {
   const trimmedQuery = query.trim();
   const scopeMatch = trimmedQuery.match(/^([a-z]+):\s*/i);
-  const scope = scopeMatch ? searchScopeAliases.get(scopeMatch[1].toLowerCase()) : undefined;
+  const scopeName = scopeMatch?.[1];
+  const scope = scopeName ? searchScopeAliases.get(scopeName.toLowerCase()) : undefined;
   const queryText = scope && scopeMatch ? trimmedQuery.slice(scopeMatch[0].length) : trimmedQuery;
   const normalizedQuery = normalizeSearchText(queryText);
 
@@ -157,8 +160,8 @@ function createSearchField(kind: SearchFieldKind, value: string): SearchField | 
   };
 }
 
-function createServiceFields(service: ServiceMapping): readonly SearchField[] {
-  const fields: SearchField[] = [];
+function createServiceFields(service: ServiceMapping): ReadonlyArray<SearchField> {
+  const fields: Array<SearchField> = [];
   const serviceNames = [
     ["AWS", service.aws],
     ["Azure", service.azure],
@@ -194,7 +197,7 @@ function createServiceFields(service: ServiceMapping): readonly SearchField[] {
 
 /** Generates the JSON-safe Fuse index consumed by the static catalog. */
 export function buildServiceSearchArtifact(
-  services: readonly ServiceMapping[],
+  services: ReadonlyArray<ServiceMapping>,
 ): SerializedServiceSearchIndex {
   const fieldsByService = services.map((service) => createServiceFields(service));
   const fuzzyDocuments = fieldsByService.flatMap((fields, sourceIndex) =>
@@ -210,7 +213,7 @@ export function buildServiceSearchArtifact(
 
 /** Hydrates the prebuilt static artifact without indexing catalog text in the browser. */
 export function hydrateServiceSearchIndex(
-  services: readonly ServiceMapping[],
+  services: ReadonlyArray<ServiceMapping>,
   artifact: SerializedServiceSearchIndex,
 ): ServiceSearchIndex {
   if (services.length !== artifact.fieldsByService.length) {
@@ -219,7 +222,7 @@ export function hydrateServiceSearchIndex(
 
   return {
     entries: services.map((service, sourceIndex) => ({
-      fields: artifact.fieldsByService[sourceIndex],
+      fields: artifact.fieldsByService[sourceIndex] ?? [],
       service,
       sourceIndex,
     })),
@@ -232,7 +235,9 @@ export function hydrateServiceSearchIndex(
 }
 
 /** Builds an in-memory index for callers searching an arbitrary, non-catalog data set. */
-export function buildServiceSearchIndex(services: readonly ServiceMapping[]): ServiceSearchIndex {
+export function buildServiceSearchIndex(
+  services: ReadonlyArray<ServiceMapping>,
+): ServiceSearchIndex {
   return hydrateServiceSearchIndex(services, buildServiceSearchArtifact(services));
 }
 
@@ -269,13 +274,21 @@ function getEditDistance(left: string, right: string): number {
     ),
   );
 
-  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+  // Every index read below is inside the (left.length + 1) x (right.length + 1) matrix.
+  const distanceAt = (leftIndex: number, rightIndex: number): number =>
+    distances[leftIndex]?.[rightIndex] ?? 0;
+
+  for (const [leftIndex, row] of distances.entries()) {
+    if (leftIndex === 0) {
+      continue;
+    }
+
     for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
       const substitutionCost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
-      distances[leftIndex][rightIndex] = Math.min(
-        distances[leftIndex - 1][rightIndex] + 1,
-        distances[leftIndex][rightIndex - 1] + 1,
-        distances[leftIndex - 1][rightIndex - 1] + substitutionCost,
+      row[rightIndex] = Math.min(
+        distanceAt(leftIndex - 1, rightIndex) + 1,
+        distanceAt(leftIndex, rightIndex - 1) + 1,
+        distanceAt(leftIndex - 1, rightIndex - 1) + substitutionCost,
       );
 
       if (
@@ -284,15 +297,15 @@ function getEditDistance(left: string, right: string): number {
         left[leftIndex - 1] === right[rightIndex - 2] &&
         left[leftIndex - 2] === right[rightIndex - 1]
       ) {
-        distances[leftIndex][rightIndex] = Math.min(
-          distances[leftIndex][rightIndex],
-          distances[leftIndex - 2][rightIndex - 2] + 1,
+        row[rightIndex] = Math.min(
+          distanceAt(leftIndex, rightIndex),
+          distanceAt(leftIndex - 2, rightIndex - 2) + 1,
         );
       }
     }
   }
 
-  return distances[left.length][right.length];
+  return distanceAt(left.length, right.length);
 }
 
 function getFuzzyMatchQuality(token: string, normalizedText: string): number {
@@ -348,7 +361,7 @@ function buildFuzzyTokenScores(
 function scoreEntry(
   entry: IndexedService,
   normalizedQuery: string,
-  queryTokens: readonly string[],
+  queryTokens: ReadonlyArray<string>,
   fuzzyTokenScores: ReadonlyMap<string, ReadonlyMap<number, number>>,
   scope?: SearchScope,
 ): number | null {
@@ -392,7 +405,7 @@ function compareSearchResults(left: ScoredSearchResult, right: ScoredSearchResul
 export function searchServiceIndex(
   index: ServiceSearchIndex,
   query: string,
-): readonly ServiceSearchResult[] {
+): ReadonlyArray<ServiceSearchResult> {
   const { normalizedQuery, queryTokens, scope } = parseServiceSearchQuery(query);
 
   if (queryTokens.length === 0) {
@@ -446,8 +459,8 @@ export function searchServiceIndex(
 
 /** Builds a temporary index and searches the supplied mappings in one operation. */
 export function searchServices(
-  services: readonly ServiceMapping[],
+  services: ReadonlyArray<ServiceMapping>,
   query: string,
-): readonly ServiceSearchResult[] {
+): ReadonlyArray<ServiceSearchResult> {
   return searchServiceIndex(buildServiceSearchIndex(services), query);
 }

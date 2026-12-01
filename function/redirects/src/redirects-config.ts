@@ -5,7 +5,7 @@ interface RedirectEntry {
   preserveSubdomain?: boolean;
 }
 
-export const redirects: RedirectEntry[] = [
+export const redirects: Array<RedirectEntry> = [
   { in: "jfalava.eu", out: "https://jfa.dev" },
   { in: "cv.jfalava.eu", out: "https://jfa.dev" },
   { in: "jfalava.ovh", out: "https://jfa.dev" },

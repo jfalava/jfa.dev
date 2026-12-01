@@ -1,16 +1,22 @@
 #!/usr/bin/env bun
+// oxlint-disable no-console -- CLI script: progress and failures are reported on stdout/stderr.
+import { createHmac, randomUUID } from "node:crypto";
 /**
  * Usage:
- *   bun run scripts/fetch-apple-playlist.ts                # writes JSON for every source
- *   bun run scripts/fetch-apple-playlist.ts --check        # exits 1 if any source is stale
- *   bun run scripts/fetch-apple-playlist.ts --only 20tracks
+ *   bun run fetch:music                # writes JSON for every source
+ *   bun run fetch:music --check        # exits 1 if any source is stale
+ *   bun run fetch:music --only 20tracks
  *
  * Add a playlist: append to `playlistSources`, run this script, then register the
  * generated JSON in `web/playlists/src/data/playlists.ts`.
  */
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createHmac, randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import * as Schema from "effect/Schema";
+
+import { playlistSnapshotSchema } from "../src/data/playlist-schema";
 
 type PlaylistSource = {
   /** File stem written to `src/data/<id>.json` and `public/data/<id>.json`. */
@@ -21,42 +27,36 @@ type PlaylistSource = {
   sourceUrl: string;
 };
 
-const playlistSources: readonly PlaylistSource[] = [
+const playlistSources: ReadonlyArray<PlaylistSource> = [
   {
     id: "20tracks",
     playlistId: "pl.u-9N9LL2eI2K5oXV",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/20tracks/pl.u-9N9LL2eI2K5oXV",
+    sourceUrl: "https://music.apple.com/es/playlist/20tracks/pl.u-9N9LL2eI2K5oXV",
   },
   {
     id: "replay-2025",
     playlistId: "pl.rp-dwRwS2ZlAVz",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/replay-2025/pl.rp-dwRwS2ZlAVz",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2025/pl.rp-dwRwS2ZlAVz",
   },
   {
     id: "replay-2024",
     playlistId: "pl.rp-Jxy4cLk5ZJ1",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/replay-2024/pl.rp-Jxy4cLk5ZJ1",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2024/pl.rp-Jxy4cLk5ZJ1",
   },
   {
     id: "replay-2023",
     playlistId: "pl.rp-M88vUndxbZY",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/replay-2023/pl.rp-M88vUndxbZY",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2023/pl.rp-M88vUndxbZY",
   },
   {
     id: "replay-2022",
     playlistId: "pl.rp-2ZZ3CW4oQX1",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/replay-2022/pl.rp-2ZZ3CW4oQX1",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2022/pl.rp-2ZZ3CW4oQX1",
   },
   {
     id: "replay-2021",
     playlistId: "pl.rp-4kkVtAOGN0L",
-    sourceUrl:
-      "https://music.apple.com/es/playlist/replay-2021/pl.rp-4kkVtAOGN0L",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2021/pl.rp-4kkVtAOGN0L",
   },
 ];
 
@@ -64,8 +64,8 @@ const ITUNES_LOOKUP_COUNTRY = "ES";
 
 function outPathsFor(id: string): readonly [string, string] {
   return [
-    resolve(import.meta.dirname, `../web/playlists/src/data/${id}.json`),
-    resolve(import.meta.dirname, `../web/playlists/public/data/${id}.json`),
+    resolve(import.meta.dirname, `../src/data/${id}.json`),
+    resolve(import.meta.dirname, `../public/data/${id}.json`),
   ] as const;
 }
 
@@ -98,7 +98,7 @@ type Snapshot = {
   title: string;
   subtitle: string | null;
   trackCount: number;
-  tracks: EnrichedTrack[];
+  tracks: Array<EnrichedTrack>;
 };
 
 async function fetchHtml(sourceUrl: string): Promise<string> {
@@ -116,73 +116,81 @@ async function fetchHtml(sourceUrl: string): Promise<string> {
   return res.text();
 }
 
-function extractSerializedServerData(html: string): unknown {
-  const re =
-    /<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/;
-  const m = re.exec(html);
-  if (!m) {
+// Apple's serialized-server-data is untrusted. These schemas cover only the fields
+// `parseTracks` reads; other sections and items stay `Unknown`.
+const storeAdamIdDescriptorSchema = Schema.Struct({
+  identifiers: Schema.Struct({ storeAdamID: Schema.String }),
+});
+
+const lockupLinkSchema = Schema.Struct({
+  title: Schema.optional(Schema.String),
+  segue: Schema.optional(
+    Schema.Struct({
+      destination: Schema.Struct({ contentDescriptor: storeAdamIdDescriptorSchema }),
+    }),
+  ),
+});
+
+const trackLockupSchema = Schema.Struct({
+  title: Schema.String,
+  tertiaryLinks: Schema.Array(lockupLinkSchema),
+  duration: Schema.Finite,
+  contentDescriptor: Schema.Struct({
+    identifiers: Schema.Struct({ storeAdamID: Schema.String }),
+    url: Schema.String,
+  }),
+  artwork: Schema.Struct({ dictionary: Schema.Struct({ url: Schema.String }) }),
+  subtitleLinks: Schema.Array(lockupLinkSchema),
+  composer: Schema.optional(Schema.NullOr(Schema.String)),
+});
+
+const headerLockupSchema = Schema.Struct({
+  title: Schema.optional(Schema.String),
+  subtitleLinks: Schema.optional(
+    Schema.Array(Schema.Struct({ title: Schema.optional(Schema.String) })),
+  ),
+});
+
+const serializedSectionSchema = Schema.Struct({
+  id: Schema.String,
+  itemKind: Schema.optional(Schema.String),
+  items: Schema.Array(Schema.Unknown),
+});
+
+const serializedRootSchema = Schema.Struct({ data: Schema.Array(Schema.Unknown) });
+
+const serializedPageSchema = Schema.Struct({
+  data: Schema.Struct({ sections: Schema.Array(serializedSectionSchema) }),
+});
+
+type SerializedRoot = Schema.Schema.Type<typeof serializedRootSchema>;
+
+function extractSerializedServerData(html: string): SerializedRoot {
+  const re = /<script[^>]*id="serialized-server-data"[^>]*>([\s\S]*?)<\/script>/;
+  const json = re.exec(html)?.[1];
+  if (json === undefined) {
     throw new Error("serialized-server-data script tag not found");
   }
-  return JSON.parse(m[1]) as unknown;
+  return Schema.decodeUnknownSync(serializedRootSchema)(JSON.parse(json));
 }
 
-type SerializedRoot = {
-  data: Array<{
-    data: {
-      sections: Array<{
-        id: string;
-        itemKind: string;
-        items: Array<{
-          id: string;
-          title: string;
-          tertiaryLinks: Array<{
-            title: string;
-            segue: {
-              destination: {
-                contentDescriptor: { identifiers: { storeAdamID: string } };
-              };
-            };
-          }>;
-          duration: number;
-          contentDescriptor: {
-            identifiers: { storeAdamID: string };
-            url: string;
-          };
-          artwork: { dictionary: { url: string } };
-          subtitleLinks: Array<{
-            title: string;
-            segue: {
-              destination: {
-                contentDescriptor: { identifiers: { storeAdamID: string } };
-              };
-            };
-          }>;
-          composer: string | null;
-        }>;
-      }>;
-    };
-  }>;
-};
+type AppleTrack = Omit<
+  EnrichedTrack,
+  "previewUrl" | "artworkUrl100" | "primaryGenreName" | "releaseDate" | "spotifyUrl" | "spotifyId"
+>;
 
-function parseTracks(root: SerializedRoot): {
+type ApplePlaylist = {
   title: string;
   subtitle: string | null;
-  tracks: Omit<
-    EnrichedTrack,
-    | "previewUrl"
-    | "artworkUrl100"
-    | "primaryGenreName"
-    | "releaseDate"
-    | "spotifyUrl"
-    | "spotifyId"
-  >[];
-} {
-  const page = root.data[0]?.data;
-  if (!page) {
-    throw new Error(
-      "unexpected serialized-server-data shape: missing data[0].data",
-    );
+  tracks: Array<AppleTrack>;
+};
+
+function parseTracks(root: SerializedRoot): ApplePlaylist {
+  const firstData = root.data[0];
+  if (firstData === undefined) {
+    throw new Error("unexpected serialized-server-data shape: missing data[0].data");
   }
+  const page = Schema.decodeUnknownSync(serializedPageSchema)(firstData).data;
   const trackSection = page.sections.find(
     (s) => s.itemKind === "trackLockup" || s.id.startsWith("track-list"),
   );
@@ -190,28 +198,25 @@ function parseTracks(root: SerializedRoot): {
     throw new Error("track-list section not found");
   }
   // header section holds the playlist title/subtitle
-  const headerSection = page.sections.find((s) =>
-    s.id.startsWith("playlist-detail-header"),
+  const headerSection = page.sections.find((s) => s.id.startsWith("playlist-detail-header"));
+  const headerItem = Schema.decodeUnknownSync(Schema.UndefinedOr(headerLockupSchema))(
+    headerSection?.items[0],
   );
-  const headerItem = headerSection?.items[0] as unknown as
-    | { title?: string; subtitleLinks?: Array<{ title: string }> }
-    | undefined;
   const title = headerItem?.title ?? "#20tracks";
   const subtitle = headerItem?.subtitleLinks?.[0]?.title ?? null;
 
-  const tracks = trackSection.items.map((t) => {
+  const trackItems = Schema.decodeUnknownSync(Schema.Array(trackLockupSchema))(trackSection.items);
+  const tracks = trackItems.map((t) => {
     const rawUrl: string = t.artwork.dictionary.url;
     const artwork = rawUrl.replace("{w}x{h}bb.{f}", "500x500bb.jpg");
     return {
       title: t.title,
       artist: t.subtitleLinks[0]?.title ?? "Unknown",
       artistId:
-        t.subtitleLinks[0]?.segue.destination.contentDescriptor.identifiers
-          .storeAdamID ?? null,
+        t.subtitleLinks[0]?.segue?.destination.contentDescriptor.identifiers.storeAdamID ?? null,
       album: t.tertiaryLinks[0]?.title ?? null,
       albumId:
-        t.tertiaryLinks[0]?.segue.destination.contentDescriptor.identifiers
-          .storeAdamID ?? null,
+        t.tertiaryLinks[0]?.segue?.destination.contentDescriptor.identifiers.storeAdamID ?? null,
       songId: t.contentDescriptor.identifiers.storeAdamID,
       url: t.contentDescriptor.url,
       artwork,
@@ -226,22 +231,21 @@ function parseTracks(root: SerializedRoot): {
 }
 
 function spotifyNorm(value: string): string {
-  const withoutParens = value.replace(/\s*\([^)]*\)/g, "");
-  const withoutBrackets = withoutParens.replace(/\s*\[[^\]]*\]/g, "");
+  const withoutParens = value.replaceAll(/\s*\([^)]*\)/g, "");
+  const withoutBrackets = withoutParens.replaceAll(/\s*\[[^\]]*\]/g, "");
   return withoutBrackets
     .toLowerCase()
     .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[\-‐‑‒–—―]+/gu, " ")
+    .replaceAll(/\p{Diacritic}/gu, "")
+    .replaceAll(/[-‐‑‒–—―]+/gu, " ")
     .trim()
-    .replace(/\s+/gu, " ");
+    .replaceAll(/\s+/gu, " ");
 }
 
 // --- Anonymous Web-Player flow (no app creds, works greyed-out like open.spotify.com) ---
 // Based on https://code.rifkyshre.biz.id/snippets/spotify-search — uses TOTP + clienttoken
 // which is how the web player gets a token without user login or premium app.
-const SPOTIFY_TOTP_SECRET =
-  "376136387538459893883312310911992847112448894410210511297108";
+const SPOTIFY_TOTP_SECRET = "376136387538459893883312310911992847112448894410210511297108";
 const SPOTIFY_TOTP_VERSION = 61;
 const SPOTIFY_APP_VERSION = "1.2.92.50.g97692e81";
 const SPOTIFY_PARTNER_HASHES = [
@@ -253,13 +257,14 @@ const SPOTIFY_UA =
 
 function totp(tsMs: number): string {
   const counter = Math.floor(tsMs / 1000 / 30);
-  const buf = Buffer.alloc(8);
-  buf.writeBigInt64BE(BigInt(counter));
-  const digest = createHmac("sha1", Buffer.from(SPOTIFY_TOTP_SECRET, "utf8"))
-    .update(buf)
-    .digest();
-  const offset = digest[digest.length - 1] & 0x0f;
-  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  const counterBytes = new Uint8Array(8);
+  const counterView = new DataView(counterBytes.buffer);
+  // DataView writes big-endian by default, like Buffer#writeBigInt64BE.
+  counterView.setBigInt64(0, BigInt(counter));
+  // A string key is hashed as its UTF-8 bytes.
+  const digest = createHmac("sha1", SPOTIFY_TOTP_SECRET).update(counterBytes).digest();
+  const offset = digest.readUInt8(digest.length - 1) & 0x0f;
+  const code = (digest.readUInt32BE(offset) & 0x7f_ff_ff_ff) % 1_000_000;
   return String(code).padStart(6, "0");
 }
 
@@ -284,58 +289,50 @@ async function getSpotifyWebAuth(): Promise<SpotifyWebAuth> {
     totpServer: totp(now),
     totpVer: String(SPOTIFY_TOTP_VERSION),
   });
-  const tokenRes = await fetch(
-    `https://open.spotify.com/api/token?${params.toString()}`,
-    { headers: baseHeaders },
-  );
+  const tokenRes = await fetch(`https://open.spotify.com/api/token?${params.toString()}`, {
+    headers: baseHeaders,
+  });
   if (!tokenRes.ok) {
     const body = await tokenRes.text().catch(() => "");
-    throw new Error(
-      `Spotify web token failed: ${tokenRes.status} ${body.slice(0, 400)}`,
-    );
+    throw new Error(`Spotify web token failed: ${tokenRes.status} ${body.slice(0, 400)}`);
   }
-  const tokenJson = (await tokenRes.json()) as {
+  const tokenJson = await tokenRes.json<{
     accessToken: string;
     clientId: string;
     accessTokenExpirationTimestampMs?: number;
-  };
+  }>();
   if (!tokenJson.accessToken || !tokenJson.clientId) {
     throw new Error("Spotify web token missing accessToken/clientId");
   }
-  const clientRes = await fetch(
-    "https://clienttoken.spotify.com/v1/clienttoken",
-    {
-      method: "POST",
-      headers: {
-        ...baseHeaders,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({
-        client_data: {
-          client_version: SPOTIFY_APP_VERSION,
-          client_id: tokenJson.clientId,
-          js_sdk_data: {
-            device_brand: "unknown",
-            device_model: "unknown",
-            os: "windows",
-            os_version: "NT 10.0",
-            device_id: randomUUID(),
-            device_type: "computer",
-          },
-        },
-      }),
+  const clientRes = await fetch("https://clienttoken.spotify.com/v1/clienttoken", {
+    method: "POST",
+    headers: {
+      ...baseHeaders,
+      "content-type": "application/json",
+      accept: "application/json",
     },
-  );
+    body: JSON.stringify({
+      client_data: {
+        client_version: SPOTIFY_APP_VERSION,
+        client_id: tokenJson.clientId,
+        js_sdk_data: {
+          device_brand: "unknown",
+          device_model: "unknown",
+          os: "windows",
+          os_version: "NT 10.0",
+          device_id: randomUUID(),
+          device_type: "computer",
+        },
+      },
+    }),
+  });
   if (!clientRes.ok) {
     const body = await clientRes.text().catch(() => "");
-    throw new Error(
-      `Spotify clienttoken failed: ${clientRes.status} ${body.slice(0, 400)}`,
-    );
+    throw new Error(`Spotify clienttoken failed: ${clientRes.status} ${body.slice(0, 400)}`);
   }
-  const clientJson = (await clientRes.json()) as {
+  const clientJson = await clientRes.json<{
     granted_token?: { token: string };
-  };
+  }>();
   const clientToken = clientJson.granted_token?.token;
   if (!clientToken) {
     throw new Error("Spotify clienttoken missing granted_token.token");
@@ -348,6 +345,8 @@ async function getSpotifyWebAuth(): Promise<SpotifyWebAuth> {
 }
 
 type PartnerSearchResult = {
+  /** PersistedQueryNotFound comes back as 200 with this array. */
+  errors?: Array<{ message?: string }>;
   data?: {
     searchV2?: {
       tracksV2?: {
@@ -371,11 +370,7 @@ function spotifyBaseTitle(value: string): string {
   return dash.trim();
 }
 
-function scoreSpotifyMatch(
-  wantTitle: string,
-  wantStripped: string,
-  gotName: string,
-): number {
+function scoreSpotifyMatch(wantTitle: string, wantStripped: string, gotName: string): number {
   const got = spotifyNorm(gotName);
   const gotBase = spotifyNorm(spotifyBaseTitle(gotName));
   if (got === wantTitle || got === wantStripped) {
@@ -405,10 +400,7 @@ async function enrichWithSpotify(
     "accept-language": "en",
   };
 
-  async function partnerSearch(
-    searchTerm: string,
-    hash: string,
-  ): Promise<PartnerSearchResult> {
+  async function partnerSearch(searchTerm: string, hash: string): Promise<PartnerSearchResult> {
     const params = new URLSearchParams({
       operationName: "searchDesktop",
       variables: JSON.stringify({
@@ -441,7 +433,7 @@ async function enrichWithSpotify(
       res = await doFetch();
     }
     if (res.status === 429) {
-      await new Promise<void>((r) => setTimeout(r, 1800));
+      await sleep(1800);
       res = await doFetch();
     }
     if (!res.ok) {
@@ -450,15 +442,10 @@ async function enrichWithSpotify(
         `Spotify partner search ${res.status} for "${searchTerm}": ${body.slice(0, 300)}`,
       );
     }
-    const json = (await res.json()) as PartnerSearchResult & {
-      errors?: unknown;
-    };
+    const json = await res.json<PartnerSearchResult>();
     // PersistedQueryNotFound is returned as 200 with errors array — bubble as throw to try next hash.
-    if ((json as { errors?: Array<{ message?: string }> })?.errors?.length) {
-      const msg = JSON.stringify((json as { errors?: unknown }).errors).slice(
-        0,
-        300,
-      );
+    if (json?.errors?.length) {
+      const msg = JSON.stringify(json.errors).slice(0, 300);
       throw new Error(`Spotify partner errors for "${searchTerm}": ${msg}`);
     }
     return json;
@@ -466,19 +453,17 @@ async function enrichWithSpotify(
 
   const map = new Map<string, SpotifyMatch>();
   for (const t of tracks) {
-    const strippedTitle = t.title.replace(/\s*\([^)]*\)/g, "").trim();
+    const strippedTitle = t.title.replaceAll(/\s*\([^)]*\)/g, "").trim();
     const wantTitle = spotifyNorm(t.title);
     const wantStripped = spotifyNorm(strippedTitle);
     const candidates = Array.from(
       new Set(
-        [
-          `${t.title} ${t.artist}`,
-          `${strippedTitle} ${t.artist}`,
-          t.title,
-          strippedTitle,
-        ]
-          .map((s) => s.trim())
-          .filter(Boolean),
+        [`${t.title} ${t.artist}`, `${strippedTitle} ${t.artist}`, t.title, strippedTitle].flatMap(
+          (s) => {
+            const trimmed = s.trim();
+            return trimmed ? [trimmed] : [];
+          },
+        ),
       ),
     );
 
@@ -491,7 +476,7 @@ async function enrichWithSpotify(
         break;
       }
       for (const hash of SPOTIFY_PARTNER_HASHES) {
-        let json: PartnerSearchResult | null = null;
+        let json: PartnerSearchResult;
         try {
           json = await partnerSearch(term, hash);
         } catch {
@@ -524,10 +509,10 @@ async function enrichWithSpotify(
           break;
         }
         // Small pause between hashes for same term.
-        await new Promise<void>((r) => setTimeout(r, 90));
+        await sleep(90);
       }
       // Between candidate terms.
-      await new Promise<void>((r) => setTimeout(r, 180));
+      await sleep(180);
       if (foundExact) {
         break;
       }
@@ -535,7 +520,7 @@ async function enrichWithSpotify(
 
     map.set(t.songId, bestMatch ?? { spotifyUrl: null, spotifyId: null });
     // Be nice to Spotify — 20 tracks overall stays well under partner limits.
-    await new Promise<void>((r) => setTimeout(r, 220));
+    await sleep(220);
   }
   return map;
 }
@@ -562,7 +547,7 @@ async function enrichWithItunes(tracks: Array<{ songId: string }>): Promise<
   if (!res.ok) {
     throw new Error(`iTunes lookup failed: ${res.status}`);
   }
-  const json = (await res.json()) as {
+  const json = await res.json<{
     resultCount: number;
     results: Array<{
       trackId: number;
@@ -571,7 +556,7 @@ async function enrichWithItunes(tracks: Array<{ songId: string }>): Promise<
       primaryGenreName?: string;
       releaseDate?: string;
     }>;
-  };
+  }>();
   const map = new Map<
     string,
     {
@@ -592,7 +577,7 @@ async function enrichWithItunes(tracks: Array<{ songId: string }>): Promise<
   return map;
 }
 
-function writeSnapshot(snapshot: Snapshot, outPaths: readonly string[]): void {
+function writeSnapshot(snapshot: Snapshot, outPaths: ReadonlyArray<string>): void {
   const text = `${JSON.stringify(snapshot, null, 2)}\n`;
   for (const p of outPaths) {
     mkdirSync(dirname(p), { recursive: true });
@@ -601,7 +586,7 @@ function writeSnapshot(snapshot: Snapshot, outPaths: readonly string[]): void {
   }
 }
 
-function parseOnlyFilter(argv: string[]): string | null {
+function parseOnlyFilter(argv: Array<string>): string | null {
   const idx = argv.indexOf("--only");
   if (idx === -1) {
     return null;
@@ -621,7 +606,7 @@ async function fetchOnePlaylist(
   const primary = outPaths[0];
   try {
     const html = await fetchHtml(source.sourceUrl);
-    const raw = extractSerializedServerData(html) as SerializedRoot;
+    const raw = extractSerializedServerData(html);
     const { title, subtitle, tracks: base } = parseTracks(raw);
     let itunesMap: Map<
       string,
@@ -634,9 +619,7 @@ async function fetchOnePlaylist(
     > | null = null;
     try {
       itunesMap = await enrichWithItunes(base);
-      console.log(
-        `✅ [${source.id}] iTunes enrichment: ${itunesMap.size}/${base.length}`,
-      );
+      console.log(`✅ [${source.id}] iTunes enrichment: ${itunesMap.size}/${base.length}`);
     } catch (error) {
       console.warn(
         `⚠️  [${source.id}] iTunes enrichment failed, continuing without previewUrl`,
@@ -649,12 +632,8 @@ async function fetchOnePlaylist(
     if (options.spotifyAuth) {
       try {
         spotifyMap = await enrichWithSpotify(base, options.spotifyAuth);
-        const hits = [...spotifyMap.values()].filter(
-          (v) => v.spotifyUrl,
-        ).length;
-        console.log(
-          `✅ [${source.id}] Spotify enrichment (web-player): ${hits}/${base.length}`,
-        );
+        const hits = [...spotifyMap.values()].filter((v) => v.spotifyUrl).length;
+        console.log(`✅ [${source.id}] Spotify enrichment (web-player): ${hits}/${base.length}`);
       } catch (error) {
         console.warn(
           `⚠️  [${source.id}] Spotify enrichment failed, continuing without spotifyUrl`,
@@ -662,7 +641,7 @@ async function fetchOnePlaylist(
         );
       }
     }
-    const tracks: EnrichedTrack[] = base.map((t) => {
+    const tracks: Array<EnrichedTrack> = base.map((t) => {
       const e = itunesMap?.get(t.songId);
       const s = spotifyMap?.get(t.songId);
       return {
@@ -686,16 +665,14 @@ async function fetchOnePlaylist(
     };
     if (options.checkOnly) {
       if (existsSync(primary)) {
-        const cur = JSON.parse(
-          readFileSync(primary, "utf8") as string,
-        ) as Snapshot;
+        const cur = Schema.decodeUnknownSync(playlistSnapshotSchema)(
+          JSON.parse(readFileSync(primary, "utf8")),
+        );
         if (JSON.stringify(cur.tracks) === JSON.stringify(tracks)) {
           console.log(`✅ [${source.id}] --check: up to date`);
           return;
         }
-        console.error(
-          `❌ [${source.id}] --check: local snapshot is stale (track data differs)`,
-        );
+        console.error(`❌ [${source.id}] --check: local snapshot is stale (track data differs)`);
         process.exitCode = 1;
         return;
       }
@@ -706,19 +683,13 @@ async function fetchOnePlaylist(
     writeSnapshot(snapshot, outPaths);
   } catch (error) {
     if (existsSync(primary)) {
-      console.warn(
-        `⚠️  [${source.id}] fetch failed, keeping last committed snapshot:`,
-        error,
-      );
+      console.warn(`⚠️  [${source.id}] fetch failed, keeping last committed snapshot:`, error);
       if (options.checkOnly) {
         process.exitCode = 1;
       }
       return;
     }
-    console.error(
-      `❌ [${source.id}] fetch failed and no snapshot exists:`,
-      error,
-    );
+    console.error(`❌ [${source.id}] fetch failed and no snapshot exists:`, error);
     throw error;
   }
 }
@@ -732,19 +703,14 @@ async function main(): Promise<void> {
 
   if (onlyId && sources.length === 0) {
     const known = playlistSources.map((source) => source.id).join(", ");
-    throw new Error(
-      `Unknown playlist id "${onlyId}". Known: ${known || "(none)"}`,
-    );
+    throw new Error(`Unknown playlist id "${onlyId}". Known: ${known || "(none)"}`);
   }
 
   let spotifyAuth: SpotifyWebAuth | null = null;
   try {
     spotifyAuth = await getSpotifyWebAuth();
   } catch (error) {
-    console.warn(
-      "⚠️  Spotify auth failed; continuing without Spotify enrichment",
-      error,
-    );
+    console.warn("⚠️  Spotify auth failed; continuing without Spotify enrichment", error);
   }
 
   for (const source of sources) {

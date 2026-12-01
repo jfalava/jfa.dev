@@ -5,7 +5,8 @@ import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { Sidebar, SidebarTrigger, useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
-import { getLayoutTabs, type LayoutTab } from "fumadocs-ui/layouts/shared";
+import { getLayoutTabs } from "fumadocs-ui/layouts/shared";
+import type { LayoutTab } from "fumadocs-ui/layouts/shared";
 import type { ReactNode } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
@@ -14,10 +15,11 @@ import { docs, source } from "@/lib/source";
 const docsServerLoader = createServerFn({
   method: "GET",
 })
-  .validator((slugs: string[]) => slugs)
+  .validator((slugs: Array<string>) => slugs)
   .handler(async ({ data: slugs }) => {
     const page = source.getPage(slugs);
     if (!page) {
+      // oxlint-disable-next-line typescript/only-throw-error -- TanStack Router handles a thrown notFound() as a 404
       throw notFound();
     }
 
@@ -74,7 +76,7 @@ function DocsShell({
   children,
 }: {
   tree: PageTree.Root;
-  tabs: LayoutTab[];
+  tabs: Array<LayoutTab>;
   children: ReactNode;
 }) {
   return (
@@ -94,7 +96,6 @@ function DocsShell({
           provider: sidebarProviderSlot,
           root: Sidebar,
           trigger: SidebarTrigger,
-          // oxlint-disable-next-line react/hooks -- the slot contract passes the hook as a value
           useSidebar,
         },
       }}
@@ -107,7 +108,7 @@ function DocsShell({
   );
 }
 
-export async function loadDocs(slugs: string[]): Promise<DocsLoaderData> {
+export async function loadDocs(slugs: Array<string>): Promise<DocsLoaderData> {
   const data = await docsServerLoader({ data: slugs });
   await docs.getPage(data.path)?.preload();
   return data;

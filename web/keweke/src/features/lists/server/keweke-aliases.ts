@@ -41,7 +41,7 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async reserveAlias(listId: string, listTitle: string): Promise<AliasReservationResult> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const normalizedBase = normalizeListAliasBase(listTitle);
     const existing = this.ctx.storage.sql
       .exec<AliasRow>("SELECT alias, list_id FROM aliases WHERE list_id = ?", normalizedListId)
@@ -79,8 +79,8 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async claimAlias(listId: string, alias: string): Promise<AliasClaimResult> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
-    const normalizedAlias = Schema.decodeUnknownSync(listAliasSchema)(alias);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
+    const normalizedAlias = Schema.decodeSync(listAliasSchema)(alias);
     const existingForList = this.ctx.storage.sql
       .exec<AliasRow>("SELECT alias, list_id FROM aliases WHERE list_id = ?", normalizedListId)
       .toArray()[0];
@@ -104,7 +104,7 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async getAlias(listId: string): Promise<string | null> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const row = this.ctx.storage.sql
       .exec<AliasRow>("SELECT alias, list_id FROM aliases WHERE list_id = ?", normalizedListId)
       .toArray()[0];
@@ -112,12 +112,12 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async releaseAlias(listId: string): Promise<void> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     this.ctx.storage.sql.exec("DELETE FROM aliases WHERE list_id = ?", normalizedListId);
   }
 
   async registerUser(userId: string): Promise<void> {
-    const normalizedUserId = Schema.decodeUnknownSync(identityIdSchema)(userId);
+    const normalizedUserId = Schema.decodeSync(identityIdSchema)(userId);
     this.ctx.storage.sql.exec(
       "INSERT INTO registered_users (user_id, registered_at) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING",
       normalizedUserId,
@@ -126,11 +126,11 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async unregisterUser(userId: string): Promise<void> {
-    const normalizedUserId = Schema.decodeUnknownSync(identityIdSchema)(userId);
+    const normalizedUserId = Schema.decodeSync(identityIdSchema)(userId);
     this.ctx.storage.sql.exec("DELETE FROM registered_users WHERE user_id = ?", normalizedUserId);
   }
 
-  async listUserIds(): Promise<string[]> {
+  async listUserIds(): Promise<Array<string>> {
     return this.ctx.storage.sql
       .exec<RegisteredUserRow>(
         "SELECT user_id FROM registered_users ORDER BY registered_at ASC, user_id ASC",
@@ -140,7 +140,7 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async registerList(listId: string): Promise<void> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     this.ctx.storage.sql.exec(
       "INSERT INTO registered_lists (list_id, registered_at) VALUES (?, ?) ON CONFLICT(list_id) DO NOTHING",
       normalizedListId,
@@ -149,11 +149,11 @@ export class KewekeAliasDirectory extends DurableObject {
   }
 
   async unregisterList(listId: string): Promise<void> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     this.ctx.storage.sql.exec("DELETE FROM registered_lists WHERE list_id = ?", normalizedListId);
   }
 
-  async listListIds(): Promise<string[]> {
+  async listListIds(): Promise<Array<string>> {
     return this.ctx.storage.sql
       .exec<RegisteredListRow>(
         "SELECT list_id FROM registered_lists ORDER BY registered_at ASC, list_id ASC",

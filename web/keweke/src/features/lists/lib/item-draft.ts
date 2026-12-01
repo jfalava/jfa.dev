@@ -1,4 +1,5 @@
 import { listItemFieldsSchema } from "@jfa.dev/common/lists";
+import * as Match from "effect/Match";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import type * as SchemaIssue from "effect/SchemaIssue";
@@ -97,7 +98,7 @@ export function validateItemDraft(
   draft: ItemDraft,
   options: { allowZeroQuantity?: boolean } = {},
 ): ItemDraftErrors {
-  const result = Schema.decodeUnknownResult(listItemFieldsSchema, { errors: "all" })({
+  const result = Schema.decodeResult(listItemFieldsSchema, { errors: "all" })({
     name: draft.name,
     quantity: Number(draft.quantity),
     unit: draft.unit,
@@ -148,42 +149,40 @@ function collectFieldIssues(failure: SchemaIssue.Issue): Array<{
   kind: DraftIssueKind;
 }> {
   const collected: Array<{ field: PropertyKey | undefined; kind: DraftIssueKind }> = [];
-  const walk = (issue: SchemaIssue.Issue, path: ReadonlyArray<PropertyKey>): void => {
-    if (issue._tag === "Pointer") {
-      walk(issue.issue, [...path, ...issue.path]);
-      return;
-    }
-    if (issue._tag === "Composite" || issue._tag === "AnyOf") {
-      for (const inner of issue.issues ?? []) {
-        walk(inner, path);
-      }
-      return;
-    }
-    const field = path[0];
-    collected.push({ field, kind: issueKind(issue) });
-  };
+  const walk = (issue: SchemaIssue.Issue, path: ReadonlyArray<PropertyKey>): void =>
+    Match.value(issue).pipe(
+      Match.tag("Pointer", (pointer) => walk(pointer.issue, [...path, ...pointer.path])),
+      Match.tag("Composite", "AnyOf", (group) => {
+        for (const inner of group.issues ?? []) {
+          walk(inner, path);
+        }
+      }),
+      Match.orElse((leaf) => {
+        const field = path[0];
+        collected.push({ field, kind: issueKind(leaf) });
+      }),
+    );
   walk(failure, []);
   return collected;
 }
 
 function issueKind(issue: SchemaIssue.Issue): DraftIssueKind {
-  if (issue._tag === "MissingKey") {
-    return "too-small";
-  }
-  if (issue._tag === "Filter") {
-    const id = issue.filter.annotations?.representation?.id;
-    if (id?.includes("isMinLength") || id?.includes("isGreaterThanOrEqualTo")) {
-      return "too-small";
-    }
-    if (id?.includes("isMaxLength") || id?.includes("isLessThanOrEqualTo")) {
-      return "too-big";
-    }
-    return "other";
-  }
-  if (issue._tag === "InvalidType" || issue._tag === "InvalidValue") {
-    return "invalid";
-  }
-  return "other";
+  return Match.value(issue).pipe(
+    Match.withReturnType<DraftIssueKind>(),
+    Match.tag("MissingKey", () => "too-small"),
+    Match.tag("Filter", (filterIssue) => {
+      const id = filterIssue.filter.annotations?.representation?.id;
+      if (id?.includes("isMinLength") || id?.includes("isGreaterThanOrEqualTo")) {
+        return "too-small";
+      }
+      if (id?.includes("isMaxLength") || id?.includes("isLessThanOrEqualTo")) {
+        return "too-big";
+      }
+      return "other";
+    }),
+    Match.tag("InvalidType", "InvalidValue", () => "invalid"),
+    Match.orElse(() => "other"),
+  );
 }
 
 export function hasItemDraftErrors(errors: ItemDraftErrors): boolean {

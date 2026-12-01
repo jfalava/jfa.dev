@@ -1,15 +1,13 @@
 import type { ListItem } from "@jfa.dev/common/lists";
 import { TableCell } from "@jfa.dev/common/ui";
 import { useTable } from "@tanstack/react-table";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 
 import type { LocalIdentity } from "@/features/auth/lib/local-identity";
 import type { InventoryMatch } from "@/features/lists/lib/inventory-match";
-import {
-  hasItemDraftErrors,
-  validateItemDraft,
-  type ItemDraftErrors,
-} from "@/features/lists/lib/item-draft";
+import { hasItemDraftErrors, validateItemDraft } from "@/features/lists/lib/item-draft";
+import type { ItemDraftErrors } from "@/features/lists/lib/item-draft";
 
 import { DesktopNewItemRow } from "./desktop-shopping-table";
 import type { ItemEditDraft, NewItemDraft } from "./list-item-types";
@@ -18,8 +16,8 @@ import {
   createMobileShoppingColumns,
   createShoppingColumns,
   shoppingTableFeatures,
-  type ShoppingTableMeta,
 } from "./shopping-columns";
+import type { ShoppingTableMeta } from "./shopping-columns";
 import { SpreadsheetShoppingTable } from "./spreadsheet-shopping-table";
 
 export function ShoppingTable({
@@ -43,7 +41,7 @@ export function ShoppingTable({
   emptyMessage?: string;
   identity?: LocalIdentity;
   isSpreadsheetMode: boolean;
-  items: readonly ListItem[];
+  items: ReadonlyArray<ListItem>;
   newItem: NewItemDraft;
   newItemErrors: ItemDraftErrors;
   newItemMatch: InventoryMatch;
@@ -137,6 +135,10 @@ export function ShoppingTable({
       setIsSaving(false);
     }
   }, [editDraft, editingItemId, isSaving, items]);
+  // Rows and the mobile form call this from event handlers, which ignore a returned promise.
+  const requestSaveEditing = useCallback((): void => {
+    void saveEditing();
+  }, [saveEditing]);
 
   // Keep these cell definitions stable. TanStack renders each cell function as
   // a React component, so recreating them for every draft update remounts the
@@ -165,7 +167,7 @@ export function ShoppingTable({
       onCancelEditing: cancelEditing,
       onEditDraftChange: updateDraft,
       onRemove,
-      onSaveEditing: saveEditing,
+      onSaveEditing: requestSaveEditing,
       onShowHistory,
       onStartEditing: startEditing,
       onToggle,
@@ -181,7 +183,7 @@ export function ShoppingTable({
       onRemove,
       onShowHistory,
       onToggle,
-      saveEditing,
+      requestSaveEditing,
       startEditing,
       updateDraft,
     ],
@@ -233,7 +235,7 @@ export function ShoppingTable({
           table={mobileTable}
           onCancelEditing={cancelEditing}
           onEditDraftChange={updateDraft}
-          onSaveEditing={saveEditing}
+          onSaveEditing={requestSaveEditing}
         />
         <div className="hidden w-full overflow-x-auto md:block">
           <table className="w-full min-w-190 border-collapse [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8">

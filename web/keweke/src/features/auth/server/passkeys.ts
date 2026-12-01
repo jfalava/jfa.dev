@@ -17,23 +17,27 @@ import {
   passkeySessionIdSchema,
   publicKeySchema,
   signatureSchema,
-  type PasskeyAuthentication,
-  type PasskeyCredential,
-  type PasskeyProfile,
-  type PasskeyRegistration,
-  type UserProfile,
+} from "@jfa.dev/common/identities";
+import type {
+  PasskeyAuthentication,
+  PasskeyCredential,
+  PasskeyProfile,
+  PasskeyRegistration,
+  UserProfile,
 } from "@jfa.dev/common/identities";
 import { effectValidator } from "@jfa.dev/common/validator";
-import {
-  server,
-  type AuthenticationJSON,
-  type CredentialInfo,
-  type RegistrationJSON,
+import { server } from "@passwordless-id/webauthn";
+import type {
+  AuthenticationJSON,
+  CredentialInfo,
+  RegistrationJSON,
 } from "@passwordless-id/webauthn";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { env } from "cloudflare:workers";
 import * as Schema from "effect/Schema";
+
+import { toPlainRpcResult } from "@/app/lib/plain-rpc-result";
 
 import type { PasskeySession } from "./keweke-passkey";
 
@@ -377,7 +381,7 @@ export const listPasskeys = createServerFn()
   .handler(
     async ({
       data,
-    }): Promise<{ status: "ok"; passkeys: PasskeyProfile[] } | { status: "unauthorized" }> => {
+    }): Promise<{ status: "ok"; passkeys: Array<PasskeyProfile> } | { status: "unauthorized" }> => {
       const payload = passkeyListSigningPayload({
         userId: data.auth.userId,
         deviceId: data.auth.deviceId,
@@ -389,8 +393,7 @@ export const listPasskeys = createServerFn()
       return passkeys
         ? {
             status: "ok",
-            // SAFETY: The server response is serialized and contains the passkey profile contract.
-            passkeys: JSON.parse(JSON.stringify(passkeys)) as PasskeyProfile[],
+            passkeys: toPlainRpcResult<Array<PasskeyProfile>>(passkeys),
           }
         : { status: "unauthorized" };
     },
@@ -401,7 +404,9 @@ export const deletePasskey = createServerFn({ method: "POST" })
   .handler(
     async ({
       data,
-    }): Promise<{ status: "deleted"; passkeys: PasskeyProfile[] } | { status: "unauthorized" }> => {
+    }): Promise<
+      { status: "deleted"; passkeys: Array<PasskeyProfile> } | { status: "unauthorized" }
+    > => {
       const payload = passkeyDeleteSigningPayload({
         userId: data.auth.userId,
         deviceId: data.auth.deviceId,
@@ -415,8 +420,7 @@ export const deletePasskey = createServerFn({ method: "POST" })
       return passkeys
         ? {
             status: "deleted",
-            // SAFETY: The server response is serialized and contains the passkey profile contract.
-            passkeys: JSON.parse(JSON.stringify(passkeys)) as PasskeyProfile[],
+            passkeys: toPlainRpcResult<Array<PasskeyProfile>>(passkeys),
           }
         : { status: "unauthorized" };
     },

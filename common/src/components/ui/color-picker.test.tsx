@@ -1,7 +1,8 @@
 import { expect, mock, test } from "bun:test";
-import { renderToStaticMarkup } from "react-dom/server";
 
 import { ColorField } from "./color-picker";
+
+import { renderToStaticMarkup } from "react-dom/server";
 
 test("ColorField disables its named color control only when requested", () => {
   for (const disabled of [false, true]) {

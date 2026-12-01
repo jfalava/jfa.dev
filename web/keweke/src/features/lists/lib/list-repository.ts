@@ -20,8 +20,8 @@ import {
   confirmRemoteUsername,
   ensureLocalIdentity,
   signLocalPayload,
-  type LocalIdentity,
 } from "@/features/auth/lib/local-identity";
+import type { LocalIdentity } from "@/features/auth/lib/local-identity";
 import { removeRemoteList as removeRemoteListRequest } from "@/features/auth/server/users";
 import { isUuidV7, normalizeListAddress } from "@/features/lists/lib/list-id";
 import {
@@ -32,8 +32,8 @@ import {
   getLocalListRecord,
   markListRemote,
   saveLocalList,
-  type LocalListRecord,
 } from "@/features/lists/lib/local-list-store";
+import type { LocalListRecord } from "@/features/lists/lib/local-list-store";
 import {
   applyRemoteMutation,
   ensureRemoteListAlias,

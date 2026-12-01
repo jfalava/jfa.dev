@@ -12,10 +12,10 @@ import { detectPlatform, formatForDisplay, parseHotkey, useHotkey } from "@tanst
 import { CornerDownLeft, ListMusic, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { playlistAnchorId, playlists, type PlaylistDefinition } from "@/data/playlists";
+import { playlistAnchorId, playlists } from "@/data/playlists";
+import type { PlaylistDefinition } from "@/data/playlists";
 import { cn } from "@/lib/utils";
 
-// oxlint-disable-next-line eslint/no-empty-function
 const subscribe = () => () => {};
 
 function HotkeyKbd({
@@ -175,7 +175,7 @@ export function PlaylistSearchPalette() {
         <div className="max-h-[min(24rem,55vh)] overflow-y-auto" aria-live="polite">
           {results.length === 0 ? (
             <div className="px-4 py-5 text-sm text-muted-foreground">
-              No playlists match "{draftQuery.trim()}"
+              No playlists match &quot;{draftQuery.trim()}&quot;
             </div>
           ) : (
             <div className="p-1.5">

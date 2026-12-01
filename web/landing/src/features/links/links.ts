@@ -59,14 +59,14 @@ async function readGithubToken(): Promise<string> {
     const { env } = await import("cloudflare:workers");
     // Secrets Store keys are not declared on `Env`; the schema is the
     // narrowing boundary and strips every other binding.
-    const { GITHUB_TOKEN } = await Schema.decodeUnknownPromise(githubEnvSchema)(env);
+    const { GITHUB_TOKEN } = await Schema.decodePromise(githubEnvSchema)(env);
     return GITHUB_TOKEN ?? "";
   } catch {
     return "";
   }
 }
 
-async function fetchRepositoryLinks(): Promise<readonly RepositoryLink[] | null> {
+async function fetchRepositoryLinks(): Promise<ReadonlyArray<RepositoryLink> | null> {
   const headers = new Headers({
     Accept: "application/vnd.github+json",
     "User-Agent": "jfa.dev landing page",
@@ -74,6 +74,7 @@ async function fetchRepositoryLinks(): Promise<readonly RepositoryLink[] | null>
   });
   const token = await readGithubToken();
   if (token.length === 0) {
+    // oxlint-disable-next-line no-console -- server-side warning surfaced in Workers logs.
     console.warn("GITHUB_TOKEN binding unavailable; using unauthenticated GitHub API");
   } else {
     headers.set("Authorization", `Bearer ${token}`);
@@ -82,6 +83,7 @@ async function fetchRepositoryLinks(): Promise<readonly RepositoryLink[] | null>
   const response = await fetch(GITHUB_REPOSITORIES_URL, { headers });
 
   if (!response.ok) {
+    // oxlint-disable-next-line no-console -- server-side warning surfaced in Workers logs.
     console.warn("GitHub repositories request failed", {
       status: response.status,
       rateLimitRemaining: response.headers.get("x-ratelimit-remaining"),
@@ -91,6 +93,7 @@ async function fetchRepositoryLinks(): Promise<readonly RepositoryLink[] | null>
 
   const parsed = Schema.decodeUnknownResult(githubRepositoriesSchema)(await response.json());
   if (Result.isFailure(parsed)) {
+    // oxlint-disable-next-line no-console -- server-side warning surfaced in Workers logs.
     console.warn("GitHub repositories response did not match schema");
     return null;
   }
@@ -110,7 +113,7 @@ async function fetchRepositoryLinks(): Promise<readonly RepositoryLink[] | null>
  * shared unauthenticated GitHub rate limit; failures are never cached.
  */
 export const getRepositoryLinks = createServerFn({ method: "GET" }).handler(
-  async (): Promise<readonly RepositoryLink[]> => {
+  async (): Promise<ReadonlyArray<RepositoryLink>> => {
     try {
       const cache = await caches.open(REPOSITORY_CACHE_NAME);
       const cached = await cache.match(GITHUB_REPOSITORIES_URL);
@@ -131,6 +134,7 @@ export const getRepositoryLinks = createServerFn({ method: "GET" }).handler(
       );
       return repositories;
     } catch (error) {
+      // oxlint-disable-next-line no-console -- server-side warning surfaced in Workers logs.
       console.warn("GitHub repositories lookup failed", error);
       return [fallbackRepository];
     }

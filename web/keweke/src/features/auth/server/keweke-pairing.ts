@@ -4,8 +4,8 @@ import {
   pairingCodeSchema,
   publicKeySchema,
   userProfileSchema,
-  type UserProfile,
 } from "@jfa.dev/common/identities";
+import type { UserProfile } from "@jfa.dev/common/identities";
 import { DurableObject } from "cloudflare:workers";
 import * as Schema from "effect/Schema";
 
@@ -58,11 +58,9 @@ export class KewekePairingSession extends DurableObject {
     targetDeviceId: string;
     targetDevicePublicKey: string;
   }): Promise<PairingStatus> {
-    const code = Schema.decodeUnknownSync(pairingCodeSchema)(input.code);
-    const targetDeviceId = Schema.decodeUnknownSync(identityIdSchema)(input.targetDeviceId);
-    const targetDevicePublicKey = Schema.decodeUnknownSync(publicKeySchema)(
-      input.targetDevicePublicKey,
-    );
+    const code = Schema.decodeSync(pairingCodeSchema)(input.code);
+    const targetDeviceId = Schema.decodeSync(identityIdSchema)(input.targetDeviceId);
+    const targetDevicePublicKey = Schema.decodeSync(publicKeySchema)(input.targetDevicePublicKey);
     if ((await publicKeyFingerprint(targetDevicePublicKey)) !== targetDeviceId) {
       throw new Error("Pairing device fingerprint does not match its public key");
     }
@@ -108,7 +106,7 @@ export class KewekePairingSession extends DurableObject {
   }
 
   async getStatus(codeValue: string): Promise<PairingStatus> {
-    const code = Schema.decodeUnknownSync(pairingCodeSchema)(codeValue);
+    const code = Schema.decodeSync(pairingCodeSchema)(codeValue);
     const row = this.readRow();
     if (!row || (await sha256Base64Url(code)) !== row.code_hash) {
       return { status: "missing", code };
@@ -132,7 +130,7 @@ export class KewekePairingSession extends DurableObject {
     signature: string;
     payload: string;
   }): Promise<PairingApprovalStatus> {
-    const code = Schema.decodeUnknownSync(pairingCodeSchema)(input.code);
+    const code = Schema.decodeSync(pairingCodeSchema)(input.code);
     const row = this.readRow();
     if (!row || (await sha256Base64Url(code)) !== row.code_hash) {
       return { status: "missing", code };
@@ -176,7 +174,7 @@ export class KewekePairingSession extends DurableObject {
 
   private async profile(userId: string): Promise<UserProfile | null> {
     const profile = await this.env.KEWEKE_USERS.getByName(userId).getProfile(userId);
-    return profile ? Schema.decodeUnknownSync(userProfileSchema)(profile) : null;
+    return profile ? Schema.decodeSync(userProfileSchema)(profile) : null;
   }
 
   private async toApprovedStatus(code: string, row: PairingRow): Promise<PairingStatus> {

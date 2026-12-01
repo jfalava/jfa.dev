@@ -1,7 +1,8 @@
 import type { ListItem } from "@jfa.dev/common/lists";
 import { Button, Input } from "@jfa.dev/common/ui";
 import NumberFlow from "@number-flow/react";
-import { createColumnHelper, tableFeatures, type ReactTable } from "@tanstack/react-table";
+import { createColumnHelper, tableFeatures } from "@tanstack/react-table";
+import type { ReactTable } from "@tanstack/react-table";
 import { fbs } from "fbtee";
 import { Check, History, Pencil, Trash2, X } from "lucide-react";
 
@@ -35,6 +36,7 @@ export type ShoppingTableMeta = {
 
 export const shoppingTableFeatures = tableFeatures({
   // SAFETY: TanStack consumes this metadata through the declared table feature contract.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the empty object only carries the meta type; the table receives the real meta at runtime
   tableMeta: {} as ShoppingTableMeta,
 });
 const shoppingColumnHelper = createColumnHelper<typeof shoppingTableFeatures, ListItem>();

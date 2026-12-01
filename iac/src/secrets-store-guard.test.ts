@@ -1,3 +1,5 @@
+// These tests build effect/http requests to exercise the guard, which Effect marks unstable.
+// @effect-diagnostics unstableApiUsage:off
 import { expect, test } from "bun:test";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

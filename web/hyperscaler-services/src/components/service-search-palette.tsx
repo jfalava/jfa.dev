@@ -19,13 +19,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { serviceProviders, type ServiceMapping, type ServiceProvider } from "@/data/services";
-import {
-  parseServiceSearchQuery,
-  searchServiceIndex,
-  type ServiceSearchIndex,
-  type ServiceSearchScope,
-} from "@/lib/service-search";
+import { serviceProviders } from "@/data/services";
+import type { ServiceMapping, ServiceProvider } from "@/data/services";
+import { parseServiceSearchQuery, searchServiceIndex } from "@/lib/service-search";
+import type { ServiceSearchIndex, ServiceSearchScope } from "@/lib/service-search";
 import { cn } from "@/lib/utils";
 
 interface ServiceSearchTranslations {
@@ -47,7 +44,7 @@ interface ServiceSearchPaletteProps {
   /** The query currently applied to the table. */
   activeQuery: string;
   /** Static catalog mappings used to render labels and suggestions. */
-  services: ServiceMapping[];
+  services: Array<ServiceMapping>;
   /** Search index generated from the catalog at build time. */
   searchIndex: ServiceSearchIndex;
   /** Localized copy for the search control and palette. */
@@ -67,9 +64,9 @@ interface SearchScopeSuggestion {
 interface SearchPalettePreviewProps {
   hasEmptyScope: boolean;
   hasQuery: boolean;
-  previewResults: readonly { service: ServiceMapping }[];
+  previewResults: ReadonlyArray<{ service: ServiceMapping }>;
   scope?: ServiceSearchScope;
-  scopeSuggestions: readonly SearchScopeSuggestion[];
+  scopeSuggestions: ReadonlyArray<SearchScopeSuggestion>;
   searchResultCount: number;
   onSelectSuggestion: (suggestion: SearchScopeSuggestion) => void;
   translations: ServiceSearchTranslations;
@@ -90,7 +87,6 @@ interface FilterConfig {
   queryPrefix: string;
 }
 
-// oxlint-disable-next-line eslint/no-empty-function
 const subscribe = () => () => {};
 
 function HotkeyKbd({
@@ -234,7 +230,7 @@ export function ServiceSearchPalette({
   const activeScope = parsedQuery.scope;
   const previewResults = searchResults.slice(0, previewLimit);
 
-  const filterConfigs: readonly FilterConfig[] = useMemo(
+  const filterConfigs: ReadonlyArray<FilterConfig> = useMemo(
     () => [
       {
         scope: "service",
@@ -311,7 +307,7 @@ export function ServiceSearchPalette({
   // Sync draft with active query when palette opens
   useEffect(() => {
     if (open) {
-      // oxlint-disable-next-line react/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect -- reopening the palette resets the draft to the active query
       setDraftQuery(activeQuery);
       // focus after open animation
       requestAnimationFrame(() => inputRef.current?.focus());

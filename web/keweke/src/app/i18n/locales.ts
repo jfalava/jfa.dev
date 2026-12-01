@@ -33,7 +33,7 @@ function readCookie(cookieHeader: string | null, name: string): string | undefin
 }
 
 /** Accept-Language tags ordered by quality, highest first, without `q=0` tags. */
-function acceptedLanguages(acceptLanguage: string | null): string[] {
+function acceptedLanguages(acceptLanguage: string | null): Array<string> {
   return (acceptLanguage ?? "")
     .split(",")
     .map((entry, index) => {

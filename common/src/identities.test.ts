@@ -12,7 +12,7 @@ const DEVICE_ID = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 describe("public-key identity contract", () => {
   test("normalizes display names without changing the fingerprint", () => {
     expect(
-      Schema.decodeUnknownSync(listIdentitySchema)({
+      Schema.decodeSync(listIdentitySchema)({
         id: USER_ID,
         username: "  Alex  ",
       }),
@@ -24,7 +24,7 @@ describe("public-key identity contract", () => {
 
   test("keeps local anonymous attribution distinct from a named identity", () => {
     expect(
-      Schema.decodeUnknownSync(listIdentitySchema)({
+      Schema.decodeSync(listIdentitySchema)({
         id: USER_ID,
         username: null,
       }),
@@ -36,13 +36,13 @@ describe("public-key identity contract", () => {
 
   test("requires a full base64url fingerprint and complete publish credentials", () => {
     expect(() =>
-      Schema.decodeUnknownSync(listIdentitySchema)({
+      Schema.decodeSync(listIdentitySchema)({
         id: "abcde",
         username: "Alex",
       }),
     ).toThrow();
     expect(() =>
-      Schema.decodeUnknownSync(publishAuthSchema)({
+      Schema.decodeSync(publishAuthSchema)({
         userId: USER_ID,
         deviceId: DEVICE_ID,
         signature: "short",

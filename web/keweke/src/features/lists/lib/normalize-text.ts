@@ -6,13 +6,13 @@
 export function normalizeSearchText(value: string): string {
   return value
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }
 
-export function tokenizeSearchText(value: string): readonly string[] {
+export function tokenizeSearchText(value: string): ReadonlyArray<string> {
   const normalized = normalizeSearchText(value);
   return normalized ? normalized.split(" ") : [];
 }

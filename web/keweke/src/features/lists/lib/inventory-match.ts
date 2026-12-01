@@ -138,8 +138,8 @@ function isQualifierToken(token: string): boolean {
 }
 
 /**
- * A name reduced to the tokens that identify a product, plus the same tokens
- * with plurals folded. Both arrays are positionally aligned.
+ * A name reduced to the tokens that identify a product, each paired with its
+ * plural-folded form.
  *
  * Folding is done once up front rather than per comparison because
  * `pluralize.singular` runs a stack of regex replacements and this runs on
@@ -147,8 +147,8 @@ function isQualifierToken(token: string): boolean {
  */
 interface ParsedName {
   normalized: string;
-  tokens: readonly string[];
-  foldedTokens: readonly string[];
+  words: ReadonlyArray<{ token: string; folded: string }>;
+  foldedTokens: ReadonlyArray<string>;
   /** `foldedTokens` joined, for a cheap whole-string comparison. */
   folded: string;
 }
@@ -159,7 +159,7 @@ interface ParsedName {
  */
 function parseName(value: string): ParsedName {
   const normalized = normalizeSearchText(value);
-  const tokens: string[] = [];
+  const tokens: Array<string> = [];
   const seen = new Set<string>();
   if (normalized) {
     for (const token of normalized.split(" ")) {
@@ -171,8 +171,9 @@ function parseName(value: string): ParsedName {
     }
   }
 
-  const foldedTokens = tokens.map((token) => foldToken(token));
-  return { normalized, tokens, foldedTokens, folded: foldedTokens.join(" ") };
+  const words = tokens.map((token) => ({ token, folded: foldToken(token) }));
+  const foldedTokens = words.map((word) => word.folded);
+  return { normalized, words, foldedTokens, folded: foldedTokens.join(" ") };
 }
 
 interface NameMatchScore {
@@ -249,15 +250,14 @@ function foldedTokenSimilarity(left: string, right: string): number {
  * refuses to match "milk chocolate".
  */
 function scoreCandidate(draft: ParsedName, candidate: ParsedName): NameMatchScore {
-  if (draft.tokens.length === 0 || candidate.tokens.length === 0) {
+  if (draft.words.length === 0 || candidate.words.length === 0) {
     return NO_NAME_MATCH;
   }
 
   const unmatched = new Set(candidate.foldedTokens);
   let total = 0;
   let matchedDraftTokens = 0;
-  for (let index = 0; index < draft.foldedTokens.length; index += 1) {
-    const draftToken = draft.foldedTokens[index];
+  for (const { token, folded: draftToken } of draft.words) {
     let bestToken: string | undefined;
     let bestScore = 0;
     for (const candidateToken of unmatched) {
@@ -278,7 +278,7 @@ function scoreCandidate(draft: ParsedName, candidate: ParsedName): NameMatchScor
     // A qualifier the draft adds but the candidate omits ("bag of bread"
     // against "sliced bread") is not a reason to reject. Any other unmatched
     // word means these are different products.
-    if (!isQualifierToken(draft.tokens[index])) {
+    if (!isQualifierToken(token)) {
       return NO_NAME_MATCH;
     }
   }
@@ -308,8 +308,8 @@ function matchReason(draft: ParsedName, candidate: ParsedName): InventoryMatchRe
   }
 
   const candidateFolded = new Set(candidate.foldedTokens);
-  const draftIsContained = draft.foldedTokens.every(
-    (token, index) => candidateFolded.has(token) || isQualifierToken(draft.tokens[index]),
+  const draftIsContained = draft.words.every(
+    (word) => candidateFolded.has(word.folded) || isQualifierToken(word.token),
   );
   return draftIsContained ? "contained" : "fuzzy";
 }
@@ -328,11 +328,11 @@ interface InventoryEntry {
  * Mirror of how `list-search` keeps a Fuse index alongside the list catalog.
  */
 export interface InventoryIndex {
-  entries: readonly InventoryEntry[];
+  entries: ReadonlyArray<InventoryEntry>;
 }
 
-export function buildInventoryIndex(items: readonly ListItem[]): InventoryIndex {
-  const entries: InventoryEntry[] = [];
+export function buildInventoryIndex(items: ReadonlyArray<ListItem>): InventoryIndex {
+  const entries: Array<InventoryEntry> = [];
   for (const item of items) {
     if (item.checked) {
       entries.push({ item, parsed: parseName(item.name) });
@@ -372,7 +372,7 @@ function isBetterCandidate(
  */
 export function matchInventoryName(name: string, index: InventoryIndex): InventoryMatch {
   const draft = parseName(name);
-  if (draft.tokens.length === 0) {
+  if (draft.words.length === 0) {
     return NO_MATCH;
   }
 

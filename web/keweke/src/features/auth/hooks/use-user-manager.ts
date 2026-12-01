@@ -7,12 +7,14 @@ import {
   userDeleteSigningPayload,
   userRenameSigningPayload,
 } from "@jfa.dev/common/crypto";
-import { type PasskeyProfile, type UserProfile, usernameSchema } from "@jfa.dev/common/identities";
+import { usernameSchema } from "@jfa.dev/common/identities";
+import type { PasskeyProfile, UserProfile } from "@jfa.dev/common/identities";
 import { useNavigate } from "@tanstack/react-router";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { fbs } from "fbtee";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 import { clearLocalData, clearLocalIdentityData, clearRemoteUserData } from "@/app/lib/local-data";
 import {
@@ -22,8 +24,8 @@ import {
   saveLocalIdentity,
   signLocalPayload,
   subscribeToLocalIdentity,
-  type LocalIdentity,
 } from "@/features/auth/lib/local-identity";
+import type { LocalIdentity } from "@/features/auth/lib/local-identity";
 import {
   adoptLocalIdentityWithPasskey,
   isPasskeyAvailable,
@@ -112,7 +114,7 @@ export function useUserManager({
   const [isStartingPairing, setIsStartingPairing] = useState(false);
   const [isFindingDevice, setIsFindingDevice] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
-  const [passkeys, setPasskeys] = useState<PasskeyProfile[]>([]);
+  const [passkeys, setPasskeys] = useState<Array<PasskeyProfile>>([]);
   const [loadedPasskeyRequestKey, setLoadedPasskeyRequestKey] = useState<string>();
   const [isRegisteringPasskey, setIsRegisteringPasskey] = useState(false);
   const [isAdoptingPasskey, setIsAdoptingPasskey] = useState(false);
@@ -194,7 +196,7 @@ export function useUserManager({
         .catch(() => undefined);
     };
     poll();
-    const interval = window.setInterval(poll, 1_000);
+    const interval = window.setInterval(poll, 1000);
     return () => window.clearInterval(interval);
   }, [pairingCode, pairingStatus?.status]);
 
@@ -249,7 +251,7 @@ export function useUserManager({
     event?.preventDefault();
     resetFeedback();
     const username = value.trim();
-    const parsedUsername = Schema.decodeUnknownResult(usernameSchema)(username);
+    const parsedUsername = Schema.decodeResult(usernameSchema)(username);
     if (Result.isFailure(parsedUsername)) {
       setError(
         "username",
@@ -332,7 +334,7 @@ export function useUserManager({
 
     resetFeedback();
     const username = value.trim();
-    const parsedUsername = Schema.decodeUnknownResult(usernameSchema)(username);
+    const parsedUsername = Schema.decodeResult(usernameSchema)(username);
     if (Result.isFailure(parsedUsername)) {
       setError(
         "account",
@@ -690,6 +692,7 @@ export function useUserManager({
         );
       }
     } catch (error) {
+      // oxlint-disable-next-line no-console -- the browser console keeps the request error that the inline message replaces
       console.error("Keweke pairing approval request failed", error);
       setError(
         "approval",

@@ -28,14 +28,14 @@ interface GrainientProps {
 }
 
 const hexToRgb = (hex: string): [number, number, number] => {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  if (!result) {
+  const [, red, green, blue] = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex) ?? [];
+  if (red === undefined || green === undefined || blue === undefined) {
     return [1, 1, 1];
   }
   return [
-    parseInt(result[1], 16) / 255,
-    parseInt(result[2], 16) / 255,
-    parseInt(result[3], 16) / 255,
+    Number.parseInt(red, 16) / 255,
+    Number.parseInt(green, 16) / 255,
+    Number.parseInt(blue, 16) / 255,
   ];
 };
 
@@ -70,11 +70,11 @@ const oklchToRgb = (l: number, c: number, hDeg: number): [number, number, number
 };
 
 const parseRgbColor = (value: string): [number, number, number] | null => {
-  const match = value.match(/^rgba?\(([^)]+)\)$/i);
-  if (!match) {
+  const channels = value.match(/^rgba?\(([^)]+)\)$/i)?.[1];
+  if (channels === undefined) {
     return null;
   }
-  const [r = "255", g = "255", b = "255"] = match[1].split(",").map((part) => part.trim());
+  const [r = "255", g = "255", b = "255"] = channels.split(",").map((part) => part.trim());
   return [Number(r) / 255, Number(g) / 255, Number(b) / 255];
 };
 
@@ -100,6 +100,7 @@ const colorToRgb = (color: string): [number, number, number] => {
   const el = documentRef.createElement("span");
   el.style.color = color;
   el.style.display = "none";
+  // oxlint-disable-next-line unicorn/prefer-dom-node-append -- @cloudflare/workers-types overrides Element#append with HTMLRewriter's (content: string | ReadableStream | Response) signature.
   documentRef.body.appendChild(el);
   const computed = documentRef.defaultView?.getComputedStyle(el).color ?? "";
   documentRef.body.removeChild(el);
@@ -314,6 +315,7 @@ const Grainient: React.FC<GrainientProps> = ({
       canvas.style.display = "block";
 
       const container = containerRef.current;
+      // oxlint-disable-next-line unicorn/prefer-dom-node-append -- @cloudflare/workers-types overrides Element#append with HTMLRewriter's (content: string | ReadableStream | Response) signature.
       container.appendChild(canvas);
 
       const geometry = new Triangle(gl);

@@ -8,8 +8,8 @@
   "singleQuote": false,
   "trailingComma": "all",
   "insertFinalNewline": true,
-  "experimentalSortPackageJson": {
+  "ignorePatterns": ["bun.lock"],
+  "sortPackageJson": {
     "sortScripts": true
-  },
-  "ignorePatterns": ["web/**", "function/**", "node_modules/**", "pnpm-lock.yaml", "bun.lock"]
+  }
 }

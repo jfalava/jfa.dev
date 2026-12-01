@@ -1,7 +1,8 @@
 import { cn } from "../../lib/utils";
 
 import { forwardRef } from "react";
-import { Input as AriaInput, type InputProps as AriaInputProps } from "react-aria-components";
+import { Input as AriaInput } from "react-aria-components";
+import type { InputProps as AriaInputProps } from "react-aria-components";
 
 type InputProps = Omit<AriaInputProps, "className"> & {
   className?: string;

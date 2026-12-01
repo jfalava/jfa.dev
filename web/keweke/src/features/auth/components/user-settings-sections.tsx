@@ -16,7 +16,7 @@ import {
 } from "./user-identity-sections";
 import { createDevicesSection, createPasskeysSection } from "./user-security-sections";
 
-export function createUserSettingsRows(manager: UserManager): SettingsSectionRow[] {
+export function createUserSettingsRows(manager: UserManager): Array<SettingsSectionRow> {
   const sections = [createUsernameSection(manager)];
 
   if (manager.identity && !manager.identity.remoteUsername) {
@@ -51,7 +51,6 @@ export function createUserSettingsRows(manager: UserManager): SettingsSectionRow
     sections.push(createAccountDeletionSection(manager));
   }
 
-  sections.push(createLanguageSection());
-  sections.push(createLocalDataSection(manager));
+  sections.push(createLanguageSection(), createLocalDataSection(manager));
   return sections;
 }

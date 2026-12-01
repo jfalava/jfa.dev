@@ -2,7 +2,8 @@
 
 import { cn } from "../../lib/utils";
 
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { ToggleButton as AriaToggleButton } from "react-aria-components";
 
 const toggleVariants = cva(

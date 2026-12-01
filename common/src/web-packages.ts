@@ -11,11 +11,11 @@ export interface WebPackage {
    */
   tagline: string;
   /** Mount-relative route prefixes omitted from the shared sitemap. */
-  sitemapExclude?: string[];
+  sitemapExclude?: Array<string>;
   /** Directory of content pages, relative to the package root. */
   sitemapContentDir?: string;
   /** Mount-relative paths disallowed by the shared robots.txt. */
-  robotsDisallow?: string[];
+  robotsDisallow?: Array<string>;
   /**
    * Show the package-home shortcut in `SiteHeader`. Set for packages with
    * slug/id routes (deep links with no other escape hatch). Omit elsewhere
@@ -30,7 +30,7 @@ export interface WebPackage {
  * brand switcher, each app's `siteMeta` description and the landing page;
  * keep both in sync when adding or moving mounts.
  */
-export const webPackages: WebPackage[] = [
+export const webPackages: Array<WebPackage> = [
   {
     path: "/",
     title: "Landing",

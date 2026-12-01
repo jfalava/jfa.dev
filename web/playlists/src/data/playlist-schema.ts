@@ -15,7 +15,7 @@ export const playlistTrackSchema = Schema.Struct({
   url: Schema.String.check(isHttpUrl),
   artwork: Schema.String.check(isHttpUrl),
   artworkRaw: Schema.String,
-  durationMs: Schema.Number,
+  durationMs: Schema.Finite,
   composer: Schema.NullOr(Schema.String),
   previewUrl: Schema.NullOr(Schema.String),
   artworkUrl100: Schema.NullOr(Schema.String),
@@ -31,7 +31,7 @@ export const playlistSnapshotSchema = Schema.Struct({
   playlistId: Schema.String,
   title: Schema.String,
   subtitle: Schema.NullOr(Schema.String),
-  trackCount: Schema.Number,
+  trackCount: Schema.Finite,
   tracks: Schema.Array(playlistTrackSchema),
 });
 

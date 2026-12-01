@@ -1,23 +1,28 @@
 {
   "name": "@jfa.dev/redirects",
   "private": true,
+  "type": "module",
   "scripts": {
-    "check": "vp check --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck",
     "dev": "bun run --cwd ../../iac dev",
     "dev:app": "bun run --cwd ../../iac dev",
-    "format": "vp fmt",
-    "lint": "vp lint",
-    "typecheck": "tsrs --noEmit"
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "hono": "catalog:backend"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:types",
+    "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "bun-types": "catalog:types",
-    "tsrs": "catalog:build",
-    "typescript": "catalog:build",
-    "vite-plus": "catalog:build"
+    "oxfmt": "catalog:build",
+    "oxlint": "catalog:build",
+    "tsrs": "catalog:build"
   }
 }

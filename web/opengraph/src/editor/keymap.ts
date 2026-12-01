@@ -20,8 +20,8 @@ import {
   ZoomIn,
   ZoomOut,
   HelpCircle,
-  type LucideIcon,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 export type ShortcutCategory = "Tools" | "Edit" | "File" | "View" | "Layers" | "Help";
 
@@ -31,13 +31,13 @@ export interface PhotoshopShortcut {
   description: string;
   icon: LucideIcon;
   hotkey: string; // display string for Kbd, e.g. "V", "Mod+J", "Delete"
-  keys: string[]; // normalized for matching, e.g. ["v"], ["mod+j"]
+  keys: Array<string>; // normalized for matching, e.g. ["v"], ["mod+j"]
   category: ShortcutCategory;
 }
 
 // Photoshop-like map — single keys for tools, Mod+ combos for actions
 // Mod = Cmd on Mac, Ctrl on Windows/Linux (via @tanstack/react-hotkeys format)
-export const PHOTOSHOP_SHORTCUTS: PhotoshopShortcut[] = [
+export const PHOTOSHOP_SHORTCUTS: Array<PhotoshopShortcut> = [
   // Tools — single keys like Photoshop (no Mod)
   {
     id: "tool-select",
@@ -245,19 +245,14 @@ export const PHOTOSHOP_SHORTCUTS: PhotoshopShortcut[] = [
   },
 ];
 
-export const SHORTCUT_BY_CATEGORY = PHOTOSHOP_SHORTCUTS.reduce(
-  (acc, s) => {
-    if (!acc[s.category]) {
-      acc[s.category] = [];
-    }
-    acc[s.category].push(s);
-    return acc;
-  },
-  // SAFETY: accumulator starts empty but all categories filled via PHOTOSHOP_SHORTCUTS iteration
-  {} as Record<ShortcutCategory, PhotoshopShortcut[]>,
-);
+export const SHORTCUT_BY_CATEGORY = PHOTOSHOP_SHORTCUTS.reduce<
+  Partial<Record<ShortcutCategory, Array<PhotoshopShortcut>>>
+>((acc, s) => {
+  (acc[s.category] ??= []).push(s);
+  return acc;
+}, {});
 
-export const CATEGORY_ORDER: ShortcutCategory[] = [
+export const CATEGORY_ORDER: Array<ShortcutCategory> = [
   "Tools",
   "Edit",
   "File",

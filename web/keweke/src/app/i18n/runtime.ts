@@ -1,9 +1,11 @@
 import { preferenceCookies, writePreference } from "@jfa.dev/common/preferences";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { IntlVariations, setupFbtee, type TranslationDictionary } from "fbtee";
+import { IntlVariations, setupFbtee } from "fbtee";
+import type { TranslationDictionary } from "fbtee";
 
-import { type KewekeLocale, negotiateLocale, SOURCE_LOCALE, SUPPORTED_LOCALES } from "./locales";
+import { negotiateLocale, SOURCE_LOCALE, SUPPORTED_LOCALES } from "./locales";
+import type { KewekeLocale } from "./locales";
 
 // The fbtee Vite plugin in vite.config.ts compiles translations/*.json into
 // these runtime catalogs at build and dev-server start. They are not committed.

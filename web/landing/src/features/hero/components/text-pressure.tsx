@@ -31,7 +31,7 @@ const getAttr = (distance: number, maxDist: number, minVal: number, maxVal: numb
   return Math.max(minVal, val + minVal);
 };
 
-const debounce = <Args extends unknown[]>(func: (...args: Args) => void, delay: number) => {
+const debounce = <Args extends Array<unknown>>(func: (...args: Args) => void, delay: number) => {
   let timeoutId: ReturnType<typeof setTimeout>;
   return (...args: Args) => {
     clearTimeout(timeoutId);
@@ -60,7 +60,7 @@ const TextPressure: React.FC<TextPressureProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
-  const spansRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const spansRef = useRef<Array<HTMLSpanElement | null>>([]);
 
   const mouseRef = useRef({ x: 0, y: 0 });
   const cursorRef = useRef({ x: 0, y: 0 });
@@ -71,7 +71,7 @@ const TextPressure: React.FC<TextPressureProps> = ({
 
   const tokens = text.match(/\S+|\s+/g) ?? [];
   const charCount = text.length;
-  const animatedCharCount = text.replace(/\s/g, "").length;
+  const animatedCharCount = text.replaceAll(/\s/g, "").length;
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -80,6 +80,9 @@ const TextPressure: React.FC<TextPressureProps> = ({
     };
     const handleTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
+      if (t === undefined) {
+        return;
+      }
       cursorRef.current.x = t.clientX;
       cursorRef.current.y = t.clientY;
     };
@@ -240,7 +243,7 @@ const TextPressure: React.FC<TextPressureProps> = ({
         } ${stroke ? "stroke" : ""} text-center uppercase`}
         style={{
           fontFamily,
-          fontSize: fontSize,
+          fontSize,
           lineHeight,
           transform: `scale(1, ${scaleY})`,
           transformOrigin: "center top",
@@ -256,7 +259,10 @@ const TextPressure: React.FC<TextPressureProps> = ({
 
           const spanOffset = tokens
             .slice(0, tokenIndex)
-            .reduce((count, previousToken) => count + previousToken.replace(/\s/g, "").length, 0);
+            .reduce(
+              (count, previousToken) => count + previousToken.replaceAll(/\s/g, "").length,
+              0,
+            );
 
           return (
             <span key={tokenIndex} className="inline-block whitespace-nowrap">

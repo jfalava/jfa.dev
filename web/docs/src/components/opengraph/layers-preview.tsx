@@ -12,7 +12,7 @@ type MockLayer = {
   locked: boolean;
 };
 
-const initialLayers: MockLayer[] = [
+const initialLayers: Array<MockLayer> = [
   { id: "1", name: "New text", type: "text", visible: true, locked: false },
   { id: "2", name: "Supporting copy", type: "text", visible: true, locked: false },
   { id: "3", name: "Headline", type: "text", visible: true, locked: false },
@@ -21,7 +21,7 @@ const initialLayers: MockLayer[] = [
 ];
 
 export function LayersPreview() {
-  const [layers, setLayers] = useState<MockLayer[]>(initialLayers);
+  const [layers, setLayers] = useState<Array<MockLayer>>(initialLayers);
   const [filter, setFilter] = useState("");
   const [selectedId, setSelectedId] = useState<string>("3");
   const [editingId, setEditingId] = useState<string | null>(null);

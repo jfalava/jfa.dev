@@ -6,7 +6,8 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import { fbs } from "fbtee";
-import { type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactNode } from "react";
 
 export type SettingsSectionRow = {
   action?: ReactNode;
@@ -103,7 +104,7 @@ function createSettingsColumns() {
   ]);
 }
 
-export function SettingsTable({ rows }: { rows: SettingsSectionRow[] }) {
+export function SettingsTable({ rows }: { rows: Array<SettingsSectionRow> }) {
   // Headers are translated at render; changing the locale reloads the page.
   const columns = useMemo(() => createSettingsColumns(), []);
   const table = useTable({

@@ -1,10 +1,6 @@
 import { listAliasSchema } from "./aliases";
-import {
-  identityAuthSchema,
-  listIdentitySchema,
-  timestampSchema,
-  type ListIdentity,
-} from "./identities";
+import { identityAuthSchema, listIdentitySchema, timestampSchema } from "./identities";
+import type { ListIdentity } from "./identities";
 
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -219,10 +215,10 @@ export type ImportSnapshotResult =
   | { status: "unauthorized" };
 
 export interface ListSnapshotDiff {
-  upsertItems: ListItem[];
-  deleteItemIds: string[];
-  upsertDeletedItems: DeletedListItem[];
-  deleteArchiveIds: string[];
+  upsertItems: Array<ListItem>;
+  deleteItemIds: Array<string>;
+  upsertDeletedItems: Array<DeletedListItem>;
+  deleteArchiveIds: Array<string>;
 }
 
 export interface AppliedListMutation {
@@ -273,7 +269,7 @@ export function itemHistoryItemIds(
   command: ListCommand,
   snapshotBefore: ListSnapshot,
   diff: ListSnapshotDiff,
-): string[] {
+): Array<string> {
   switch (command.type) {
     case "add-item":
       return [command.item.id];
@@ -303,7 +299,7 @@ export function createListSnapshot(
   const now = options.now ?? new Date().toISOString();
   return {
     schemaVersion: LIST_SCHEMA_VERSION,
-    id: Schema.decodeUnknownSync(listIdSchema)(id),
+    id: Schema.decodeSync(listIdSchema)(id),
     alias: null,
     title: options.title ?? "New list",
     items: [],
@@ -416,10 +412,8 @@ export function applyListMutationWithDiff(
     return null;
   }
 
-  const command = Schema.decodeUnknownSync(listCommandSchema)(mutation.command);
-  const actor = mutation.actor
-    ? Schema.decodeUnknownSync(listIdentitySchema)(mutation.actor)
-    : null;
+  const command = Schema.decodeSync(listCommandSchema)(mutation.command);
+  const actor = mutation.actor ? Schema.decodeSync(listIdentitySchema)(mutation.actor) : null;
   let nextItems = snapshot.items;
   let nextDeletedItems = snapshot.deletedItems;
   let nextTitle = snapshot.title;
@@ -516,7 +510,7 @@ export function applyListMutationWithDiff(
 export function parseListSnapshot(
   value: Schema.Codec.Encoded<typeof listSnapshotSchema>,
 ): ListSnapshot {
-  return Schema.decodeUnknownSync(listSnapshotSchema)(value);
+  return Schema.decodeSync(listSnapshotSchema)(value);
 }
 
 type ItemFieldCommand = Extract<ListCommand, { type: "update-item" | "set-item-checked" }>;
@@ -551,12 +545,12 @@ function applyRemoveItem(
 }
 
 function applyItemCommand(
-  items: readonly ListItem[],
+  items: ReadonlyArray<ListItem>,
   command: ItemFieldCommand,
   actor: ListIdentity | null,
   now: string,
   diff: ListSnapshotDiff,
-): readonly ListItem[] | null | typeof INVALID_ITEM_COMMAND {
+): ReadonlyArray<ListItem> | null | typeof INVALID_ITEM_COMMAND {
   if (isInvalidOpenQuantityUpdate(items, command)) {
     return INVALID_ITEM_COMMAND;
   }
@@ -564,12 +558,12 @@ function applyItemCommand(
 }
 
 function mapCheckedOrUpdatedItem(
-  items: readonly ListItem[],
+  items: ReadonlyArray<ListItem>,
   command: ItemFieldCommand,
   actor: ListIdentity | null,
   now: string,
   diff: ListSnapshotDiff,
-): readonly ListItem[] | null {
+): ReadonlyArray<ListItem> | null {
   const current = items.find((item) => item.id === command.itemId);
   if (!current) {
     return null;
@@ -598,7 +592,7 @@ function mapCheckedOrUpdatedItem(
 }
 
 function isInvalidOpenQuantityUpdate(
-  items: readonly ListItem[],
+  items: ReadonlyArray<ListItem>,
   command: ItemFieldCommand,
 ): boolean {
   return (
@@ -650,11 +644,11 @@ function itemChangesDiffer(
 }
 
 function mapUpdatedItem(
-  items: readonly ListItem[],
+  items: ReadonlyArray<ListItem>,
   itemId: string,
   update: (item: ListItem) => ListItem,
   diff: ListSnapshotDiff,
-): readonly ListItem[] {
+): ReadonlyArray<ListItem> {
   return items.map((item) => {
     if (item.id !== itemId) {
       return item;
@@ -697,9 +691,9 @@ function buildRestoredItem(
 }
 
 function trimDeletedItems(
-  items: readonly DeletedListItem[],
+  items: ReadonlyArray<DeletedListItem>,
   diff: ListSnapshotDiff,
-): readonly DeletedListItem[] {
+): ReadonlyArray<DeletedListItem> {
   if (items.length <= MAX_DELETED_ITEMS) {
     return items;
   }
@@ -711,7 +705,7 @@ function trimDeletedItems(
   return items.slice(overflow);
 }
 
-function nextItemPosition(items: readonly ListItem[]): number {
+function nextItemPosition(items: ReadonlyArray<ListItem>): number {
   let maxPosition = -1;
   for (const item of items) {
     if (item.position > maxPosition) {
@@ -754,5 +748,5 @@ function listItemsEqual(left: ListItem, right: ListItem): boolean {
 export function parseListMutation(
   value: Schema.Codec.Encoded<typeof listMutationSchema>,
 ): ListMutation {
-  return Schema.decodeUnknownSync(listMutationSchema)(value);
+  return Schema.decodeSync(listMutationSchema)(value);
 }

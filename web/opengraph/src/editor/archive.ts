@@ -1,14 +1,15 @@
 import * as Schema from "effect/Schema";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 
-import { projectSchema, type OgProject } from "@/editor/model";
+import { projectSchema } from "@/editor/model";
+import type { OgProject } from "@/editor/model";
 import { editorDatabase, loadAsset, loadFont } from "@/editor/storage";
 
 function projectFileName(name: string): string {
   const safeName = name
     .trim()
-    .replace(/[^a-z0-9]+/gi, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/[^a-z0-9]+/gi, "-")
+    .replaceAll(/^-|-$/g, "");
   return `${safeName || "untitled-canvas"}.ogproj`;
 }
 

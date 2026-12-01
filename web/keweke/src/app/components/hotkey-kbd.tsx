@@ -1,4 +1,5 @@
-import { Kbd, KbdGroup, kbdVariants } from "@jfa.dev/common/ui";
+import { Kbd, KbdGroup } from "@jfa.dev/common/ui";
+import type { kbdVariants } from "@jfa.dev/common/ui";
 import { detectPlatform, formatForDisplay, parseHotkey } from "@tanstack/react-hotkeys";
 import type { VariantProps } from "class-variance-authority";
 import { useSyncExternalStore } from "react";

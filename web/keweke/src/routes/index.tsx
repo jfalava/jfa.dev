@@ -29,7 +29,7 @@ export const Route = createFileRoute("/")({ component: EmptyState });
 
 function EmptyState() {
   const navigate = useNavigate();
-  const [lists, setLists] = useState<ListSummary[]>([]);
+  const [lists, setLists] = useState<Array<ListSummary>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [confirmingListId, setConfirmingListId] = useState<string>();

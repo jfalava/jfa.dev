@@ -44,9 +44,9 @@ export class KewekePasskeySession extends DurableObject {
     deviceId: string;
     devicePublicKey: string;
   }): Promise<PasskeySession> {
-    const userId = Schema.decodeUnknownSync(identityIdSchema)(input.userId);
-    const deviceId = Schema.decodeUnknownSync(identityIdSchema)(input.deviceId);
-    const devicePublicKey = Schema.decodeUnknownSync(publicKeySchema)(input.devicePublicKey);
+    const userId = Schema.decodeSync(identityIdSchema)(input.userId);
+    const deviceId = Schema.decodeSync(identityIdSchema)(input.deviceId);
+    const devicePublicKey = Schema.decodeSync(publicKeySchema)(input.devicePublicKey);
     await this.assertDeviceFingerprint(deviceId, devicePublicKey);
 
     const current = this.readRow();
@@ -77,10 +77,8 @@ export class KewekePasskeySession extends DurableObject {
     targetDeviceId: string;
     targetDevicePublicKey: string;
   }): Promise<PasskeySession> {
-    const targetDeviceId = Schema.decodeUnknownSync(identityIdSchema)(input.targetDeviceId);
-    const targetDevicePublicKey = Schema.decodeUnknownSync(publicKeySchema)(
-      input.targetDevicePublicKey,
-    );
+    const targetDeviceId = Schema.decodeSync(identityIdSchema)(input.targetDeviceId);
+    const targetDevicePublicKey = Schema.decodeSync(publicKeySchema)(input.targetDevicePublicKey);
     await this.assertDeviceFingerprint(targetDeviceId, targetDevicePublicKey);
 
     const current = this.readRow();
@@ -133,7 +131,7 @@ export class KewekePasskeySession extends DurableObject {
     return true;
   }
 
-  async alarm(): Promise<void> {
+  override async alarm(): Promise<void> {
     this.ctx.storage.sql.exec("DELETE FROM passkey_session WHERE id = 1");
   }
 

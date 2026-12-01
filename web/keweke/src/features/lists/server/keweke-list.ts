@@ -4,9 +4,8 @@ import {
   identityIdSchema,
   listIdentitySchema,
   publishAuthSchema,
-  type ListIdentity,
-  type PublishAuth,
 } from "@jfa.dev/common/identities";
+import type { ListIdentity, PublishAuth } from "@jfa.dev/common/identities";
 import {
   LIST_SCHEMA_VERSION,
   MAX_DELETED_ITEMS,
@@ -19,18 +18,20 @@ import {
   listItemHistoryQuerySchema,
   parseListMutation,
   parseListSnapshot,
-  type ApplyMutationResult,
-  type DeletedListItem,
-  type ImportSnapshotResult,
-  type ListItem,
-  type ListItemHistoryQuery,
-  type ListItemHistoryResult,
-  type ListCommand,
-  type ListLiveMessage,
-  type ListMutation,
-  type ListSnapshot,
-  type ListSnapshotDiff,
-  type LiveListMutation,
+} from "@jfa.dev/common/lists";
+import type {
+  ApplyMutationResult,
+  DeletedListItem,
+  ImportSnapshotResult,
+  ListItem,
+  ListItemHistoryQuery,
+  ListItemHistoryResult,
+  ListCommand,
+  ListLiveMessage,
+  ListMutation,
+  ListSnapshot,
+  ListSnapshotDiff,
+  LiveListMutation,
 } from "@jfa.dev/common/lists";
 import { DurableObject } from "cloudflare:workers";
 import * as Result from "effect/Result";
@@ -101,7 +102,7 @@ interface ItemHistoryWrite {
   actor: ListIdentity | null;
   command: ListCommand;
   appliedAt: string;
-  itemIds: readonly string[];
+  itemIds: ReadonlyArray<string>;
 }
 
 interface ItemHistoryRow {
@@ -139,7 +140,7 @@ export class KewekeList extends DurableObject {
     void ctx.blockConcurrencyWhile(async () => this.migrate());
   }
 
-  async fetch(request: Request): Promise<Response> {
+  override async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("Expected Upgrade: websocket", { status: 426 });
     }
@@ -162,7 +163,7 @@ export class KewekeList extends DurableObject {
   }
 
   async getSnapshot(listId: string): Promise<ListSnapshot | null> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const snapshot = this.readSnapshot();
     if (!snapshot || snapshot.id !== normalizedListId) {
       return null;
@@ -171,7 +172,7 @@ export class KewekeList extends DurableObject {
   }
 
   async getAdminSummary(listId: string): Promise<AdminListSummary | null> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const metadata = this.readMetadata();
     if (!metadata || metadata.list_id !== normalizedListId) {
       return null;
@@ -203,8 +204,8 @@ export class KewekeList extends DurableObject {
     listId: string,
     query: ListItemHistoryQuery,
   ): Promise<ListItemHistoryResult> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
-    const parsedQuery = Schema.decodeUnknownSync(listItemHistoryQuerySchema)(query);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
+    const parsedQuery = Schema.decodeSync(listItemHistoryQuerySchema)(query);
     const metadata = this.readMetadata();
     if (!metadata || metadata.list_id !== normalizedListId) {
       return { status: "missing" };
@@ -244,13 +245,13 @@ export class KewekeList extends DurableObject {
       status: "ok",
       page: {
         events,
-        nextCursor: hasMore && events.length > 0 ? events[events.length - 1].revision : null,
+        nextCursor: hasMore ? (events.at(-1)?.revision ?? null) : null,
       },
     };
   }
 
   async deleteOwnedList(ownerUserId: string): Promise<ListDeletionResult> {
-    const normalizedOwnerUserId = Schema.decodeUnknownSync(identityIdSchema)(ownerUserId);
+    const normalizedOwnerUserId = Schema.decodeSync(identityIdSchema)(ownerUserId);
     const metadata = this.readMetadata();
     if (!metadata) {
       return { status: "missing", alias: null };
@@ -259,12 +260,12 @@ export class KewekeList extends DurableObject {
       return { status: "unauthorized", alias: null };
     }
 
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(metadata.list_id);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(metadata.list_id);
     return this.deleteStoredList(normalizedListId, metadata.alias);
   }
 
   async deleteAsAdmin(listId: string): Promise<{ status: "deleted" | "missing" }> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const metadata = this.readMetadata();
     if (!metadata || metadata.list_id !== normalizedListId) {
       return { status: "missing" };
@@ -294,6 +295,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").releaseAlias(normalizedListId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort alias release failure this method swallows
       console.error("Keweke directory alias removal failed", {
         error,
         listId: normalizedListId,
@@ -303,8 +305,8 @@ export class KewekeList extends DurableObject {
   }
 
   async setAlias(listId: string, alias: string): Promise<ListSnapshot | null> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
-    const normalizedAlias = Schema.decodeUnknownSync(listAliasSchema)(alias);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
+    const normalizedAlias = Schema.decodeSync(listAliasSchema)(alias);
     const current = this.readSnapshot();
     if (!current || current.id !== normalizedListId) {
       return null;
@@ -320,7 +322,7 @@ export class KewekeList extends DurableObject {
   }
 
   async applyMutation(listId: string, mutation: ListMutation): Promise<ApplyMutationResult> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const parsedMutation = parseListMutation(mutation);
 
     if (!parsedMutation.auth) {
@@ -422,13 +424,13 @@ export class KewekeList extends DurableObject {
     auth: PublishAuth,
     payload: string,
   ): Promise<ImportSnapshotResult> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const snapshot = parseListSnapshot(value);
     if (snapshot.id !== normalizedListId) {
       throw new Error("Snapshot list identifier does not match the requested list");
     }
 
-    const parsedAuth = Schema.decodeUnknownResult(publishAuthSchema)(auth);
+    const parsedAuth = Schema.decodeResult(publishAuthSchema)(auth);
     if (Result.isFailure(parsedAuth)) {
       return { status: "unauthorized" };
     }
@@ -465,6 +467,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").registerList(listId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory list registration failed", { error, listId });
     }
   }
@@ -473,6 +476,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").unregisterList(listId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory list removal failed", { error, listId });
     }
   }
@@ -485,6 +489,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_USERS.getByName(userId).recordListTouched(listId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort index failure this method swallows
       console.error("Keweke list touch index update failed", { error, listId, userId });
     }
   }
@@ -894,7 +899,7 @@ function readIdentity(id: string | null, username: string | null): ListIdentity 
     return null;
   }
 
-  const result = Schema.decodeUnknownResult(listIdentitySchema)({ id, username });
+  const result = Schema.decodeResult(listIdentitySchema)({ id, username });
   return Result.isSuccess(result) ? result.success : null;
 }
 

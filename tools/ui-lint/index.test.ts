@@ -27,8 +27,8 @@ describe("reference-drift", () => {
   "h-14 min-w-0 flex-1 py-1 font-serif text-4xl leading-[0.95] font-semibold tracking-tighter uppercase sm:h-20 sm:min-w-64 sm:text-6xl md:text-6xl";`,
     };
     const [violation] = checkReferenceDrift([branding], [keweke]);
-    expect(violation.message).toContain("missing h-auto min-h-14 sm:min-h-20");
-    expect(violation.message).toContain("only here h-14 sm:h-20");
+    expect(violation?.message).toContain("missing h-auto min-h-14 sm:min-h-20");
+    expect(violation?.message).toContain("only here h-14 sm:h-20");
   });
 
   test("accepts an exact copy in any order and ignores unrelated class lists", () => {

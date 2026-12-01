@@ -1,3 +1,7 @@
+## Commands
+
+`bun run check` is the read-only gate (lint, format check, typecheck, tests and every `*:check`, then `bun run standard:check`); it never rewrites files. `bun run fix` applies lint and format fixes. Each package has the same verbs; the repo follows `@jfalava/ts-standard`, so add scripts and lint disables the way it requires (see the root README).
+
 ## For TanStack projects
 
 Use the CLI for queries; utilize JSON output for deterministic parsing:
@@ -9,6 +13,7 @@ tanstack ecosystem --category auth --json
 ```
 
 <!-- machine-memory:start -->
+
 ## Project memory
 
 This project uses `machine-memory` with a shared remote Worker-backed database.

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   verifyAccessAssertion,
   verifyLiveAccessAssertion,
-  type AccessCerts,
 } from "../src/features/admin/server/access-jwt";
+import type { AccessCerts } from "../src/features/admin/server/access-jwt";
 
 const TEAM_DOMAIN = "keweke-test.cloudflareaccess.com";
 const AUD = "test-audience-tag";
@@ -18,7 +18,7 @@ interface TestJwk {
 }
 
 interface TestPayload {
-  aud: string | string[];
+  aud: string | Array<string>;
   iss: string;
   sub: string;
   iat: number;
@@ -27,7 +27,7 @@ interface TestPayload {
 }
 
 interface PayloadOverrides {
-  aud?: string | string[];
+  aud?: string | Array<string>;
   iss?: string;
   exp?: number;
   nbf?: number;
@@ -44,7 +44,7 @@ function encodeBase64Url(bytes: Uint8Array): string {
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
 async function encodeBase64UrlText(value: string): Promise<string> {
@@ -113,7 +113,7 @@ function futurePayload(overrides: PayloadOverrides = {}): TestPayload {
   };
 }
 
-function certsFor(...jwks: TestJwk[]): AccessCerts {
+function certsFor(...jwks: Array<TestJwk>): AccessCerts {
   return {
     keys: jwks.map((jwk) => {
       if (jwk.kty === "EC") {
@@ -244,7 +244,7 @@ describe("verifyAccessAssertion", () => {
     const jwk = await createEs256Jwk("test-key-3");
     const otherJwk = await createEs256Jwk("test-key-4");
     const assertion = await signAssertion(jwk, futurePayload());
-    const [header, payload, signature] = assertion.split(".");
+    const [header, payload, signature = ""] = assertion.split(".");
     const tampered = `${header}.${payload}.${"A".repeat(signature.length)}`;
     const input = { teamDomain: TEAM_DOMAIN, aud: AUD, certs: certsFor(jwk) };
 
@@ -282,7 +282,7 @@ describe("verifyLiveAccessAssertion", () => {
     const oldKey = await createEs256Jwk("old-key");
     const newKey = await createEs256Jwk("new-key");
     const fetchMock = vi
-      .fn()
+      .fn<typeof fetch>()
       .mockResolvedValueOnce(certsResponse(certsFor(oldKey)))
       .mockResolvedValueOnce(certsResponse(certsFor(newKey)));
     vi.stubGlobal("fetch", fetchMock);
@@ -303,7 +303,7 @@ describe("verifyLiveAccessAssertion", () => {
 
   it("serves cached certs without refetching for a known kid", async () => {
     const key = await createEs256Jwk("cached-key");
-    const fetchMock = vi.fn().mockResolvedValue(certsResponse(certsFor(key)));
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(certsResponse(certsFor(key)));
     vi.stubGlobal("fetch", fetchMock);
 
     const assertion = await signAssertion(
@@ -320,7 +320,7 @@ describe("verifyLiveAccessAssertion", () => {
   it("rejects an unknown kid even after refreshing certs", async () => {
     const key = await createEs256Jwk("known-key");
     const fetchMock = vi
-      .fn()
+      .fn<typeof fetch>()
       .mockResolvedValueOnce(certsResponse(certsFor(key)))
       .mockResolvedValueOnce(certsResponse(certsFor(key)));
     vi.stubGlobal("fetch", fetchMock);

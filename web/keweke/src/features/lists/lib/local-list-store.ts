@@ -5,15 +5,18 @@ import {
   parseListMutation,
   parseListSnapshot,
   summarizeList,
-  type ApplyMutationResult,
-  type ListBackend,
-  type ListMutation,
-  type ListSnapshot,
-  type ListSummary,
-  type RemoteListRole,
+} from "@jfa.dev/common/lists";
+import type {
+  ApplyMutationResult,
+  ListBackend,
+  ListMutation,
+  ListSnapshot,
+  ListSummary,
+  RemoteListRole,
 } from "@jfa.dev/common/lists";
 import * as Schema from "effect/Schema";
-import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { deleteDB, openDB } from "idb";
+import type { DBSchema, IDBPDatabase } from "idb";
 import { uuidv7 } from "uuidv7";
 
 const DATABASE_NAME = "keweke-local-lists";
@@ -73,7 +76,7 @@ export async function getLocalListRecord(listId: string): Promise<LocalListRecor
 }
 
 export async function getLocalListByAlias(alias: string): Promise<LocalListRecord | undefined> {
-  const normalizedAlias = Schema.decodeUnknownSync(listAliasSchema)(alias.trim().toLowerCase());
+  const normalizedAlias = Schema.decodeSync(listAliasSchema)(alias.trim().toLowerCase());
   const database = await getDatabase();
   const records = await database.getAll("lists");
   return records
@@ -81,10 +84,10 @@ export async function getLocalListByAlias(alias: string): Promise<LocalListRecor
     .find((record) => record.snapshot.alias === normalizedAlias);
 }
 
-export async function listLocalLists(): Promise<ListSummary[]> {
+export async function listLocalLists(): Promise<Array<ListSummary>> {
   const database = await getDatabase();
   const records = await database.getAll("lists");
-  const sortedRecords = records.reduce<LocalListRecord[]>((sorted, record) => {
+  const sortedRecords = records.reduce<Array<LocalListRecord>>((sorted, record) => {
     const insertionIndex = sorted.findIndex(
       (candidate) => record.updatedAt.localeCompare(candidate.updatedAt) > 0,
     );
@@ -117,9 +120,9 @@ export async function saveLocalList(
 }
 
 export async function saveRemoteLists(
-  snapshots: ListSnapshot[],
-  missingListIds: string[] = [],
-  ownedListIds: string[] = [],
+  snapshots: Array<ListSnapshot>,
+  missingListIds: Array<string> = [],
+  ownedListIds: Array<string> = [],
 ): Promise<void> {
   const database = await getDatabase();
   const transaction = database.transaction("lists", "readwrite");

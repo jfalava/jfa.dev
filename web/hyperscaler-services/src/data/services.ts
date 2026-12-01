@@ -40,21 +40,21 @@ export const serviceProviders = [
 
 export type ServiceProvider = (typeof serviceProviders)[number]["key"];
 
-type JsonValue = null | boolean | number | string | JsonObject | readonly JsonValue[];
+type JsonValue = null | boolean | number | string | JsonObject | ReadonlyArray<JsonValue>;
 
 interface JsonObject {
   readonly [key: string]: JsonValue;
 }
 
-function isRecord(value: JsonValue): value is JsonObject {
+function isRecord(value: unknown): value is JsonObject {
   return Object.prototype.toString.call(value) === "[object Object]";
 }
 
-function isString(value: JsonValue): value is string {
+function isString(value: JsonValue | undefined): value is string {
   return Object.prototype.toString.call(value) === "[object String]";
 }
 
-function hasStringProperties(value: JsonObject, properties: readonly string[]): boolean {
+function hasStringProperties(value: JsonObject, properties: ReadonlyArray<string>): boolean {
   return properties.every((property) => isString(value[property]));
 }
 
@@ -62,7 +62,7 @@ function isOptionalString(value: JsonValue | undefined): value is string | undef
   return value === undefined || isString(value);
 }
 
-function isServiceMapping(value: JsonValue): value is JsonObject & ServiceMapping {
+function isServiceMapping(value: unknown): value is JsonObject & ServiceMapping {
   if (!isRecord(value)) {
     return false;
   }
@@ -92,13 +92,12 @@ function isServiceMapping(value: JsonValue): value is JsonObject & ServiceMappin
  * const services = await fetchServices(Astro.url.origin);
  * console.log(services.find(s => s.aws === 'EC2'));
  */
-export async function fetchServices(baseUrl: string): Promise<ServiceMapping[]> {
+export async function fetchServices(baseUrl: string): Promise<Array<ServiceMapping>> {
   const response = await fetch(`${baseUrl}/services.json`);
   if (!response.ok) {
     throw new Error(`Failed to fetch services: ${response.statusText}`);
   }
-  // SAFETY: The value is checked by isServiceMapping for every array element before it is returned.
-  const data = JSON.parse(await response.text()) as JsonValue;
+  const data: unknown = JSON.parse(await response.text());
 
   if (!Array.isArray(data) || !data.every(isServiceMapping)) {
     throw new Error("Failed to fetch services: response has an invalid structure");
@@ -111,7 +110,7 @@ export async function fetchServices(baseUrl: string): Promise<ServiceMapping[]> 
  * Import services data from separate JSON files per category.
  * This is used in the React/SSR context.
  */
-export async function importServices(): Promise<ServiceMapping[]> {
+export async function importServices(): Promise<Array<ServiceMapping>> {
   // Import all JSON files statically to avoid bundling issues
   const [
     accountManagement,
@@ -165,7 +164,7 @@ export async function importServices(): Promise<ServiceMapping[]> {
     import("./storage.json"),
   ]);
 
-  const allServices: ServiceMapping[] = [
+  const allServices: Array<ServiceMapping> = [
     ...accountManagement.default,
     ...aiServices.default,
     ...bigData.default,

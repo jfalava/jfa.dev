@@ -18,12 +18,12 @@ export const listAliasSchema = Schema.String.check(
 export function normalizeListAliasBase(value: string): string {
   const normalized = value
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "")
     .slice(0, ALIAS_BASE_MAX_LENGTH)
-    .replace(/-+$/g, "");
+    .replaceAll(/-+$/g, "");
 
   if (!normalized) {
     throw new Error("Alias needs at least one letter or number");
@@ -42,7 +42,7 @@ export function createListAlias(value: string, randomBytes?: Uint8Array): string
     bytes.slice(0, ALIAS_SUFFIX_LENGTH),
     (byte) => ALIAS_SUFFIX_ALPHABET[byte % ALIAS_SUFFIX_ALPHABET.length],
   ).join("");
-  return Schema.decodeUnknownSync(listAliasSchema)(`${normalizeListAliasBase(value)}-${suffix}`);
+  return Schema.decodeSync(listAliasSchema)(`${normalizeListAliasBase(value)}-${suffix}`);
 }
 
 export function isListAlias(value: string): boolean {
@@ -50,7 +50,7 @@ export function isListAlias(value: string): boolean {
 }
 
 export function normalizeListAlias(value: string): string {
-  return Schema.decodeUnknownSync(listAliasSchema)(value.trim().toLowerCase());
+  return Schema.decodeSync(listAliasSchema)(value.trim().toLowerCase());
 }
 
 function createRandomBytes(): Uint8Array {

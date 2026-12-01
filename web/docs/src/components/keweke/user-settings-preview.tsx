@@ -35,7 +35,7 @@ type MockRow = {
 
 const SETTINGS_ACTION_COLUMN_WIDTH = 192;
 
-const mockRows: MockRow[] = [
+const mockRows: Array<MockRow> = [
   {
     eyebrow: "Username",
     subheading: "Your display name across lists",

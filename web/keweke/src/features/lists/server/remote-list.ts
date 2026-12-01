@@ -1,8 +1,5 @@
-import {
-  listSnapshotSchema,
-  type ListItemHistoryPage,
-  type ListSnapshot,
-} from "@jfa.dev/common/lists";
+import { listSnapshotSchema } from "@jfa.dev/common/lists";
+import type { ListItemHistoryPage, ListSnapshot } from "@jfa.dev/common/lists";
 import { env } from "cloudflare:workers";
 import * as Schema from "effect/Schema";
 
@@ -16,7 +13,7 @@ export async function readRemoteList(listId: string) {
 
   const alias = await env.KEWEKE_ALIASES.getByName(ALIAS_DIRECTORY_NAME).getAlias(listId);
   return resolveActorNames(
-    Schema.decodeUnknownSync(listSnapshotSchema)({ ...snapshot, alias: alias ?? snapshot.alias }),
+    Schema.decodeSync(listSnapshotSchema)({ ...snapshot, alias: alias ?? snapshot.alias }),
   );
 }
 
@@ -57,7 +54,7 @@ export async function resolveActorNames(snapshot: ListSnapshot) {
   const currentIdentity = (identity: { id: string; username: string | null } | null) =>
     identity ? { ...identity, username: usernames.get(identity.id) ?? identity.username } : null;
 
-  return Schema.decodeUnknownSync(listSnapshotSchema)({
+  return Schema.decodeSync(listSnapshotSchema)({
     ...snapshot,
     items: snapshot.items.map((item) => ({
       ...item,

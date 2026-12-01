@@ -3,13 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "alchemy deploy --stage ${ALCHEMY_STAGE:-production} --yes",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "ci:deploy": "alchemy deploy --stage production --yes",
+    "deploy": "alchemy deploy --stage production",
+    "destroy": "alchemy destroy --stage production",
     "dev": "alchemy dev --stage local",
+    "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
-    "lint": "oxlint src alchemy.run.ts",
-    "plan": "alchemy deploy --stage ${ALCHEMY_STAGE:-production} --dry-run",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "plan": "alchemy plan --stage production",
     "test": "bun test src",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:iac",
@@ -20,10 +26,11 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:types",
+    "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "typescript": "catalog:build"
+    "tsrs": "catalog:build"
   }
 }

@@ -9,10 +9,12 @@ import {
   publicKeySchema,
   userProfileSchema,
   usernameSchema,
-  type PasskeyCredential,
-  type PasskeyProfile,
-  type DeviceProfile,
-  type UserProfile,
+} from "@jfa.dev/common/identities";
+import type {
+  PasskeyCredential,
+  PasskeyProfile,
+  DeviceProfile,
+  UserProfile,
 } from "@jfa.dev/common/identities";
 import { listIdSchema } from "@jfa.dev/common/lists";
 import { DurableObject } from "cloudflare:workers";
@@ -105,11 +107,11 @@ export class KewekeUserDirectory extends DurableObject {
   }
 
   async getProfile(userId: string): Promise<UserProfile | null> {
-    const normalizedUserId = Schema.decodeUnknownSync(identityIdSchema)(userId);
+    const normalizedUserId = Schema.decodeSync(identityIdSchema)(userId);
     return this.readProfile(normalizedUserId);
   }
 
-  async getListIds(input: { auth: unknown; payload: string }): Promise<string[] | null> {
+  async getListIds(input: { auth: unknown; payload: string }): Promise<Array<string> | null> {
     const index = await this.getListIndex(input);
     return index?.map((entry) => entry.listId) ?? null;
   }
@@ -117,7 +119,7 @@ export class KewekeUserDirectory extends DurableObject {
   async getListIndex(input: {
     auth: unknown;
     payload: string;
-  }): Promise<UserListIndexEntry[] | null> {
+  }): Promise<Array<UserListIndexEntry> | null> {
     const auth = Schema.decodeUnknownResult(identityAuthSchema)(input.auth);
     if (Result.isFailure(auth)) {
       return null;
@@ -148,7 +150,7 @@ export class KewekeUserDirectory extends DurableObject {
     payload: string;
   }): Promise<RemoteListRemovalResult> {
     const auth = Schema.decodeUnknownResult(identityAuthSchema)(input.auth);
-    const listId = Schema.decodeUnknownResult(listIdSchema)(input.listId);
+    const listId = Schema.decodeResult(listIdSchema)(input.listId);
     if (Result.isFailure(auth) || Result.isFailure(listId)) {
       return { status: "unauthorized" };
     }
@@ -212,12 +214,12 @@ export class KewekeUserDirectory extends DurableObject {
   }
 
   async deleteAccountAsAdmin(userId: string): Promise<{ status: "deleted" | "failed" }> {
-    const normalizedUserId = Schema.decodeUnknownSync(identityIdSchema)(userId);
+    const normalizedUserId = Schema.decodeSync(identityIdSchema)(userId);
     return this.deleteAccountData(normalizedUserId);
   }
 
   async removeListAsAdmin(listId: string): Promise<void> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     this.ctx.storage.sql.exec("DELETE FROM user_lists WHERE list_id = ?", normalizedListId);
   }
 
@@ -249,6 +251,7 @@ export class KewekeUserDirectory extends DurableObject {
       await this.unregisterFromDirectory(userId);
       return { status: "deleted" };
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the failure behind the "failed" result
       console.error("Keweke remote account deletion failed", {
         error,
         userId,
@@ -261,7 +264,7 @@ export class KewekeUserDirectory extends DurableObject {
     if (this.readAccountState()) {
       throw new Error("Remote user is unavailable");
     }
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const now = new Date().toISOString();
     this.ctx.storage.sql.exec(
       `INSERT INTO user_lists (list_id, created_at, touched_at)
@@ -276,7 +279,7 @@ export class KewekeUserDirectory extends DurableObject {
   }
 
   async recordListTouched(listId: string): Promise<void> {
-    const normalizedListId = Schema.decodeUnknownSync(listIdSchema)(listId);
+    const normalizedListId = Schema.decodeSync(listIdSchema)(listId);
     const now = new Date().toISOString();
     this.ctx.storage.sql.exec(
       `INSERT INTO user_lists (list_id, created_at, touched_at)
@@ -433,7 +436,7 @@ export class KewekeUserDirectory extends DurableObject {
     payload: string;
   }): Promise<UserProfile | null> {
     const auth = Schema.decodeUnknownResult(identityAuthSchema)(input.auth);
-    const username = Schema.decodeUnknownResult(usernameSchema)(input.username);
+    const username = Schema.decodeResult(usernameSchema)(input.username);
     if (Result.isFailure(auth) || Result.isFailure(username)) {
       return null;
     }
@@ -457,8 +460,8 @@ export class KewekeUserDirectory extends DurableObject {
     userId: string;
     credentialId: string;
   }): Promise<PasskeyCredential | null> {
-    const userId = Schema.decodeUnknownResult(identityIdSchema)(input.userId);
-    const credentialId = Schema.decodeUnknownResult(passkeyCredentialIdSchema)(input.credentialId);
+    const userId = Schema.decodeResult(identityIdSchema)(input.userId);
+    const credentialId = Schema.decodeResult(passkeyCredentialIdSchema)(input.credentialId);
     if (Result.isFailure(userId) || Result.isFailure(credentialId) || this.readAccountState()) {
       return null;
     }
@@ -474,8 +477,8 @@ export class KewekeUserDirectory extends DurableObject {
     userId: string;
     credential: PasskeyCredential;
   }): Promise<PasskeyRegistrationResult> {
-    const userId = Schema.decodeUnknownResult(identityIdSchema)(input.userId);
-    const credential = Schema.decodeUnknownResult(passkeyCredentialSchema)(input.credential);
+    const userId = Schema.decodeResult(identityIdSchema)(input.userId);
+    const credential = Schema.decodeResult(passkeyCredentialSchema)(input.credential);
     if (Result.isFailure(userId) || Result.isFailure(credential) || this.readAccountState()) {
       return { status: "unauthorized" };
     }
@@ -514,12 +517,10 @@ export class KewekeUserDirectory extends DurableObject {
     credentialId: string;
     counter: number;
   }): Promise<DeviceApprovalResult> {
-    const userId = Schema.decodeUnknownResult(identityIdSchema)(input.userId);
-    const targetDeviceId = Schema.decodeUnknownResult(identityIdSchema)(input.targetDeviceId);
-    const targetPublicKey = Schema.decodeUnknownResult(publicKeySchema)(
-      input.targetDevicePublicKey,
-    );
-    const credentialId = Schema.decodeUnknownResult(passkeyCredentialIdSchema)(input.credentialId);
+    const userId = Schema.decodeResult(identityIdSchema)(input.userId);
+    const targetDeviceId = Schema.decodeResult(identityIdSchema)(input.targetDeviceId);
+    const targetPublicKey = Schema.decodeResult(publicKeySchema)(input.targetDevicePublicKey);
+    const credentialId = Schema.decodeResult(passkeyCredentialIdSchema)(input.credentialId);
     if (
       Result.isFailure(userId) ||
       Result.isFailure(targetDeviceId) ||
@@ -572,7 +573,10 @@ export class KewekeUserDirectory extends DurableObject {
     return updated ? { status: "approved", profile: updated } : { status: "unauthorized" };
   }
 
-  async listPasskeys(input: { auth: unknown; payload: string }): Promise<PasskeyProfile[] | null> {
+  async listPasskeys(input: {
+    auth: unknown;
+    payload: string;
+  }): Promise<Array<PasskeyProfile> | null> {
     const auth = Schema.decodeUnknownResult(identityAuthSchema)(input.auth);
     if (Result.isFailure(auth)) {
       return null;
@@ -598,9 +602,9 @@ export class KewekeUserDirectory extends DurableObject {
     auth: unknown;
     credentialId: string;
     payload: string;
-  }): Promise<PasskeyProfile[] | null> {
+  }): Promise<Array<PasskeyProfile> | null> {
     const auth = Schema.decodeUnknownResult(identityAuthSchema)(input.auth);
-    const credentialId = Schema.decodeUnknownResult(passkeyCredentialIdSchema)(input.credentialId);
+    const credentialId = Schema.decodeResult(passkeyCredentialIdSchema)(input.credentialId);
     if (Result.isFailure(auth) || Result.isFailure(credentialId)) {
       return null;
     }
@@ -630,12 +634,10 @@ export class KewekeUserDirectory extends DurableObject {
     signature: string;
     payload: string;
   }): Promise<DeviceApprovalResult> {
-    const userId = Schema.decodeUnknownResult(identityIdSchema)(input.userId);
-    const approverDeviceId = Schema.decodeUnknownResult(identityIdSchema)(input.approverDeviceId);
-    const targetDeviceId = Schema.decodeUnknownResult(identityIdSchema)(input.targetDeviceId);
-    const targetPublicKey = Schema.decodeUnknownResult(publicKeySchema)(
-      input.targetDevicePublicKey,
-    );
+    const userId = Schema.decodeResult(identityIdSchema)(input.userId);
+    const approverDeviceId = Schema.decodeResult(identityIdSchema)(input.approverDeviceId);
+    const targetDeviceId = Schema.decodeResult(identityIdSchema)(input.targetDeviceId);
+    const targetPublicKey = Schema.decodeResult(publicKeySchema)(input.targetDevicePublicKey);
     if (
       Result.isFailure(userId) ||
       Result.isFailure(approverDeviceId) ||
@@ -691,12 +693,12 @@ export class KewekeUserDirectory extends DurableObject {
     signature: string;
     payload: string;
   }): Promise<UserProfile | null> {
-    const auth = Schema.decodeUnknownResult(identityAuthSchema)({
+    const auth = Schema.decodeResult(identityAuthSchema)({
       userId: input.userId,
       deviceId: input.approverDeviceId,
       signature: input.signature,
     });
-    const targetDeviceId = Schema.decodeUnknownResult(identityIdSchema)(input.targetDeviceId);
+    const targetDeviceId = Schema.decodeResult(identityIdSchema)(input.targetDeviceId);
     if (Result.isFailure(auth) || Result.isFailure(targetDeviceId)) {
       return null;
     }
@@ -730,12 +732,12 @@ export class KewekeUserDirectory extends DurableObject {
     signature: string;
     payload: string;
   }): Promise<UserProfile | null> {
-    const auth = Schema.decodeUnknownResult(identityAuthSchema)({
+    const auth = Schema.decodeResult(identityAuthSchema)({
       userId: input.userId,
       deviceId: input.approverDeviceId,
       signature: input.signature,
     });
-    const targetDeviceId = Schema.decodeUnknownResult(identityIdSchema)(input.targetDeviceId);
+    const targetDeviceId = Schema.decodeResult(identityIdSchema)(input.targetDeviceId);
     if (Result.isFailure(auth) || Result.isFailure(targetDeviceId)) {
       return null;
     }
@@ -798,6 +800,7 @@ export class KewekeUserDirectory extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").registerUser(userId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory user registration failed", { error, userId });
     }
   }
@@ -806,6 +809,7 @@ export class KewekeUserDirectory extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").unregisterUser(userId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory user removal failed", { error, userId });
     }
   }
@@ -867,7 +871,7 @@ export class KewekeUserDirectory extends DurableObject {
         revokedAt: device.revoked_at,
       }));
 
-    return Schema.decodeUnknownSync(userProfileSchema)({
+    return Schema.decodeSync(userProfileSchema)({
       userId: user.user_id,
       userPublicKey: user.user_public_key,
       username: user.username,

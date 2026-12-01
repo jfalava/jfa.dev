@@ -3,8 +3,8 @@ import type { PlaylistTrack } from "@/data/playlist-schema";
 import type { NowPlayingTrack } from "../server/now-playing";
 
 function norm(value: string): string {
-  const withoutParens = value.replace(/\s*\([^)]*\)/g, "");
-  const withoutBrackets = withoutParens.replace(/\s*\[[^\]]*\]/g, "");
+  const withoutParens = value.replaceAll(/\s*\([^)]*\)/g, "");
+  const withoutBrackets = withoutParens.replaceAll(/\s*\[[^\]]*\]/g, "");
   const withoutSuffix = withoutBrackets.replace(
     /\s*-\s*(remaster|remix|edit|version|mono|stereo).*/iu,
     "",
@@ -12,9 +12,9 @@ function norm(value: string): string {
   return withoutSuffix
     .toLowerCase()
     .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
+    .replaceAll(/\p{Diacritic}/gu, "")
     .trim()
-    .replace(/\s+/gu, " ");
+    .replaceAll(/\s+/gu, " ");
 }
 
 /**
@@ -35,7 +35,7 @@ export function isNowPlayingMatch(playlistTrack: PlaylistTrack, now: NowPlayingT
 
 /** Convenience: find the matched track in a list, if any. */
 export function findNowPlayingInList(
-  tracks: PlaylistTrack[],
+  tracks: Array<PlaylistTrack>,
   now: NowPlayingTrack | null | undefined,
 ): PlaylistTrack | null {
   if (!now) {

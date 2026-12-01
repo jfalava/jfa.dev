@@ -44,7 +44,7 @@ const SUPPORTED_ALGORITHMS = new Set(["RS256", "ES256"]);
 const certsCache = new Map<string, { certs: AccessCerts; expiresAt: number }>();
 
 function decodeBase64Url(value: string): Uint8Array<ArrayBuffer> {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const normalized = value.replaceAll("-", "+").replaceAll("_", "/");
   const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
   const binary = atob(padded);
   const bytes = new Uint8Array(new ArrayBuffer(binary.length));
@@ -102,7 +102,7 @@ async function verifyWithJwk(
         false,
         ["verify"],
       );
-      return crypto.subtle.verify(
+      return await crypto.subtle.verify(
         { name: "ECDSA", hash: "SHA-256" },
         key,
         signature,
@@ -117,7 +117,12 @@ async function verifyWithJwk(
         false,
         ["verify"],
       );
-      return crypto.subtle.verify({ name: "RSASSA-PKCS1-v1_5" }, key, signature, signedContent);
+      return await crypto.subtle.verify(
+        { name: "RSASSA-PKCS1-v1_5" },
+        key,
+        signature,
+        signedContent,
+      );
     }
   } catch {
     return false;
@@ -129,11 +134,15 @@ export async function verifyAccessAssertion(
   assertion: string,
   input: { teamDomain: string; aud: string; certs: AccessCerts },
 ): Promise<boolean> {
-  const segments = assertion.split(".");
-  if (segments.length !== 3) {
+  const [headerSegment, payloadSegment, signatureSegment, ...extraSegments] = assertion.split(".");
+  if (
+    headerSegment === undefined ||
+    payloadSegment === undefined ||
+    signatureSegment === undefined ||
+    extraSegments.length > 0
+  ) {
     return false;
   }
-  const [headerSegment, payloadSegment, signatureSegment] = segments;
 
   const header = decodeSegment(headerSegment, assertionHeaderSchema);
   const payload = decodeSegment(payloadSegment, assertionPayloadSchema);

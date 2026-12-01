@@ -1,7 +1,7 @@
 import { fbs } from "fbtee";
 
-import type { InventoryMatch } from "@/features/lists/lib/inventory-match";
 import { inventoryMatchSummary } from "@/features/lists/lib/inventory-match";
+import type { InventoryMatch } from "@/features/lists/lib/inventory-match";
 import type { ItemDraftProblem } from "@/features/lists/lib/item-draft";
 
 /** Message shown under an item field for a `validateItemDraft` problem code. */

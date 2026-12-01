@@ -55,8 +55,7 @@ export function KewekeHeader({
 
   useEffect(() => {
     if (!showPublishNudge) {
-      // reset dismissed state when nudge hides so next show is visible (external prop sync)
-      // oxlint-disable-next-line react/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect -- resets the dismissed state when the nudge hides, so its next showing is visible (syncs with the showPublishNudge prop)
       setIsPublishNudgeDismissed(false);
       return undefined;
     }

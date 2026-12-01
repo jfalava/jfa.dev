@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { allPlaylistTracks } from "@/data/playlists";
 import { useNowPlaying } from "@/features/music/hooks/use-now-playing";
@@ -32,11 +33,11 @@ function Marquee({ children }: { children: ReactNode }) {
   }, []);
 
   // The pan takes 70% of the keyframes; the other 30% is the pause at each end.
-  // SAFETY: React passes `--*` custom properties through to the DOM; CSSProperties just doesn't list them.
-  const style = {
+  // React passes `--*` custom properties through to the DOM; CSSProperties just doesn't list them.
+  const style: CSSProperties & Record<`--${string}`, string> = {
     "--marquee-shift": `-${overflow}px`,
     "--marquee-duration": `${Math.max(3, overflow / MARQUEE_SPEED_PX_PER_S / 0.7)}s`,
-  } as CSSProperties;
+  };
 
   return (
     <span ref={viewportRef} className="now-playing-marquee">
@@ -58,18 +59,9 @@ function Marquee({ children }: { children: ReactNode }) {
 export function NowPlayingBar() {
   const { data: nowPlaying, isLoading } = useNowPlaying();
 
-  // SAFETY: status narrows the discriminated union `NowPlayingResult`; cast is the idiomatic way to extract the branch.
   const status = nowPlaying?.status;
-  const activeTrack =
-    // SAFETY: narrowed by `status === "playing"` discriminated union check
-    status === "playing"
-      ? (nowPlaying as Extract<NonNullable<typeof nowPlaying>, { status: "playing" }>).track
-      : null;
-  const recentTrack =
-    // SAFETY: narrowed by `status === "recent"` discriminated union check
-    status === "recent"
-      ? (nowPlaying as Extract<NonNullable<typeof nowPlaying>, { status: "recent" }>).track
-      : null;
+  const activeTrack = nowPlaying?.status === "playing" ? nowPlaying.track : null;
+  const recentTrack = nowPlaying?.status === "recent" ? nowPlaying.track : null;
 
   const catalogue = allPlaylistTracks();
   const matched = activeTrack

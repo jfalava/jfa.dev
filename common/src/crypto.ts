@@ -8,7 +8,7 @@ type CanonicalValue =
   | boolean
   | number
   | string
-  | readonly CanonicalValue[]
+  | ReadonlyArray<CanonicalValue>
   | { readonly [key: string]: CanonicalValue };
 
 type CanonicalPayload = Record<string, CanonicalValue>;
@@ -19,7 +19,7 @@ function isCanonicalObject(value: CanonicalValue): value is CanonicalPayload {
 
 function arrayBuffer(value: Uint8Array): ArrayBuffer {
   // SAFETY: Uint8Array.from creates a new ordinary ArrayBuffer, never a SharedArrayBuffer.
-  return Uint8Array.from(value).buffer as ArrayBuffer;
+  return Uint8Array.from(value).buffer;
 }
 
 export function base64UrlEncode(value: ArrayBuffer | Uint8Array): string {
@@ -28,11 +28,11 @@ export function base64UrlEncode(value: ArrayBuffer | Uint8Array): string {
   for (const byte of bytes) {
     binary += String.fromCharCode(byte);
   }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 export function base64UrlDecode(value: string): Uint8Array {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const normalized = value.replaceAll("-", "+").replaceAll("_", "/");
   const padding = normalized.length % 4 === 0 ? "" : "=".repeat(4 - (normalized.length % 4));
   const binary = atob(`${normalized}${padding}`);
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));

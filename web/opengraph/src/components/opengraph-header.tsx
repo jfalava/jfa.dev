@@ -11,7 +11,8 @@ import {
 } from "@jfa.dev/common/ui";
 import { webPackages } from "@jfa.dev/common/web-packages";
 import { ArrowUpRight, Download, FileDown, FileUp, Info, Keyboard } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 
 import {
   archiveFileName,
@@ -27,7 +28,7 @@ import { useEditorStore } from "@/editor/store";
 import { opengraphDocs } from "@/lib/docs-paths";
 import { appPath } from "@/lib/site-paths";
 
-async function registerProjectFonts(fonts: readonly FontMeta[]): Promise<number> {
+async function registerProjectFonts(fonts: ReadonlyArray<FontMeta>): Promise<number> {
   let failedCount = 0;
   for (const font of fonts) {
     try {

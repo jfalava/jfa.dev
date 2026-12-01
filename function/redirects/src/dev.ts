@@ -10,4 +10,5 @@ Bun.serve({
   },
 });
 
+// oxlint-disable-next-line no-console -- local dev adapter announces its listening URL on the terminal
 console.warn(`[redirects] local adapter listening on http://localhost:${port}`);

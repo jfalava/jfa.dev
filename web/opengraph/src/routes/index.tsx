@@ -1,4 +1,3 @@
-/* oxlint-disable react-hooks/exhaustive-deps */
 import {
   Button,
   Checkbox,
@@ -52,27 +51,21 @@ import {
   Unlock,
   ZoomIn,
   ZoomOut,
-  type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, DragEvent } from "react";
 import { Pressable } from "react-aria-components";
 
 import { DocsLink } from "@/components/docs-link";
-import { EditorCanvas, type EditorCanvasHandle } from "@/components/editor-canvas";
+import { EditorCanvas } from "@/components/editor-canvas";
+import type { EditorCanvasHandle } from "@/components/editor-canvas";
 import { EditorTabsBar } from "@/components/editor-tabs";
 import { ShortcutGuide } from "@/components/shortcut-guide";
 import { editorCanvasRef } from "@/editor/canvas-ref";
 import { registerFontFile, registerStoredFont } from "@/editor/fonts";
-import {
-  createInitialProject,
-  type FontMeta,
-  isImageLayer,
-  isGeometryLayer,
-  isTextLayer,
-  type Layer,
-  type LayerPatch,
-  type OgProject,
-} from "@/editor/model";
+import { createInitialProject, isImageLayer, isGeometryLayer, isTextLayer } from "@/editor/model";
+import type { FontMeta, Layer, LayerPatch, OgProject } from "@/editor/model";
 import { projectInputRef } from "@/editor/project-input-ref";
 import {
   createFontMeta,
@@ -92,15 +85,15 @@ import {
   saveFontAsset,
   saveImageAsset,
   saveTabsMeta,
-  type FontUploadOptions,
 } from "@/editor/storage";
+import type { FontUploadOptions } from "@/editor/storage";
 import { useEditorStore } from "@/editor/store";
 import { usePhotoshopHotkeys } from "@/hooks/use-photoshop-hotkeys";
 import { opengraphDocs } from "@/lib/docs-paths";
 
 export const Route = createFileRoute("/")({ component: EditorPage });
 
-async function registerProjectFonts(fonts: readonly FontMeta[]): Promise<number> {
+async function registerProjectFonts(fonts: ReadonlyArray<FontMeta>): Promise<number> {
   let failedCount = 0;
   for (const font of fonts) {
     try {
@@ -166,7 +159,6 @@ function EditorPage() {
 
   const selectedLayer = project.layers.find(({ id }) => id === selectedLayerId);
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     editorCanvasRef.current = canvasRef.current;
   }, []);
@@ -278,7 +270,6 @@ function EditorPage() {
     activeTool,
   );
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     let cancelled = false;
     async function restoreTabs(): Promise<void> {
@@ -290,7 +281,8 @@ function EditorPage() {
           const ordered = meta.tabIds
             .map((id) => allProjects.find((p) => p.id === id))
             .filter((p): p is OgProject => p !== undefined);
-          if (ordered.length > 0) {
+          const [firstProject] = ordered;
+          if (firstProject !== undefined) {
             let failedFontCount = 0;
             for (const proj of ordered) {
               failedFontCount += await registerProjectFonts(proj.fonts);
@@ -301,15 +293,13 @@ function EditorPage() {
                 project: proj,
                 selectedLayerId: proj.layers.at(-1)?.id ?? null,
                 // SAFETY: empty history for restored tabs — past/future intentionally reset on load
-                past: [] as OgProject[],
+                past: [] as Array<OgProject>,
                 // SAFETY: empty history for restored tabs — past/future intentionally reset on load
-                future: [] as OgProject[],
+                future: [] as Array<OgProject>,
               }));
-              // SAFETY: ordered non-empty checked above; activeId fallback is ordered[0] which is guaranteed
-              // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- non-null assertion required after length check
               const activeId = ordered.some((p) => p.id === meta.activeTabId)
                 ? meta.activeTabId
-                : ordered[0].id;
+                : firstProject.id;
               useEditorStore.getState().hydrateTabs(tabStates, activeId);
               if (failedFontCount > 0) {
                 setNotice(
@@ -350,9 +340,8 @@ function EditorPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [setNotice]);
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!hydrated) {
       return undefined;
@@ -388,12 +377,11 @@ function EditorPage() {
     return () => {
       window.clearTimeout(saveTimer);
     };
-  }, [hydrated, tabs, activeTabId]);
+  }, [hydrated, tabs, activeTabId, setNotice]);
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     let cancelled = false;
-    const objectUrls: string[] = [];
+    const objectUrls: Array<string> = [];
 
     async function loadAssetUrls(): Promise<void> {
       const assets = project.assets;
@@ -426,7 +414,7 @@ function EditorPage() {
         URL.revokeObjectURL(url);
       }
     };
-  }, [project.assets]);
+  }, [project.assets, setNotice]);
 
   function updateSelected(patch: LayerPatch): void {
     if (selectedLayer !== undefined) {
@@ -434,7 +422,7 @@ function EditorPage() {
     }
   }
 
-  async function handleImageFiles(files: readonly File[]): Promise<void> {
+  async function handleImageFiles(files: ReadonlyArray<File>): Promise<void> {
     const imageFiles = files.filter(isSupportedImageFile);
     if (imageFiles.length === 0) {
       setNotice("Choose a PNG, JPEG, WebP, GIF, AVIF, or SVG image");
@@ -922,7 +910,7 @@ function LayersPanel({
   const reverseLayerOrder = useEditorStore((state) => state.reverseLayerOrder);
   const hasHidden = project.layers.some((l) => !l.visible && l.id !== "background");
   const hasVisible = project.layers.some((l) => l.visible && l.id !== "background");
-  const canDeleteAll = project.layers.filter((l) => l.id !== "background").length > 0;
+  const canDeleteAll = project.layers.some((l) => l.id !== "background");
   const visibleLayers = project.layers
     .toReversed()
     .filter((layer) => layer.name.toLowerCase().includes(filter.toLowerCase()));
@@ -1082,6 +1070,18 @@ function LayersPanel({
   );
 }
 
+const LAYER_ROW_ICON: Record<Layer["type"], LucideIcon> = {
+  text: Type,
+  image: ImageIcon,
+  shape: Square,
+};
+
+const LAYER_ROW_DETAIL: Record<Layer["type"], string> = {
+  text: "Text",
+  image: "Image",
+  shape: "Shape",
+};
+
 interface LayerRowProps {
   layer: Layer;
   editing: boolean;
@@ -1116,8 +1116,8 @@ function LayerRow({
   const duplicateLayer = useEditorStore((state) => state.duplicateLayer);
   const removeLayer = useEditorStore((state) => state.removeLayer);
   const resetLayer = useEditorStore((state) => state.resetLayer);
-  const Icon = layer.type === "text" ? Type : layer.type === "image" ? ImageIcon : Square;
-  const detail = layer.type === "text" ? "Text" : layer.type === "image" ? "Image" : "Shape";
+  const Icon = LAYER_ROW_ICON[layer.type];
+  const detail = LAYER_ROW_DETAIL[layer.type];
 
   return (
     <ContextMenuTrigger>
@@ -1135,7 +1135,7 @@ function LayerRow({
               <Icon className="size-3.5 shrink-0" />
               <Input
                 aria-label={`Rename ${layer.name}`}
-                // oxlint-disable-next-line jsx-a11y/no-autofocus
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- inline layer rename: focus is intentional after the user asks to edit
                 autoFocus
                 className="h-6 flex-1"
                 onBlur={onRenameCommit}
@@ -1336,7 +1336,7 @@ function CanvasSection() {
 
 interface PropertiesPanelProps {
   className?: string;
-  customFonts: readonly FontMeta[];
+  customFonts: ReadonlyArray<FontMeta>;
   layer: Layer | undefined;
   onAddFont: (file: File, options: FontUploadOptions) => Promise<void>;
   onUpdate: (patch: LayerPatch) => void;
@@ -1435,7 +1435,7 @@ function fontFamilyFromFileName(name: string): string {
   return (
     name
       .replace(/\.(woff2?|ttf|otf)$/i, "")
-      .replace(/[-_]+/g, " ")
+      .replaceAll(/[-_]+/g, " ")
       .trim() || "Custom font"
   );
 }
@@ -1450,7 +1450,7 @@ function TextProperties({
   onAddFont,
   onUpdate,
 }: {
-  customFonts: readonly FontMeta[];
+  customFonts: ReadonlyArray<FontMeta>;
   layer: Extract<Layer, { type: "text" }>;
   onAddFont: (file: File, options: FontUploadOptions) => Promise<void>;
   onUpdate: (patch: LayerPatch) => void;

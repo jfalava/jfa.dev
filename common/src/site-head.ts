@@ -17,8 +17,8 @@ export type SiteLinkTag = { rel: string; href: string } & Record<string, string 
 
 /** The complete root-route head output. */
 export type SiteHead = {
-  meta: SiteMetaTag[];
-  links: SiteLinkTag[];
+  meta: Array<SiteMetaTag>;
+  links: Array<SiteLinkTag>;
 };
 
 // Inlined by the siteMeta Vite plugin as an object literal via `define`.
@@ -34,7 +34,10 @@ const SITE_HEAD = __JFA_SITE_HEAD__;
  * @param extra - Additional meta and link tags appended to the generated ones.
  * @returns The head object with meta and link tags for the root route.
  */
-export function siteHead(extra?: { meta?: SiteMetaTag[]; links?: SiteLinkTag[] }): SiteHead {
+export function siteHead(extra?: {
+  meta?: Array<SiteMetaTag>;
+  links?: Array<SiteLinkTag>;
+}): SiteHead {
   return {
     meta: [...SITE_HEAD.meta, ...(extra?.meta ?? [])],
     links: [...SITE_HEAD.links, ...(extra?.links ?? [])],

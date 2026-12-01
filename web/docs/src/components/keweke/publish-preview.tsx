@@ -1,6 +1,7 @@
 import { Button, Kbd, KbdGroup } from "@jfa.dev/common/ui";
 import { Check, CloudUpload, Copy } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 
 import { DocsLink } from "./docs-link";

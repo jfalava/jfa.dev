@@ -16,13 +16,11 @@ import { toast } from "sonner";
 
 import { KewekeHeader } from "@/app/components/keweke-header";
 import { getLocale } from "@/app/i18n/runtime";
-import {
-  deleteAdminList,
-  deleteAdminUser,
-  getAdminOverview,
-  type AdminListSummary,
-  type AdminOverview,
-  type AdminUserSummary,
+import { deleteAdminList, deleteAdminUser, getAdminOverview } from "@/features/admin/server/admin";
+import type {
+  AdminListSummary,
+  AdminOverview,
+  AdminUserSummary,
 } from "@/features/admin/server/admin";
 
 export const Route = createFileRoute("/admin")({
@@ -64,6 +62,7 @@ function AdminDeleteAction({
       await onDelete();
     } catch (error) {
       setIsDeleting(false);
+      // oxlint-disable-next-line no-console -- the browser console keeps the error behind the generic toast
       console.error(error);
       toast.error(
         fbs(
@@ -267,7 +266,7 @@ function UsersTable({
   users,
 }: {
   onDelete: (userId: string) => Promise<void>;
-  users: AdminUserSummary[];
+  users: Array<AdminUserSummary>;
 }) {
   const usersColumns = useMemo(() => createUsersColumns(), []);
   const table = useTable({
@@ -479,7 +478,7 @@ function ListsTable({
   lists,
   onDelete,
 }: {
-  lists: AdminListSummary[];
+  lists: Array<AdminListSummary>;
   onDelete: (listId: string) => Promise<void>;
 }) {
   const listsColumns = useMemo(() => createListsColumns(), []);

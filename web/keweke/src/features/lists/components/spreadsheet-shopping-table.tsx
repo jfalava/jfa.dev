@@ -3,16 +3,13 @@ import { Button, Input, Kbd, KbdGroup, TableCell } from "@jfa.dev/common/ui";
 import { useHotkey, useHotkeys } from "@tanstack/react-hotkeys";
 import { fbs } from "fbtee";
 import { History, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FocusEvent } from "react";
 
 import { HotkeyKbd } from "@/app/components/hotkey-kbd";
 import type { InventoryMatch } from "@/features/lists/lib/inventory-match";
-import {
-  hasItemDraftErrors,
-  validateItemDraft,
-  type ItemDraftErrors,
-  type ItemDraftProblem,
-} from "@/features/lists/lib/item-draft";
+import { hasItemDraftErrors, validateItemDraft } from "@/features/lists/lib/item-draft";
+import type { ItemDraftErrors, ItemDraftProblem } from "@/features/lists/lib/item-draft";
 
 import { InventoryMatchNotice } from "./inventory-match-notice";
 import { ItemCompletionCheckbox, ItemFieldError } from "./list-item-elements";
@@ -24,9 +21,11 @@ import {
   moveSpreadsheetLocation,
   NEW_SPREADSHEET_ROW_ID,
   SPREADSHEET_FIELDS,
-  type SpreadsheetField,
-  type SpreadsheetLocation,
-  type SpreadsheetNavigation,
+} from "./spreadsheet-mode";
+import type {
+  SpreadsheetField,
+  SpreadsheetLocation,
+  SpreadsheetNavigation,
 } from "./spreadsheet-mode";
 
 export function SpreadsheetShoppingTable({
@@ -47,7 +46,7 @@ export function SpreadsheetShoppingTable({
 }: {
   emptyMessage?: string;
   isActive: boolean;
-  items: readonly ListItem[];
+  items: ReadonlyArray<ListItem>;
   newItem: NewItemDraft;
   newItemErrors: ItemDraftErrors;
   newItemMatch: InventoryMatch;

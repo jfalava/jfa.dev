@@ -1,6 +1,7 @@
 import { cn } from "../../lib/utils";
 
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import { Keyboard as KbdPrimitive } from "react-aria-components";
 
 const kbdVariants = cva(
@@ -35,8 +36,7 @@ function Kbd({ className, variant, size, ...props }: KbdProps) {
   // Auto-compact when nested inside a Button / .group/button.
   const buttonCompact =
     "in-data-[slot=button]:h-4 in-data-[slot=button]:min-w-4 in-data-[slot=button]:px-1 in-data-[slot=button]:text-kbd-xs";
-  const groupCompact =
-    "in-[.group\\/button]:h-4 in-[.group\\/button]:min-w-4 in-[.group\\/button]:px-1 in-[.group\\/button]:text-kbd-xs";
+  const groupCompact = String.raw`in-[.group\/button]:h-4 in-[.group\/button]:min-w-4 in-[.group\/button]:px-1 in-[.group\/button]:text-kbd-xs`;
   return (
     <KbdPrimitive
       data-slot="kbd"

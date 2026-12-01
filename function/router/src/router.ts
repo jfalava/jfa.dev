@@ -1,4 +1,5 @@
-import { handleMountedApp, type RouteConfig, type RoutesConfig, type WorkerFetcher } from "./vmfe";
+import { handleMountedApp } from "./vmfe";
+import type { RouteConfig, RoutesConfig, WorkerFetcher } from "./vmfe";
 
 import { Hono } from "hono";
 
@@ -31,7 +32,7 @@ type JsonValue =
   | boolean
   | number
   | string
-  | readonly JsonValue[]
+  | ReadonlyArray<JsonValue>
   | { readonly [key: string]: JsonValue };
 type JsonObject = { readonly [key: string]: JsonValue };
 
@@ -43,6 +44,16 @@ function isString(value: CountryCodeInput): value is string {
 
 function isBoolean(value: JsonValue): value is boolean {
   return value === true || value === false;
+}
+
+function isJsonArray(value: JsonValue | undefined): value is ReadonlyArray<JsonValue> {
+  return Array.isArray(value);
+}
+
+function parseJson(text: string): JsonValue {
+  // SAFETY: JSON.parse without a reviver only produces JSON values; callers narrow the result.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse is typed `any`; its output is a JsonValue by construction
+  return JSON.parse(text) as JsonValue;
 }
 
 function parseCountryCode(value: CountryCodeInput): string | undefined {
@@ -61,8 +72,7 @@ function parseBlockedCountries(value: string | null): ReadonlySet<string> {
 
   let parsed: JsonValue;
   try {
-    // SAFETY: The parsed JSON is checked as an array and each country code is validated below.
-    parsed = JSON.parse(value) as JsonValue;
+    parsed = parseJson(value);
   } catch (error) {
     throw new Error(
       `The ${COUNTRY_BLOCKLIST_KEY} KV value must be a JSON array of country codes: ${String(error)}`,
@@ -70,7 +80,7 @@ function parseBlockedCountries(value: string | null): ReadonlySet<string> {
     );
   }
 
-  if (!Array.isArray(parsed)) {
+  if (!isJsonArray(parsed)) {
     throw new Error(`The ${COUNTRY_BLOCKLIST_KEY} KV value must be a JSON array of country codes`);
   }
 
@@ -104,12 +114,14 @@ export async function isCountryBlocked(
   return blockedCountries.has(country);
 }
 
-export function segmentsMatch(routeSegments: string[], pathnameSegments: string[]): boolean {
+export function segmentsMatch(
+  routeSegments: Array<string>,
+  pathnameSegments: Array<string>,
+): boolean {
   if (routeSegments.length > pathnameSegments.length) {
     return false;
   }
-  for (let i = 0; i < routeSegments.length; i++) {
-    const routeSeg = routeSegments[i];
+  for (const [i, routeSeg] of routeSegments.entries()) {
     const pathSeg = pathnameSegments[i];
     if (routeSeg.startsWith(":")) {
       continue;
@@ -123,8 +135,8 @@ export function segmentsMatch(routeSegments: string[], pathnameSegments: string[
 
 export function findMatchingRoute(
   pathname: string,
-  routeDefs: RouteConfig[],
-  rootAssetPrefixes: string[] = [],
+  routeDefs: Array<RouteConfig>,
+  rootAssetPrefixes: Array<string> = [],
 ): { route: RouteConfig; mount: string } | null {
   let matched: { route: RouteConfig; mount: string } | null = null;
   let matchedScore = 0;
@@ -169,7 +181,7 @@ export function findMatchingRoute(
   return matched;
 }
 
-function getPreloadRoutes(routeDefs: RouteConfig[], currentMount: string): RouteConfig[] {
+function getPreloadRoutes(routeDefs: Array<RouteConfig>, currentMount: string): Array<RouteConfig> {
   return routeDefs.filter((r) => r.preload && !r.path.includes(":") && r.path !== currentMount);
 }
 
@@ -194,8 +206,8 @@ function normalizeRoutePath(path: string): string {
   return withLeadingSlash.length > 1 ? withLeadingSlash.replace(/\/+$/, "") : withLeadingSlash;
 }
 
-function isPatternList(value: JsonValue): value is string[] {
-  return Array.isArray(value) && value.every((pattern) => isString(pattern) && pattern !== "");
+function isPatternList(value: JsonValue): value is Array<string> {
+  return isJsonArray(value) && value.every((pattern) => isString(pattern) && pattern !== "");
 }
 
 function isOptional<T extends JsonValue>(
@@ -246,13 +258,12 @@ export function parseRoutesConfig(routesJson: string): RoutesConfig {
   let parsed: JsonValue;
 
   try {
-    // SAFETY: The parsed JSON is narrowed through the route and field validators below.
-    parsed = JSON.parse(routesJson) as JsonValue;
+    parsed = parseJson(routesJson);
   } catch {
     throw new Error("ROUTES must contain valid JSON");
   }
 
-  if (Array.isArray(parsed)) {
+  if (isJsonArray(parsed)) {
     const routes = parsed.map(parseRoute);
     if (!routes.length || !routes.every((route): route is RouteConfig => route !== null)) {
       throw new Error("ROUTES contains an invalid route definition");
@@ -261,7 +272,7 @@ export function parseRoutesConfig(routesJson: string): RoutesConfig {
     return routes;
   }
 
-  if (!isRecord(parsed) || !Array.isArray(parsed.routes)) {
+  if (!isRecord(parsed) || !isJsonArray(parsed.routes)) {
     throw new Error("ROUTES must be an array or an object with a routes array");
   }
 
@@ -274,7 +285,7 @@ export function parseRoutesConfig(routesJson: string): RoutesConfig {
     throw new Error("ROUTES smoothTransitions must be a boolean");
   }
 
-  type RoutesObjectConfig = { smoothTransitions?: boolean; routes: RouteConfig[] };
+  type RoutesObjectConfig = { smoothTransitions?: boolean; routes: Array<RouteConfig> };
   const config: RoutesObjectConfig = {
     routes,
   };
@@ -295,19 +306,23 @@ function isFetcher(value: FetcherCandidate): value is WorkerFetcher {
     return false;
   }
 
-  // SAFETY: Cloudflare service bindings expose fetch through a host proxy whose
-  // property shape is not guaranteed to support the `in` operator.
-  const fetcher = (value as { fetch?: unknown }).fetch;
+  // Cloudflare service bindings expose fetch through a host proxy whose property shape is not
+  // guaranteed to support the `in` operator, so read the property instead of testing for it.
+  const candidate: Partial<WorkerFetcher & CountryBlocklistBinding> = value;
+  const fetcher = candidate.fetch;
   return Object.prototype.toString.call(fetcher).endsWith("Function]");
 }
 
+function isBindingName(env: Bindings, bindingName: string): bindingName is keyof Bindings {
+  return bindingName in env;
+}
+
 function getServiceBinding(env: Bindings, bindingName: string): WorkerFetcher | null {
-  if (!(bindingName in env)) {
+  if (!isBindingName(env, bindingName)) {
     return null;
   }
 
-  // SAFETY: bindingName comes from the validated route configuration and is checked against env before indexing.
-  const value = env[bindingName as keyof Bindings];
+  const value = env[bindingName];
   return isFetcher(value) ? value : null;
 }
 
@@ -317,6 +332,7 @@ app.all("*", async (c) => {
       return c.text(COUNTRY_BLOCKED_MESSAGE, 403);
     }
   } catch (error) {
+    // oxlint-disable-next-line no-console -- Workers Logs record the failure behind the 503 response
     console.error("Unable to evaluate country blocklist", error);
     return c.text(COUNTRY_POLICY_UNAVAILABLE_MESSAGE, 503);
   }
@@ -325,11 +341,12 @@ app.all("*", async (c) => {
   try {
     config = parseRoutesConfig(c.env.ROUTES);
   } catch (error) {
+    // oxlint-disable-next-line no-console -- Workers Logs record the failure behind the 500 response
     console.error("Invalid router configuration", error);
     return c.json({ error: "Invalid router configuration" }, 500);
   }
 
-  const routeDefs: RouteConfig[] = Array.isArray(config) ? config : config.routes;
+  const routeDefs: Array<RouteConfig> = Array.isArray(config) ? config : config.routes;
 
   const requestUrl = new URL(c.req.url);
   const playlistRedirect = redirectLegacyPlaylistPath(requestUrl);
@@ -359,7 +376,7 @@ app.all("*", async (c) => {
   });
 });
 
-export function buildAssetPrefixes(envVar?: string): string[] {
+export function buildAssetPrefixes(envVar?: string): Array<string> {
   const defaults = ["/assets/", "/static/", "/build/", "/_astro/", "/_next/", "/fonts/"];
 
   if (!envVar) {
@@ -367,9 +384,8 @@ export function buildAssetPrefixes(envVar?: string): string[] {
   }
 
   try {
-    // SAFETY: The parsed value is checked as an array and filtered to non-empty strings below.
-    const custom = JSON.parse(envVar) as JsonValue;
-    if (Array.isArray(custom)) {
+    const custom = parseJson(envVar);
+    if (isJsonArray(custom)) {
       const normalized = custom
         .filter((p): p is string => isString(p) && p.trim() !== "")
         .map((p) => {
@@ -389,6 +405,7 @@ export function buildAssetPrefixes(envVar?: string): string[] {
 }
 
 app.onError((error, c) => {
+  // oxlint-disable-next-line no-console -- Workers Logs record the failure behind the 500 response
   console.error("Router request failed", error);
   return c.json({ error: "Internal server error" }, 500);
 });

@@ -1,9 +1,5 @@
-import {
-  applyListMutation,
-  type ListCommand,
-  type ListItem,
-  type ListSnapshot,
-} from "@jfa.dev/common/lists";
+import { applyListMutation } from "@jfa.dev/common/lists";
+import type { ListCommand, ListItem, ListSnapshot } from "@jfa.dev/common/lists";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { fbs } from "fbtee";
@@ -15,11 +11,8 @@ import { KewekeHeader } from "@/app/components/keweke-header";
 import { useIsDesktop } from "@/app/hooks/use-desktop-media-query";
 import { shouldShowPublishNudge } from "@/app/lib/publish-nudge";
 import { ListIdentityCallout } from "@/features/auth/components/list-identity-callout";
-import {
-  ensureLocalIdentity,
-  subscribeToLocalIdentity,
-  type LocalIdentity,
-} from "@/features/auth/lib/local-identity";
+import { ensureLocalIdentity, subscribeToLocalIdentity } from "@/features/auth/lib/local-identity";
+import type { LocalIdentity } from "@/features/auth/lib/local-identity";
 import { DeletedItemsHistory } from "@/features/lists/components/deleted-items-history";
 import { DuplicateItemDialog } from "@/features/lists/components/duplicate-item-dialog";
 import { ItemEntryHelpDialog } from "@/features/lists/components/item-entry-help-dialog";
@@ -32,16 +25,10 @@ import { MobileNewItemDialog } from "@/features/lists/components/mobile-shopping
 import { PublishListDialog } from "@/features/lists/components/publish-list-dialog";
 import { ShoppingTable } from "@/features/lists/components/shopping-table";
 import { NEW_SPREADSHEET_ROW_ID } from "@/features/lists/components/spreadsheet-mode";
-import {
-  buildInventoryIndex,
-  matchInventoryName,
-  type InventoryMatch,
-} from "@/features/lists/lib/inventory-match";
-import {
-  hasItemDraftErrors,
-  validateItemDraft,
-  type ItemDraftErrors,
-} from "@/features/lists/lib/item-draft";
+import { buildInventoryIndex, matchInventoryName } from "@/features/lists/lib/inventory-match";
+import type { InventoryMatch } from "@/features/lists/lib/inventory-match";
+import { hasItemDraftErrors, validateItemDraft } from "@/features/lists/lib/item-draft";
+import type { ItemDraftErrors } from "@/features/lists/lib/item-draft";
 import { ListCommandQueue } from "@/features/lists/lib/list-command-queue";
 import { isListAddress } from "@/features/lists/lib/list-id";
 import {
@@ -51,7 +38,8 @@ import {
   loadList,
   migrateList,
 } from "@/features/lists/lib/list-repository";
-import { itemsForListView, parseListView, type ListView } from "@/features/lists/lib/list-view";
+import { itemsForListView, parseListView } from "@/features/lists/lib/list-view";
+import type { ListView } from "@/features/lists/lib/list-view";
 import {
   deleteLocalList,
   listLocalLists,
@@ -62,7 +50,7 @@ import { getListShareMeta, getRemoteList } from "@/features/lists/server/lists";
 import { useRemoteListLiveSession } from "@/features/sync/hooks/use-remote-list-live";
 
 type HistoryTarget = { itemId: string; itemName: string };
-const EMPTY_ITEMS: ListItem[] = [];
+const EMPTY_ITEMS: Array<ListItem> = [];
 
 /** A draft held back while the user decides about an apparent duplicate. */
 type PendingDuplicate = { draft: NewItemDraft; match: InventoryMatch };
@@ -97,6 +85,7 @@ export const Route = createFileRoute("/$listId")({
     search.tab === "inventory" ? { tab: "inventory" } : {},
   beforeLoad: ({ params }) => {
     if (!isListAddress(params.listId)) {
+      // oxlint-disable-next-line typescript/only-throw-error -- TanStack Router expects beforeLoad to throw its notFound() result
       throw notFound();
     }
   },
@@ -319,7 +308,6 @@ function ListPage() {
     const refreshFirstList = (): void => {
       void listLocalLists().then((lists) => {
         if (!cancelled) {
-          // oxlint-disable-next-line react/set-state-in-effect -- async sync with IndexedDB via subscription
           setIsFirstList(lists.length === 1 && lists[0]?.id === loadedList.snapshot.id);
         }
         return lists;
@@ -845,10 +833,8 @@ function ListPage() {
         setIsAddingDuplicate(false);
       }
     },
-    // commitNewItem is read inside the async body, which the rule does not
-    // track; dropping it would pin a stale commit and commit against an
-    // outdated base revision.
-    // oxlint-disable-next-line react/memo-dependencies -- read inside the async body
+    // commitNewItem is read inside the async body; dropping it would pin a
+    // stale commit and commit against an outdated base revision.
     [commitNewItem],
   );
 

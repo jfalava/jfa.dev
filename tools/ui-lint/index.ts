@@ -1,3 +1,4 @@
+// oxlint-disable no-console -- CLI: main() prints its report and baseline status to the terminal
 /**
  * Source checks for the shared JFA UI rules (see the "JFA branding audit" artifact).
  *
@@ -41,20 +42,22 @@ const REFERENCE_PATTERNS = [
 ];
 
 /** Shared modules Branding does not need to import directly, with the reason. */
-const COVERAGE_EXCLUSIONS: Record<string, string> = {
+const COVERAGE_EXCLUSIONS = {
   "theme-toggle": "rendered inside SiteHeader, which Branding shows live",
-};
+} satisfies Record<string, string>;
 
 const ARBITRARY_TEXT_SIZE =
   /(?<![\w-])(?:[\w-]+:)*text-\[\d+(?:\.\d+)?(?:px|rem|em)\]/g;
 const PALETTE_COLOR =
   /(?<![\w-])(?:[\w-]+:)*(?:bg|text|border|ring|fill|stroke|from|to|via|outline|decoration|divide|accent|caret|shadow)-(?:(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-(?:50|[1-9]00|950)(?:\/\d+)?(?![\w-])|\[(?:#|rgba?\(|hsla?\(|oklch\(|color-mix\()[^\]\s]*\])/g;
-const CLASS_TOKEN = /^[!-]?[a-z0-9@*[][\w:!\-[\]().\/%#,=&>*@~+'"]*$/;
+const CLASS_TOKEN = /^[!-]?[a-z0-9@*[][\w:!\-[\]()./%#,=&>*@~+'"]*$/;
 
 function lineAt(text: string, index: number) {
   let line = 1;
   for (let i = 0; i < index; i++) {
-    if (text.charCodeAt(i) === 10) line++;
+    if (text.charCodeAt(i) === 10) {
+      line++;
+    }
   }
   return line;
 }
@@ -79,14 +82,16 @@ function isTokenMix(token: string) {
 
 /** Arbitrary font sizes and raw palette colors bypass the shared type roles and tokens. */
 export function checkClassTokens({ file, text }: SourceFile) {
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   const scan = (
     pattern: RegExp,
     rule: Rule,
     message: (match: string) => string,
   ) => {
     for (const match of text.matchAll(pattern)) {
-      if (isTokenMix(match[0])) continue;
+      if (isTokenMix(match[0])) {
+        continue;
+      }
       const line = lineAt(text, match.index);
       if (!isAllowed(text, line, rule)) {
         violations.push({ rule, file, line, message: message(match[0]) });
@@ -111,7 +116,7 @@ export function checkClassTokens({ file, text }: SourceFile) {
 /** Custom properties declared by common/src/styles.css. */
 export function declaredTokens(css: string) {
   return new Set(
-    [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1]),
+    [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].flatMap((match) => match[1] ?? []),
   );
 }
 
@@ -120,37 +125,44 @@ export function checkThemeTokens(
   { file, text }: SourceFile,
   sharedTokens: Set<string>,
 ) {
-  const violations: Violation[] = [];
-  const css = text.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replace(/[^\n]/g, " "),
+  const violations: Array<Violation> = [];
+  const css = text.replaceAll(/\/\*[\s\S]*?\*\//g, (comment) =>
+    comment.replaceAll(/[^\n]/g, " "),
   );
   for (const match of css.matchAll(/(--[a-z0-9-]+)\s*:/g)) {
+    const [, token = ""] = match;
     const line = lineAt(css, match.index);
-    if (sharedTokens.has(match[1]) && !isAllowed(text, line, "theme-token")) {
+    if (sharedTokens.has(token) && !isAllowed(text, line, "theme-token")) {
       violations.push({
         rule: "theme-token",
         file,
         line,
-        message: `${match[1]} redefines a shared token from common/src/styles.css`,
+        message: `${token} redefines a shared token from common/src/styles.css`,
       });
     }
   }
   for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selectors = block[1].trim().split(/\s*,\s*/);
-    if (!selectors.some((selector) => /^(html|body|:root|\*)$/.test(selector)))
+    const [, selectorText = "", body = ""] = block;
+    const selectors = selectorText.trim().split(/\s*,\s*/);
+    if (
+      !selectors.some((selector) => /^(html|body|:root|\*)$/.test(selector))
+    ) {
       continue;
-    const declaration = /font-family\s*:([^;]*)/.exec(block[2]);
-    if (!declaration || declaration[1].includes("var(")) continue;
+    }
+    const declaration = /font-family\s*:([^;]*)/.exec(body);
+    if (!declaration || (declaration[1] ?? "").includes("var(")) {
+      continue;
+    }
     const line = lineAt(
       css,
-      block.index + block[1].length + 1 + declaration.index,
+      block.index + selectorText.length + 1 + declaration.index,
     );
     if (!isAllowed(text, line, "theme-token")) {
       violations.push({
         rule: "theme-token",
         file,
         line,
-        message: `${block[1].trim()} sets a literal font-family; use the shared font tokens or a scoped class`,
+        message: `${selectorText.trim()} sets a literal font-family; use the shared font tokens or a scoped class`,
       });
     }
   }
@@ -159,9 +171,9 @@ export function checkThemeTokens(
 
 /** Static strings that look like Tailwind class lists, such as className values and cn/cva args. */
 export function classStrings(text: string) {
-  const strings: { tokens: string[]; line: number }[] = [];
+  const strings: Array<{ tokens: Array<string>; line: number }> = [];
   for (const match of text.matchAll(/"([^"\n\\]*)"|`([^`$\\]*)`/g)) {
-    const tokens = (match[1] ?? match[2]).trim().split(/\s+/);
+    const tokens = (match[1] ?? match[2] ?? "").trim().split(/\s+/);
     if (
       tokens.length >= 5 &&
       tokens.every((token) => CLASS_TOKEN.test(token)) &&
@@ -178,8 +190,8 @@ export function classStrings(text: string) {
  * copy is not exact, the reference shows something production no longer does.
  */
 export function checkReferenceDrift(
-  references: SourceFile[],
-  products: SourceFile[],
+  references: Array<SourceFile>,
+  products: Array<SourceFile>,
 ) {
   const productStrings = products.flatMap(({ file, text }) =>
     classStrings(text).map(({ tokens, line }) => ({
@@ -188,10 +200,12 @@ export function checkReferenceDrift(
       line,
     })),
   );
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   for (const { file, text } of references) {
     for (const { tokens, line } of classStrings(text)) {
-      if (isAllowed(text, line, "reference-drift")) continue;
+      if (isAllowed(text, line, "reference-drift")) {
+        continue;
+      }
       const set = new Set(tokens);
       let best:
         | { score: number; match: (typeof productStrings)[number] }
@@ -200,7 +214,9 @@ export function checkReferenceDrift(
       for (const candidate of productStrings) {
         let shared = 0;
         for (const token of set) {
-          if (candidate.set.has(token)) shared++;
+          if (candidate.set.has(token)) {
+            shared++;
+          }
         }
         if (shared === set.size && shared === candidate.set.size) {
           exact = true;
@@ -208,9 +224,13 @@ export function checkReferenceDrift(
         }
         // Dice similarity: one pair of swapped values in a long list still matches.
         const score = (2 * shared) / (set.size + candidate.set.size);
-        if (!best || score > best.score) best = { score, match: candidate };
+        if (!best || score > best.score) {
+          best = { score, match: candidate };
+        }
       }
-      if (exact || !best || best.score < 0.75) continue;
+      if (exact || !best || best.score < 0.75) {
+        continue;
+      }
       const missing = [...best.match.set].filter((token) => !set.has(token));
       const extra = [...set].filter((token) => !best.match.set.has(token));
       violations.push({
@@ -228,7 +248,7 @@ export function checkReferenceDrift(
 export function sharedModules(indexSource: string) {
   return [
     ...indexSource.matchAll(/export\s*\{([^}]*)\}\s*from\s*"\.\/([\w-]+)"/g),
-  ].map(([, names, module]) => ({
+  ].map(([, names = "", module = ""]) => ({
     module,
     exports: names
       .split(",")
@@ -238,7 +258,7 @@ export function sharedModules(indexSource: string) {
 }
 
 /** Names imported from @jfa.dev/common/ui across the given files. */
-function sharedUiImports(files: SourceFile[]) {
+function sharedUiImports(files: Array<SourceFile>) {
   return new Set(
     files.flatMap(({ text }) =>
       [
@@ -246,7 +266,7 @@ function sharedUiImports(files: SourceFile[]) {
           /import\s*\{([^}]*)\}\s*from\s*"@jfa\.dev\/common\/ui"/g,
         ),
       ].flatMap((match) =>
-        match[1]
+        (match[1] ?? "")
           .split(",")
           .map((name) => name.replace(/^\s*type\s+/, "").trim()),
       ),
@@ -257,12 +277,14 @@ function sharedUiImports(files: SourceFile[]) {
 /** Every shared UI module needs an executable Branding example or a listed exclusion. */
 export function checkBrandingCoverage(
   indexSource: string,
-  branding: SourceFile[],
+  branding: Array<SourceFile>,
 ) {
   const imported = sharedUiImports(branding);
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   for (const { module, exports } of sharedModules(indexSource)) {
-    if (module in COVERAGE_EXCLUSIONS) continue;
+    if (module in COVERAGE_EXCLUSIONS) {
+      continue;
+    }
     if (!exports.some((name) => imported.has(name))) {
       violations.push({
         rule: "branding-coverage",
@@ -282,13 +304,13 @@ export function checkBrandingCoverage(
  */
 export function checkSharedModules(
   indexSource: string,
-  uiModules: SourceFile[],
-  products: SourceFile[],
+  uiModules: Array<SourceFile>,
+  products: Array<SourceFile>,
 ) {
   const modules = sharedModules(indexSource);
   const exported = new Set(modules.map(({ module }) => module));
   const imported = sharedUiImports(products);
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   for (const { file } of uiModules) {
     const module = path.basename(file, ".tsx");
     if (!exported.has(module)) {
@@ -306,11 +328,15 @@ export function checkSharedModules(
         path.basename(file, ".tsx") !== module &&
         text.includes(`from "./${module}"`),
     );
-    if (usedInternally || exports.some((name) => imported.has(name))) continue;
+    if (usedInternally || exports.some((name) => imported.has(name))) {
+      continue;
+    }
     const source = uiModules.find(
       ({ file }) => path.basename(file, ".tsx") === module,
     );
-    if (source?.text.includes("ui-lint-allow shared-module-use")) continue;
+    if (source?.text.includes("ui-lint-allow shared-module-use")) {
+      continue;
+    }
     violations.push({
       rule: "shared-module-use",
       file: `common/src/components/ui/${module}.tsx`,
@@ -325,31 +351,39 @@ const FOREIGN_PRIMITIVE = /^(?:@radix-ui\/.+|@base-ui\/.+|vaul)$/;
 
 /** Shared behavior comes from React Aria Components; other primitive libraries are not allowed. */
 export function checkForeignPrimitives(
-  sources: SourceFile[],
-  manifests: SourceFile[],
+  sources: Array<SourceFile>,
+  manifests: Array<SourceFile>,
 ) {
-  const violations: Violation[] = [];
+  const violations: Array<Violation> = [];
   for (const { file, text } of sources) {
     for (const match of text.matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) {
-      if (!FOREIGN_PRIMITIVE.test(match[1])) continue;
+      const [, specifier = ""] = match;
+      if (!FOREIGN_PRIMITIVE.test(specifier)) {
+        continue;
+      }
       const line = lineAt(text, match.index);
-      if (isAllowed(text, line, "foreign-primitive")) continue;
+      if (isAllowed(text, line, "foreign-primitive")) {
+        continue;
+      }
       violations.push({
         rule: "foreign-primitive",
         file,
         line,
-        message: `${match[1]}: use react-aria-components through @jfa.dev/common/ui`,
+        message: `${specifier}: use react-aria-components through @jfa.dev/common/ui`,
       });
     }
   }
   for (const { file, text } of manifests) {
     for (const match of text.matchAll(/^\s*"([^"]+)"\s*:/gm)) {
-      if (!FOREIGN_PRIMITIVE.test(match[1])) continue;
+      const [, dependency = ""] = match;
+      if (!FOREIGN_PRIMITIVE.test(dependency)) {
+        continue;
+      }
       violations.push({
         rule: "foreign-primitive",
         file,
         line: lineAt(text, match.index),
-        message: `${match[1]} dependency: use react-aria-components through @jfa.dev/common/ui`,
+        message: `${dependency} dependency: use react-aria-components through @jfa.dev/common/ui`,
       });
     }
   }
@@ -360,13 +394,17 @@ export function checkForeignPrimitives(
  * common/src/lib/utils.ts configures cn with the custom font sizes; the bare package treats
  * text-kbd and text-label as colors and drops them. shadcn CLI output imports the bare package.
  */
-export function checkCnImports(sources: SourceFile[]) {
-  const violations: Violation[] = [];
+export function checkCnImports(sources: Array<SourceFile>) {
+  const violations: Array<Violation> = [];
   for (const { file, text } of sources) {
-    if (file === "common/src/lib/utils.ts") continue;
+    if (file === "common/src/lib/utils.ts") {
+      continue;
+    }
     for (const match of text.matchAll(/from\s*"cn(?:\/[^"]*)?"/g)) {
       const line = lineAt(text, match.index);
-      if (isAllowed(text, line, "cn-import")) continue;
+      if (isAllowed(text, line, "cn-import")) {
+        continue;
+      }
       violations.push({
         rule: "cn-import",
         file,
@@ -379,14 +417,16 @@ export function checkCnImports(sources: SourceFile[]) {
 }
 
 /** Apps alias @/ to their own src, so an @/ import inside Common resolves into the importing app. */
-export function checkAliasImports(common: SourceFile[]) {
-  const violations: Violation[] = [];
+export function checkAliasImports(common: Array<SourceFile>) {
+  const violations: Array<Violation> = [];
   for (const { file, text } of common) {
     for (const match of text.matchAll(
       /(?:from|import)\s*\(?\s*"(@\/[^"]*)"/g,
     )) {
       const line = lineAt(text, match.index);
-      if (isAllowed(text, line, "alias-import")) continue;
+      if (isAllowed(text, line, "alias-import")) {
+        continue;
+      }
       violations.push({
         rule: "alias-import",
         file,
@@ -398,7 +438,15 @@ export function checkAliasImports(common: SourceFile[]) {
   return violations;
 }
 
-export function countViolations(violations: Violation[]) {
+/** Rule names of a baseline-shaped record, in insertion order. */
+function ruleKeys(counts: Baseline) {
+  // SAFETY: Baseline keys are Rule names: countViolations writes them, and baseline.json is
+  // written by --update-baseline from countViolations. Unknown names pass through unchanged.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys widens Baseline's Rule keys to string
+  return Object.keys(counts) as Array<Rule>;
+}
+
+export function countViolations(violations: Array<Violation>) {
   const counts: Baseline = {};
   for (const { rule, file } of violations) {
     const files = (counts[rule] ??= {});
@@ -409,18 +457,23 @@ export function countViolations(violations: Violation[]) {
 
 /** Rule and file pairs whose count grew past the baseline, and pairs that can shrink. */
 export function compareWithBaseline(
-  violations: Violation[],
+  violations: Array<Violation>,
   baseline: Baseline,
 ) {
   const counts = countViolations(violations);
-  const grown: { rule: Rule; file: string; count: number; allowed: number }[] =
-    [];
-  const shrunk: { rule: Rule; file: string; count: number; allowed: number }[] =
-    [];
-  const rules = new Set([
-    ...Object.keys(counts),
-    ...Object.keys(baseline),
-  ] as Rule[]);
+  const grown: Array<{
+    rule: Rule;
+    file: string;
+    count: number;
+    allowed: number;
+  }> = [];
+  const shrunk: Array<{
+    rule: Rule;
+    file: string;
+    count: number;
+    allowed: number;
+  }> = [];
+  const rules = new Set([...ruleKeys(counts), ...ruleKeys(baseline)]);
   for (const rule of rules) {
     const files = new Set([
       ...Object.keys(counts[rule] ?? {}),
@@ -429,8 +482,12 @@ export function compareWithBaseline(
     for (const file of files) {
       const count = counts[rule]?.[file] ?? 0;
       const allowed = baseline[rule]?.[file] ?? 0;
-      if (count > allowed) grown.push({ rule, file, count, allowed });
-      if (count < allowed) shrunk.push({ rule, file, count, allowed });
+      if (count > allowed) {
+        grown.push({ rule, file, count, allowed });
+      }
+      if (count < allowed) {
+        shrunk.push({ rule, file, count, allowed });
+      }
     }
   }
   return { grown, shrunk };
@@ -438,12 +495,12 @@ export function compareWithBaseline(
 
 function sortedBaseline(counts: Baseline) {
   const sorted: Baseline = {};
-  for (const rule of Object.keys(counts).sort() as Rule[]) {
+  for (const rule of ruleKeys(counts).sort()) {
     const files = counts[rule] ?? {};
     sorted[rule] = Object.fromEntries(
       Object.keys(files)
         .sort()
-        .map((file) => [file, files[file]]),
+        .map((file) => [file, files[file] ?? 0]),
     );
   }
   return sorted;
@@ -515,10 +572,13 @@ export function lintRepository(root: string) {
   ];
 }
 
-function main(argv: string[]) {
+function main(argv: Array<string>) {
   const rootIndex = argv.indexOf("--root");
-  const root =
-    rootIndex === -1 ? process.cwd() : path.resolve(argv[rootIndex + 1]);
+  const rootArg = rootIndex === -1 ? undefined : argv[rootIndex + 1];
+  if (rootIndex !== -1 && rootArg === undefined) {
+    throw new TypeError("--root needs a directory argument");
+  }
+  const root = rootArg === undefined ? process.cwd() : path.resolve(rootArg);
   const baselinePath = path.join(import.meta.dirname, "baseline.json");
   const violations = lintRepository(root);
   const format = (v: Violation) =>
@@ -535,9 +595,12 @@ function main(argv: string[]) {
     return 0;
   }
 
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- baseline.json is written by --update-baseline in the Baseline shape
   const baseline: Baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
   if (argv.includes("--all")) {
-    for (const violation of violations) console.warn(format(violation));
+    for (const violation of violations) {
+      console.warn(format(violation));
+    }
   }
   const { grown, shrunk } = compareWithBaseline(violations, baseline);
   for (const { rule, file, count, allowed } of grown) {
@@ -545,8 +608,9 @@ function main(argv: string[]) {
       `\n${file}: ${count - allowed} new ${rule} (baseline ${allowed})`,
     );
     for (const violation of violations) {
-      if (violation.rule === rule && violation.file === file)
+      if (violation.rule === rule && violation.file === file) {
         console.error(`  ${format(violation)}`);
+      }
     }
   }
   const byRule = countViolations(violations);
@@ -573,4 +637,6 @@ function main(argv: string[]) {
   return 0;
 }
 
-if (import.meta.main) process.exit(main(process.argv.slice(2)));
+if (import.meta.main) {
+  process.exit(main(process.argv.slice(2)));
+}

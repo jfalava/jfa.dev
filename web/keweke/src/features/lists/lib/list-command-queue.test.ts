@@ -1,10 +1,10 @@
 /// <reference types="bun-types" />
 
-// oxlint-disable-next-line import/no-unassigned-import
 import "fake-indexeddb/auto";
 import { afterEach, expect, test } from "bun:test";
 
-import { createStarterListSnapshot, type ListSnapshot } from "@jfa.dev/common/lists";
+import { createStarterListSnapshot } from "@jfa.dev/common/lists";
+import type { ListSnapshot } from "@jfa.dev/common/lists";
 import { uuidv7 } from "uuidv7";
 
 import { ListCommandQueue } from "./list-command-queue";

@@ -1,5 +1,6 @@
 import { Button } from "@jfa.dev/common/ui";
-import { Link, type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 
@@ -35,6 +36,7 @@ export function NotFoundPage() {
 
 export function RouteErrorBoundary({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
+    // oxlint-disable-next-line no-console -- route errors are logged to the browser console for debugging.
     console.error("Route Error:", error);
   }, [error]);
 

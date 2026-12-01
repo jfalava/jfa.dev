@@ -33,7 +33,7 @@ export function isSpreadsheetField(value: string | undefined): value is Spreadsh
 
 export function moveSpreadsheetLocation(
   location: SpreadsheetLocation,
-  rowIds: readonly string[],
+  rowIds: ReadonlyArray<string>,
   navigation: SpreadsheetNavigation,
 ): SpreadsheetLocation {
   const rows = rowIds.length > 0 ? rowIds : [location.rowId];

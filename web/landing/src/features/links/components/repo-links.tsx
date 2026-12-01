@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { RepositoryLink } from "../links";
 
 interface RepoLinksProps {
-  repositories: readonly RepositoryLink[];
+  repositories: ReadonlyArray<RepositoryLink>;
 }
 
 /** A compact, responsive shelf of the projects being actively pushed. */

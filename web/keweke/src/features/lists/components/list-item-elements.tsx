@@ -52,15 +52,19 @@ export function ItemCompletionCheckbox({
     const nextChecked = pendingRef.current?.checked ?? checked;
     clearTimeout(pendingRef.current?.timer);
     setFeedback({ checked: nextChecked, failed: false });
-    const timer = setTimeout(async () => {
+    const timer = setTimeout(() => {
       if (pendingRef.current?.timer === timer) {
         pendingRef.current = { checked: nextChecked, sending: true, timer };
       }
-      const saved = await onToggleRef.current(item.id, nextChecked).catch(() => false);
-      if (pendingRef.current?.timer === timer) {
-        pendingRef.current = undefined;
-        setFeedback(saved ? undefined : { checked: nextChecked, failed: true });
-      }
+      void onToggleRef
+        .current(item.id, nextChecked)
+        .catch(() => false)
+        .then((saved) => {
+          if (pendingRef.current?.timer === timer) {
+            pendingRef.current = undefined;
+            setFeedback(saved ? undefined : { checked: nextChecked, failed: true });
+          }
+        });
     }, 300);
     pendingRef.current = { checked: nextChecked, sending: false, timer };
   };

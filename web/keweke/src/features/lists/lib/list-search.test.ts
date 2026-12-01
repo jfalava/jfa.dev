@@ -22,7 +22,7 @@ function createList(overrides: Partial<ListSummary>): ListSummary {
   };
 }
 
-function search(query: string, lists: readonly ListSummary[]): ListSummary[] {
+function search(query: string, lists: ReadonlyArray<ListSummary>): Array<ListSummary> {
   return searchListIndex(buildListSearchIndex(lists), query).map(({ list }) => list);
 }
 

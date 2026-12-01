@@ -56,30 +56,32 @@ describe("router configuration", () => {
   });
 
   test("does not use the root route as a catch-all", () => {
+    const landing = { binding: "LANDING", path: "/" };
     const routes = [
-      { binding: "LANDING", path: "/" },
+      landing,
       { binding: "OPENGRAPH", path: "/opengraph" },
       { binding: "HYPERSCALER_SERVICES", path: "/hyperscaler-services" },
     ];
 
     expect(findMatchingRoute("/", routes)).toEqual({
-      route: routes[0],
+      route: landing,
       mount: "/",
     });
     expect(findMatchingRoute("/assets/index.js", routes, ["/assets/"])).toEqual({
-      route: routes[0],
+      route: landing,
       mount: "/",
     });
     expect(findMatchingRoute("/github.svg", routes, ["/github.svg"])).toEqual({
-      route: routes[0],
+      route: landing,
       mount: "/",
     });
     expect(findMatchingRoute("/wp-admin.php", routes, ["/assets/"])).toBeNull();
   });
 
   test("routes the root app server-function endpoint to the root route", () => {
+    const landing = { binding: "LANDING", path: "/" };
     const routes = [
-      { binding: "LANDING", path: "/" },
+      landing,
       { binding: "OPENGRAPH", path: "/opengraph" },
       { binding: "PLAYLISTS", path: "/playlists" },
     ];
@@ -87,22 +89,20 @@ describe("router configuration", () => {
     expect(
       findMatchingRoute("/_serverFn/getRepositoryLinks_a1b2c3", routes, ["/_serverFn/"]),
     ).toEqual({
-      route: routes[0],
+      route: landing,
       mount: "/",
     });
     expect(findMatchingRoute("/_serverFn/x", routes, [])).toBeNull();
   });
 
   test("routes mount-scoped server-function requests under their mount", () => {
-    const routes = [
-      { binding: "LANDING", path: "/" },
-      { binding: "PLAYLISTS", path: "/playlists" },
-    ];
+    const playlists = { binding: "PLAYLISTS", path: "/playlists" };
+    const routes = [{ binding: "LANDING", path: "/" }, playlists];
 
     expect(
       findMatchingRoute("/playlists/_serverFn/getNowPlaying_a1b2c3", routes, ["/_serverFn/"]),
     ).toEqual({
-      route: routes[1],
+      route: playlists,
       mount: "/playlists",
     });
   });

@@ -1,6 +1,7 @@
 import { preferenceCookies, readPreference, writePreference } from "../preferences";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
 

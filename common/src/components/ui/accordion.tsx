@@ -8,11 +8,13 @@ import {
   DisclosureGroup as AccordionPrimitive,
   DisclosurePanel as AccordionContentPrimitive,
   Heading as AccordionHeaderPrimitive,
-  type ButtonProps,
-  type DisclosureGroupProps,
-  type DisclosurePanelProps,
-  type DisclosureProps,
-  type HeadingProps,
+} from "react-aria-components";
+import type {
+  ButtonProps,
+  DisclosureGroupProps,
+  DisclosurePanelProps,
+  DisclosureProps,
+  HeadingProps,
 } from "react-aria-components";
 
 function Accordion({ className, ...props }: DisclosureGroupProps) {

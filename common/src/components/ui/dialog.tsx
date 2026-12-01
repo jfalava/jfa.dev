@@ -12,9 +12,11 @@ import {
   Heading,
   Modal as ModalPrimitive,
   ModalOverlay as ModalOverlayPrimitive,
-  type DialogProps as DialogPrimitiveProps,
-  type DialogTriggerProps as DialogTriggerPrimitiveProps,
-  type ModalOverlayProps as ModalOverlayPrimitiveProps,
+} from "react-aria-components";
+import type {
+  DialogProps as DialogPrimitiveProps,
+  DialogTriggerProps as DialogTriggerPrimitiveProps,
+  ModalOverlayProps as ModalOverlayPrimitiveProps,
 } from "react-aria-components";
 
 function DialogTrigger(props: DialogTriggerPrimitiveProps) {

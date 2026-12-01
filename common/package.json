@@ -119,11 +119,14 @@
     }
   },
   "scripts": {
-    "check": "vp check --fix",
-    "format": "vp fmt",
-    "lint": "vp lint",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "test": "bun test",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "class-variance-authority": "catalog:styling",
@@ -133,20 +136,20 @@
     "lucide-react": "catalog:ui",
     "react": "catalog:react",
     "react-aria-components": "catalog:react",
-    "react-colorful": "^5.6.1",
+    "react-colorful": "catalog:ui",
     "react-dom": "catalog:react",
     "react-resizable-panels": "catalog:ui",
     "sonner": "catalog:ui"
   },
   "devDependencies": {
+    "@oxlint/plugins": "catalog:build",
     "@types/js-cookie": "3.0.6",
     "@types/react": "catalog:types",
     "@types/react-dom": "catalog:types",
+    "bun-types": "catalog:types",
+    "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
-    "oxlint-tsgolint": "catalog:build",
     "tsrs": "catalog:build",
-    "typescript": "catalog:build",
-    "vite": "catalog:build",
-    "vite-plus": "catalog:build"
+    "vite": "catalog:build"
   }
 }

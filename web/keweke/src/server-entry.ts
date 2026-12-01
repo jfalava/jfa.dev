@@ -22,7 +22,7 @@ function getLiveListId(request: Request): string | null {
   }
 
   try {
-    const result = Schema.decodeUnknownResult(listIdSchema)(
+    const result = Schema.decodeResult(listIdSchema)(
       decodeURIComponent(segments[lastIndex - 1] ?? ""),
     );
     return Result.isSuccess(result) ? result.success : null;

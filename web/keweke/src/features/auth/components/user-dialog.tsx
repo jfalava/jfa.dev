@@ -1,4 +1,5 @@
 import { Button, Input } from "@jfa.dev/common/ui";
+import * as Match from "effect/Match";
 import { fbs } from "fbtee";
 import { UserRound } from "lucide-react";
 import { useState } from "react";
@@ -6,11 +7,8 @@ import { Dialog, DialogTrigger, Modal, ModalOverlay } from "react-aria-component
 
 import { DocsLink } from "@/app/components/docs-link";
 import { kewekeDocs } from "@/app/lib/docs-paths";
-import {
-  useUserManager,
-  type DialogFeedback,
-  type FeedbackSection,
-} from "@/features/auth/hooks/use-user-manager";
+import { useUserManager } from "@/features/auth/hooks/use-user-manager";
+import type { DialogFeedback, FeedbackSection } from "@/features/auth/hooks/use-user-manager";
 
 function OrDivider({ size = "default" }: { size?: "default" | "small" }) {
   return (
@@ -302,26 +300,32 @@ export function UserDialog({
                     {pairingCode}
                   </p>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {pairingStatus?.status === "pending" ? (
-                      <fbt desc="Short pairing code status in the identity dialog while waiting for another device to approve it">
-                        Waiting…
-                      </fbt>
-                    ) : pairingStatus?.status === "approved" ? (
-                      <fbt desc="Short pairing code status in the identity dialog after another device approved it">
-                        Ready.
-                      </fbt>
-                    ) : pairingStatus?.status === "expired" ? (
-                      <fbt desc="Short pairing code status in the identity dialog after the code expired">
-                        Expired.
-                      </fbt>
-                    ) : pairingStatus?.status === "missing" ? (
-                      <fbt desc="Short pairing code status in the identity dialog when the server no longer knows the code">
-                        Unavailable.
-                      </fbt>
-                    ) : (
-                      <fbt desc="Short pairing code status in the identity dialog while the first status check runs">
-                        Checking status…
-                      </fbt>
+                    {Match.value(pairingStatus?.status).pipe(
+                      Match.when("pending", () => (
+                        <fbt desc="Short pairing code status in the identity dialog while waiting for another device to approve it">
+                          Waiting…
+                        </fbt>
+                      )),
+                      Match.when("approved", () => (
+                        <fbt desc="Short pairing code status in the identity dialog after another device approved it">
+                          Ready.
+                        </fbt>
+                      )),
+                      Match.when("expired", () => (
+                        <fbt desc="Short pairing code status in the identity dialog after the code expired">
+                          Expired.
+                        </fbt>
+                      )),
+                      Match.when("missing", () => (
+                        <fbt desc="Short pairing code status in the identity dialog when the server no longer knows the code">
+                          Unavailable.
+                        </fbt>
+                      )),
+                      Match.orElse(() => (
+                        <fbt desc="Short pairing code status in the identity dialog while the first status check runs">
+                          Checking status…
+                        </fbt>
+                      )),
                     )}
                   </p>
                   {pairingStatus?.status === "approved" ? (

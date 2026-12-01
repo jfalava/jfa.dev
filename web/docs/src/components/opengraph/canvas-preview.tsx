@@ -197,9 +197,9 @@ export function TabsPreview() {
   function closeTab(id: string) {
     setTabs((prev) => {
       if (prev.length <= 1) {
-        const fresh = [{ id: `tab-${Date.now()}`, name: "Untitled canvas" }];
-        setActiveTabId(fresh[0].id);
-        return fresh;
+        const freshTab = { id: `tab-${Date.now()}`, name: "Untitled canvas" };
+        setActiveTabId(freshTab.id);
+        return [freshTab];
       }
       const closingIndex = prev.findIndex((t) => t.id === id);
       const next = prev.filter((t) => t.id !== id);

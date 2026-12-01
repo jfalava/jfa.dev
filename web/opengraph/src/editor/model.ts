@@ -5,19 +5,19 @@ export const CANVAS_WIDTH = 1200;
 export const CANVAS_HEIGHT = 630;
 
 const nonEmptyString = Schema.String.check(Schema.isMinLength(1));
-const positiveNumber = Schema.Number.check(Schema.isGreaterThan(0));
+const positiveNumber = Schema.Finite.check(Schema.isGreaterThan(0));
 
 const layerBaseSchema = Schema.Struct({
   id: nonEmptyString,
   name: nonEmptyString,
   visible: Schema.Boolean,
   locked: Schema.Boolean,
-  x: Schema.Number,
-  y: Schema.Number,
+  x: Schema.Finite,
+  y: Schema.Finite,
   width: positiveNumber,
   height: positiveNumber,
-  rotation: Schema.Number,
-  opacity: Schema.Number.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
+  rotation: Schema.Finite,
+  opacity: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThanOrEqualTo(1)),
 });
 
 const textLayerSchema = Schema.Struct({
@@ -36,7 +36,7 @@ const geometryLayerSchema = Schema.Struct({
   type: Schema.Literal("shape"),
   geometry: Schema.Literals(["rectangle", "circle"]),
   fill: nonEmptyString,
-  cornerRadius: Schema.Number.check(Schema.isGreaterThanOrEqualTo(0)),
+  cornerRadius: Schema.Finite.check(Schema.isGreaterThanOrEqualTo(0)),
 });
 
 const imageLayerSchema = Schema.Struct({

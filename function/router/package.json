@@ -3,24 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp build",
-    "check": "vp check --fix",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
     "dev": "bun run --cwd ../../iac dev",
     "dev:app": "bun run --cwd ../../iac dev",
-    "format": "vp fmt",
-    "lint": "vp lint",
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "test": "bun test",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
     "hono": "catalog:backend"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:types",
+    "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "bun-types": "catalog:types",
-    "tsrs": "catalog:build",
-    "typescript": "catalog:build",
-    "vite-plus": "catalog:build"
+    "oxfmt": "catalog:build",
+    "oxlint": "catalog:build",
+    "tsrs": "catalog:build"
   }
 }

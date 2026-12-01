@@ -18,11 +18,8 @@ import { toast } from "sonner";
 
 import { HotkeyKbd } from "@/app/components/hotkey-kbd";
 import { isListAddress, normalizeListAddress } from "@/features/lists/lib/list-id";
-import {
-  buildListSearchIndex,
-  searchListIndex,
-  type ListSearchIndex,
-} from "@/features/lists/lib/list-search";
+import { buildListSearchIndex, searchListIndex } from "@/features/lists/lib/list-search";
+import type { ListSearchIndex } from "@/features/lists/lib/list-search";
 import { listLocalLists } from "@/features/lists/lib/local-list-store";
 
 const OPEN_LIST_HOTKEY = "Mod+K";

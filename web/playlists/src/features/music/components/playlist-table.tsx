@@ -1,8 +1,3 @@
-/* oxlint-disable typescript/no-unsafe-assignment */
-/* oxlint-disable typescript/no-unsafe-call */
-/* oxlint-disable typescript/no-unsafe-member-access */
-/* oxlint-disable typescript/no-unsafe-return */
-/* oxlint-disable react/no-unstable-nested-components */
 import { buttonVariants, TableCell } from "@jfa.dev/common/ui";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -230,7 +225,7 @@ export function PlaylistTable({
   lazy = false,
   className,
 }: {
-  tracks: readonly PlaylistTrack[];
+  tracks: ReadonlyArray<PlaylistTrack>;
   activeTrack: NowPlayingTrack | null;
   lazy?: boolean;
   className?: string;

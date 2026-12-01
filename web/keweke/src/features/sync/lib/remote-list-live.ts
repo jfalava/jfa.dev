@@ -1,8 +1,6 @@
-import {
-  listLiveMessageSchema,
-  type ListSnapshot,
-  type LiveListMutation,
-} from "@jfa.dev/common/lists";
+import { listLiveMessageSchema } from "@jfa.dev/common/lists";
+import type { ListSnapshot, LiveListMutation } from "@jfa.dev/common/lists";
+import * as Predicate from "effect/Predicate";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
@@ -29,15 +27,16 @@ export function openRemoteListLiveSession(
 
   webSocket.addEventListener("open", () => handlers.onOpen?.());
   webSocket.addEventListener("close", (event) => handlers.onClose?.(event));
-  webSocket.addEventListener("message", (event) => {
-    if (Object.prototype.toString.call(event.data) !== "[object String]") {
+  webSocket.addEventListener("message", (event: MessageEvent<unknown>) => {
+    const data = event.data;
+    if (!Predicate.isString(data)) {
       return;
     }
 
     let value: unknown;
     try {
       // SAFETY: The parsed WebSocket payload is validated by listLiveMessageSchema below.
-      value = JSON.parse(event.data) as unknown;
+      value = JSON.parse(data) as unknown;
     } catch {
       return;
     }

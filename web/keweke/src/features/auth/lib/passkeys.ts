@@ -5,11 +5,8 @@ import {
   passkeyRegistrationFinishSigningPayload,
   passkeyRegistrationStartSigningPayload,
 } from "@jfa.dev/common/crypto";
-import {
-  passkeyAuthenticationSchema,
-  passkeyRegistrationSchema,
-  type PasskeyProfile,
-} from "@jfa.dev/common/identities";
+import { passkeyAuthenticationSchema, passkeyRegistrationSchema } from "@jfa.dev/common/identities";
+import type { PasskeyProfile } from "@jfa.dev/common/identities";
 import { client } from "@passwordless-id/webauthn";
 import * as Schema from "effect/Schema";
 
@@ -133,7 +130,7 @@ export async function adoptLocalIdentityWithPasskey(): Promise<
   return adoptLocalIdentity(result.profile);
 }
 
-export async function listLocalPasskeys(): Promise<PasskeyProfile[]> {
+export async function listLocalPasskeys(): Promise<Array<PasskeyProfile>> {
   const identity = requireRemoteIdentity(await ensureLocalIdentity());
   const payload = passkeyListSigningPayload({
     userId: identity.userId,
@@ -154,7 +151,7 @@ export async function listLocalPasskeys(): Promise<PasskeyProfile[]> {
   return result.passkeys;
 }
 
-export async function deleteLocalPasskey(credentialId: string): Promise<PasskeyProfile[]> {
+export async function deleteLocalPasskey(credentialId: string): Promise<Array<PasskeyProfile>> {
   const identity = requireRemoteIdentity(await ensureLocalIdentity());
   const payload = passkeyDeleteSigningPayload({
     userId: identity.userId,

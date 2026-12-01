@@ -2,7 +2,7 @@ export type InfrastructureStage = "local" | "development" | "production";
 
 export type WorkerDomain = {
   name: string;
-  aliases?: string[];
+  aliases?: Array<string>;
 };
 
 export type WorkerConfig = {

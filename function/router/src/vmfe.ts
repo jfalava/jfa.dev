@@ -11,13 +11,15 @@ export type RouteConfig = {
   /** Prerender same-origin links into this mount when a visitor shows intent. */
   preload?: boolean;
   /** URL patterns under this mount that must never prerender. */
-  preloadExclude?: string[];
+  preloadExclude?: Array<string>;
   preserveMount?: boolean;
 };
 
 export type WorkerFetcher = Pick<Fetcher, "fetch">;
 
-export type RoutesConfig = RouteConfig[] | { smoothTransitions?: boolean; routes: RouteConfig[] };
+export type RoutesConfig =
+  | Array<RouteConfig>
+  | { smoothTransitions?: boolean; routes: Array<RouteConfig> };
 
 /* ----------------------------- utilities ----------------------------- */
 
@@ -32,7 +34,7 @@ function normalizePath(path: string): string {
   return normalized;
 }
 
-function hasAssetPrefix(path: string, prefixes: string[]): boolean {
+function hasAssetPrefix(path: string, prefixes: Array<string>): boolean {
   return prefixes.some((prefix) => {
     if (prefix.endsWith("/")) {
       return path.startsWith(prefix);
@@ -87,7 +89,7 @@ class AssetAttributeRewriter {
 
   constructor(
     mount: string,
-    private assetPrefixes: string[],
+    private assetPrefixes: Array<string>,
   ) {
     this.mount = normalizePath(mount);
   }
@@ -113,8 +115,8 @@ class AssetAttributeRewriter {
     }
   }
 
-  private parseSrcsetCandidates(val: string): string[] {
-    const candidates: string[] = [];
+  private parseSrcsetCandidates(val: string): Array<string> {
+    const candidates: Array<string> = [];
     let current = "";
     let inQuote: "'" | '"' | null = null;
     let parenDepth = 0;
@@ -147,14 +149,14 @@ class AssetAttributeRewriter {
 
     return candidates
       .map((candidate) => {
-        const parts = candidate.split(/\s+/);
-        const url = parts[0];
+        // String#split always returns at least one element, so the default never applies.
+        const [url = "", descriptor] = candidate.split(/\s+/);
         if (
           isRootRelativeUrl(url) &&
           !this.isScoped(url) &&
           hasAssetPrefix(url, this.assetPrefixes)
         ) {
-          return this.prepend(url) + (parts[1] ? " " + parts[1] : "");
+          return this.prepend(url) + (descriptor ? " " + descriptor : "");
         }
         return candidate;
       })
@@ -228,7 +230,7 @@ class SpeculationRulesInjector {
   private injected = false;
   private json: string;
 
-  constructor(routes: RouteConfig[]) {
+  constructor(routes: Array<RouteConfig>) {
     // Each app navigates within itself client-side, so only links into other
     // mounts are full navigations worth prerendering. "moderate" starts on
     // hover or pointerdown, so a page view no longer fetches every app.
@@ -279,7 +281,11 @@ function mountedRelativePath(pathname: string, mount: string): string | null {
   return pathname === normalizedMount ? "/" : pathname.slice(normalizedMount.length);
 }
 
-function isMountedAssetRequest(pathname: string, mount: string, assetPrefixes: string[]): boolean {
+function isMountedAssetRequest(
+  pathname: string,
+  mount: string,
+  assetPrefixes: Array<string>,
+): boolean {
   const relativePath = mountedRelativePath(pathname, mount);
   return relativePath !== null && hasAssetPrefix(relativePath, assetPrefixes);
 }
@@ -370,9 +376,9 @@ interface HtmlResponseContext {
   upstreamResp: Response;
   headers: Headers;
   mount: string;
-  assetPrefixes: string[];
+  assetPrefixes: Array<string>;
   smoothTransitions?: boolean;
-  preloadRoutes?: RouteConfig[];
+  preloadRoutes?: Array<RouteConfig>;
 }
 
 function handleHtmlResponse(ctx: HtmlResponseContext): Response {
@@ -399,7 +405,7 @@ function handleHtmlResponse(ctx: HtmlResponseContext): Response {
   );
 }
 
-function rewriteCssText(css: string, mount: string, assetPrefixes: string[]): string {
+function rewriteCssText(css: string, mount: string, assetPrefixes: Array<string>): string {
   const directoryPrefixes = assetPrefixes.filter(
     (prefix) => prefix.endsWith("/") && prefix !== "/",
   );
@@ -409,11 +415,11 @@ function rewriteCssText(css: string, mount: string, assetPrefixes: string[]): st
   }
 
   const prefixPattern = directoryPrefixes
-    .map((prefix) => prefix.slice(1, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .map((prefix) => prefix.slice(1, -1).replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`))
     .join("|");
   const urlPattern = new RegExp(`url\\(\\s*(['"]?)(/(?:${prefixPattern})/[^'"\\s)]+)`, "gi");
 
-  return css.replace(urlPattern, (_match, quote: string, url: string) => {
+  return css.replaceAll(urlPattern, (_match, quote: string, url: string) => {
     return `url(${quote}${mount}${url}`;
   });
 }
@@ -421,7 +427,7 @@ function rewriteCssText(css: string, mount: string, assetPrefixes: string[]): st
 function rewriteCssStream(
   body: ReadableStream<Uint8Array> | null,
   mount: string,
-  assetPrefixes: string[],
+  assetPrefixes: Array<string>,
 ): ReadableStream<Uint8Array> | null {
   if (!body || mount === "/") {
     return body;
@@ -467,7 +473,7 @@ function handleCssResponse(
   upstreamResp: Response,
   headers: Headers,
   mount: string,
-  assetPrefixes: string[],
+  assetPrefixes: Array<string>,
 ): Response {
   const headersOut = cloneHeadersForTransform(headers);
   rewriteSetCookie(headersOut, mount);
@@ -486,10 +492,10 @@ export async function handleMountedApp(
   request: Request,
   upstream: WorkerFetcher,
   mount: string,
-  assetPrefixes: string[],
+  assetPrefixes: Array<string>,
   options?: {
     smoothTransitions?: boolean;
-    preloadRoutes?: RouteConfig[];
+    preloadRoutes?: Array<RouteConfig>;
     preserveMount?: boolean;
   },
 ): Promise<Response> {

@@ -1,6 +1,5 @@
 /// <reference types="bun-types" />
 
-// oxlint-disable-next-line import/no-unassigned-import
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 

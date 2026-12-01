@@ -1,6 +1,7 @@
 import type { ListSummary } from "@jfa.dev/common/lists";
 import { distance } from "fastest-levenshtein";
-import Fuse, { type IFuseOptions } from "fuse.js";
+import Fuse from "fuse.js";
+import type { IFuseOptions } from "fuse.js";
 
 import { normalizeSearchText } from "@/features/lists/lib/normalize-text";
 
@@ -10,7 +11,7 @@ export interface ListSearchResult {
 }
 
 export interface ListSearchIndex {
-  lists: readonly ListSummary[];
+  lists: ReadonlyArray<ListSummary>;
   fuzzyIndex: Fuse<ListSummary>;
 }
 
@@ -37,14 +38,14 @@ const fuzzySearchOptions: IFuseOptions<ListSummary> = {
 export { normalizeSearchText } from "./normalize-text";
 
 /** Splits already-normalized text; every caller has run `normalizeSearchText`. */
-function tokenize(value: string): readonly string[] {
+function tokenize(value: string): ReadonlyArray<string> {
   return value ? value.split(" ") : [];
 }
 
 interface SearchField {
   kind: "alias" | "title";
   normalizedText: string;
-  tokens: readonly string[];
+  tokens: ReadonlyArray<string>;
 }
 
 function createSearchField(kind: "alias" | "title", value: string): SearchField | null {
@@ -158,10 +159,10 @@ function buildFuzzyTokenScores(index: ListSearchIndex, token: string): ReadonlyM
 }
 
 function scoreEntry(
-  fields: readonly SearchField[],
+  fields: ReadonlyArray<SearchField>,
   list: ListSummary,
   normalizedQuery: string,
-  queryTokens: readonly string[],
+  queryTokens: ReadonlyArray<string>,
   fuzzyTokenScores: ReadonlyMap<string, ReadonlyMap<string, number>>,
 ): number | null {
   let score = 0;
@@ -187,7 +188,7 @@ function scoreEntry(
   return score;
 }
 
-export function buildListSearchIndex(lists: readonly ListSummary[]): ListSearchIndex {
+export function buildListSearchIndex(lists: ReadonlyArray<ListSummary>): ListSearchIndex {
   return {
     lists,
     fuzzyIndex: new Fuse(lists, fuzzySearchOptions),
@@ -197,7 +198,7 @@ export function buildListSearchIndex(lists: readonly ListSummary[]): ListSearchI
 export function searchListIndex(
   index: ListSearchIndex,
   query: string,
-): readonly ListSearchResult[] {
+): ReadonlyArray<ListSearchResult> {
   const normalizedQuery = normalizeSearchText(query);
 
   if (!normalizedQuery) {

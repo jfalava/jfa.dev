@@ -47,7 +47,7 @@ type SitemapFiles = {
  * @returns Vite plugin emitting `sitemap.xml` and optionally `robots.txt` at the mount path.
  */
 export function sitemap(options: SitemapOptions = {}): Plugin {
-  const { origin, robots } = Schema.decodeUnknownSync(sitemapOptionsSchema)(options);
+  const { origin, robots } = Schema.decodeSync(sitemapOptionsSchema)(options);
 
   let mountPath = "/";
   let webRoot = "";

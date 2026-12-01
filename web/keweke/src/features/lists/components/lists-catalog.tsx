@@ -36,7 +36,7 @@ const listsColumnHelper = createColumnHelper<typeof listsTableFeatures, ListSumm
 export type ListsCatalogProps = {
   confirmingListId?: string;
   deletingListId?: string;
-  lists: ListSummary[];
+  lists: Array<ListSummary>;
   onCancelDelete: () => void;
   onConfirmDelete: (listId: string) => void;
   onRemove: (list: ListSummary) => void;

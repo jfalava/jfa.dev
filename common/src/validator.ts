@@ -13,7 +13,6 @@ interface EffectValidator<S extends Schema.Codec<unknown, unknown>> {
   };
   // `parse` is the I/O boundary itself: TanStack hands over raw deserialized
   // input and the Effect schema decodes it.
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters
   readonly parse: (input: unknown) => S["Type"];
 }
 
@@ -24,8 +23,9 @@ export function effectValidator<S extends Schema.Codec<unknown, unknown>>(
     // SAFETY: TanStack reads `types` only for static inference at call sites;
     // the runtime values are never used, so `never` placeholders are safe.
     types: {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- phantom type-only field, see SAFETY above
       input: undefined as never,
-      output: undefined as never,
+      output: undefined,
     },
     parse: Schema.decodeUnknownSync(schema),
   };

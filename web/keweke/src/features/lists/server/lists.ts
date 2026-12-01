@@ -8,7 +8,8 @@ import { env } from "cloudflare:workers";
 import * as Schema from "effect/Schema";
 
 import { isUuidV7, normalizeListAddress } from "@/features/lists/lib/list-id";
-import { listShareMetaFromSnapshot, type ListShareMeta } from "@/features/lists/lib/share-meta";
+import { listShareMetaFromSnapshot } from "@/features/lists/lib/share-meta";
+import type { ListShareMeta } from "@/features/lists/lib/share-meta";
 
 import { readRemoteList, resolveActorNames, resolveHistoryActorNames } from "./remote-list";
 
@@ -115,6 +116,7 @@ export const ensureRemoteListAlias = createServerFn({ method: "POST" })
     try {
       await env.KEWEKE_USERS.getByName(data.auth.userId).recordListTouched(data.listId);
     } catch (error) {
+      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort index failure this handler swallows
       console.error("Keweke list alias index update failed", {
         error,
         listId: data.listId,
@@ -124,7 +126,7 @@ export const ensureRemoteListAlias = createServerFn({ method: "POST" })
 
     return {
       status: reservation.status,
-      snapshot: await resolveActorNames(Schema.decodeUnknownSync(listSnapshotSchema)(updated)),
+      snapshot: await resolveActorNames(Schema.decodeSync(listSnapshotSchema)(updated)),
     };
   });
 
@@ -143,9 +145,7 @@ export const applyRemoteMutation = createServerFn({ method: "POST" })
     }
     return {
       status: result.status,
-      snapshot: await resolveActorNames(
-        Schema.decodeUnknownSync(listSnapshotSchema)(result.snapshot),
-      ),
+      snapshot: await resolveActorNames(Schema.decodeSync(listSnapshotSchema)(result.snapshot)),
     };
   });
 
@@ -173,7 +173,7 @@ export const importRemoteList = createServerFn({ method: "POST" })
     if (current) {
       return {
         status: "conflict" as const,
-        snapshot: await resolveActorNames(Schema.decodeUnknownSync(listSnapshotSchema)(current)),
+        snapshot: await resolveActorNames(Schema.decodeSync(listSnapshotSchema)(current)),
       };
     }
 
@@ -199,8 +199,6 @@ export const importRemoteList = createServerFn({ method: "POST" })
     }
     return {
       status: result.status,
-      snapshot: await resolveActorNames(
-        Schema.decodeUnknownSync(listSnapshotSchema)(result.snapshot),
-      ),
+      snapshot: await resolveActorNames(Schema.decodeSync(listSnapshotSchema)(result.snapshot)),
     };
   });

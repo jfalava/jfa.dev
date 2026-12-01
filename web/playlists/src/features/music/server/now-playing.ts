@@ -26,7 +26,7 @@ const lastfmRecentTracksSchema = Schema.Struct({
       totalPages: Schema.String,
     }),
   }),
-  error: Schema.optional(Schema.Number),
+  error: Schema.optional(Schema.Finite),
   message: Schema.optional(Schema.String),
 });
 
@@ -89,7 +89,7 @@ async function readLastfmBindings(): Promise<{ apiKey: string; user: string }> {
   // before the values reach the handler. A failed decode means the values
   // are unavailable — report that instead of throwing a 500.
   try {
-    const { LASTFM_API_KEY, LASTFM_USER } = await Schema.decodeUnknownPromise(lastfmEnvSchema)(env);
+    const { LASTFM_API_KEY, LASTFM_USER } = await Schema.decodePromise(lastfmEnvSchema)(env);
     return { apiKey: LASTFM_API_KEY ?? "", user: LASTFM_USER ?? "" };
   } catch {
     return { apiKey: "", user: "" };

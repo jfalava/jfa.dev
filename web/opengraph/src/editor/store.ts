@@ -1,16 +1,8 @@
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
 
-import {
-  createId,
-  createInitialProject,
-  projectSchema,
-  type AssetMeta,
-  type FontMeta,
-  type Layer,
-  type LayerPatch,
-  type OgProject,
-} from "@/editor/model";
+import { createId, createInitialProject, projectSchema } from "@/editor/model";
+import type { AssetMeta, FontMeta, Layer, LayerPatch, OgProject } from "@/editor/model";
 
 const HISTORY_LIMIT = 50;
 
@@ -18,8 +10,8 @@ export interface TabState {
   id: string;
   project: OgProject;
   selectedLayerId: string | null;
-  past: OgProject[];
-  future: OgProject[];
+  past: Array<OgProject>;
+  future: Array<OgProject>;
 }
 
 function cloneProject(project: OgProject): OgProject {
@@ -81,20 +73,20 @@ function replaceLayer(project: OgProject, id: string, patch: LayerPatch): OgProj
   const nextLayers = project.layers.map((layer) =>
     layer.id === id ? { ...layer, ...patch } : layer,
   );
-  return Schema.decodeUnknownSync(projectSchema)({
+  return Schema.decodeSync(projectSchema)({
     ...project,
     layers: nextLayers,
   });
 }
 
 interface EditorState {
-  tabs: TabState[];
+  tabs: Array<TabState>;
   activeTabId: string;
   // derived active-tab mirrors for backwards compat
   project: OgProject;
   selectedLayerId: string | null;
-  past: OgProject[];
-  future: OgProject[];
+  past: Array<OgProject>;
+  future: Array<OgProject>;
   hydrated: boolean;
   notice: string;
   busy: boolean;
@@ -103,7 +95,7 @@ interface EditorState {
   editingLayerId: string | null;
   editingLayerName: string;
   hydrate: (project: OgProject) => void;
-  hydrateTabs: (tabs: TabState[], activeTabId: string) => void;
+  hydrateTabs: (tabs: Array<TabState>, activeTabId: string) => void;
   switchTab: (id: string) => void;
   createTab: () => void;
   closeTab: (id: string) => void;
@@ -340,7 +332,7 @@ export const useEditorStore = create<EditorState>((set) => ({
       } as OgProject;
       const newTab: TabState = {
         id: clonedProject.id,
-        project: Schema.decodeUnknownSync(projectSchema)(clonedProject),
+        project: Schema.decodeSync(projectSchema)(clonedProject),
         selectedLayerId: source.selectedLayerId,
         past: [],
         future: [],
@@ -364,14 +356,12 @@ export const useEditorStore = create<EditorState>((set) => ({
     set((state) => {
       // Avoid duplicate tab ids — ensure unique
       const existing = state.tabs.find((t) => t.id === project.id);
-      const parsed = Schema.decodeUnknownSync(projectSchema)(project);
+      const parsed = Schema.decodeSync(projectSchema)(project);
       // SAFETY: duplicate id gets regenerated via createId to keep tab keys unique
       const projectToOpen = existing
         ? ({ ...parsed, id: createId("project") } as OgProject)
         : parsed;
-      const finalProject = existing
-        ? Schema.decodeUnknownSync(projectSchema)(projectToOpen)
-        : parsed;
+      const finalProject = existing ? Schema.decodeSync(projectSchema)(projectToOpen) : parsed;
       const newTab: TabState = {
         id: finalProject.id,
         project: cloneProject(finalProject),
@@ -405,7 +395,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         const nextProject = { ...tab.project, name: name || "Untitled canvas" };
         return commitProject(
           tab,
-          Schema.decodeUnknownSync(projectSchema)(nextProject),
+          Schema.decodeSync(projectSchema)(nextProject),
           tab.selectedLayerId,
         );
       }),
@@ -651,7 +641,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         const fresh = createInitialProject({ name: tab.project.name });
         // Keep same tab id but refresh project with same id
         const nextProject = { ...fresh, id: tab.project.id, name: tab.project.name };
-        return commitProject(tab, Schema.decodeUnknownSync(projectSchema)(nextProject), "headline");
+        return commitProject(tab, Schema.decodeSync(projectSchema)(nextProject), "headline");
       }),
     ),
 
@@ -668,7 +658,7 @@ export const useEditorStore = create<EditorState>((set) => ({
             ? { ...layer, width: clampedWidth, height: clampedHeight, x: 0, y: 0 }
             : layer,
         );
-        const nextProject = Schema.decodeUnknownSync(projectSchema)({
+        const nextProject = Schema.decodeSync(projectSchema)({
           ...tab.project,
           width: clampedWidth,
           height: clampedHeight,
@@ -686,7 +676,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         );
         return commitProject(
           tab,
-          Schema.decodeUnknownSync(projectSchema)({ ...tab.project, layers: nextLayers }),
+          Schema.decodeSync(projectSchema)({ ...tab.project, layers: nextLayers }),
         );
       }),
     ),
@@ -699,7 +689,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         );
         return commitProject(
           tab,
-          Schema.decodeUnknownSync(projectSchema)({ ...tab.project, layers: nextLayers }),
+          Schema.decodeSync(projectSchema)({ ...tab.project, layers: nextLayers }),
         );
       }),
     ),
@@ -788,7 +778,7 @@ export const useEditorStore = create<EditorState>((set) => ({
         const nextLayers = tab.project.layers.map((l) =>
           l.id === state.editingLayerId ? { ...l, name: trimmed } : l,
         );
-        const nextProject = Schema.decodeUnknownSync(projectSchema)({
+        const nextProject = Schema.decodeSync(projectSchema)({
           ...tab.project,
           layers: nextLayers,
         });

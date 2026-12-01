@@ -1,4 +1,5 @@
 import { Button, Input, TableCell, Toggle } from "@jfa.dev/common/ui";
+import * as Match from "effect/Match";
 import { fbs } from "fbtee";
 import { Plus, Save, X } from "lucide-react";
 import { useState } from "react";
@@ -53,7 +54,13 @@ export function MobileShoppingTable({
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className={`h-8 bg-muted/50 px-2 text-left type-label text-muted-foreground first:pl-3 last:pr-3${header.column.id === "done" ? "w-12" : header.column.id === "actions" ? "w-32 text-right" : ""}`}
+                  className={`h-8 bg-muted/50 px-2 text-left type-label text-muted-foreground first:pl-3 last:pr-3${Match.value(
+                    header.column.id,
+                  ).pipe(
+                    Match.when("done", () => "w-12"),
+                    Match.when("actions", () => "w-32 text-right"),
+                    Match.orElse(() => ""),
+                  )}`}
                   scope="col"
                 >
                   {header.isPlaceholder ? null : <table.FlexRender header={header} />}
@@ -282,13 +289,11 @@ export function MobileShoppingTable({
                 <tr key={row.id}>
                   {row.getAllCells().map((cell) => (
                     <TableCell
-                      className={
-                        cell.column.id === "done"
-                          ? "w-12 px-1"
-                          : cell.column.id === "actions"
-                            ? "w-32 px-1"
-                            : "min-w-0 px-1"
-                      }
+                      className={Match.value(cell.column.id).pipe(
+                        Match.when("done", () => "w-12 px-1"),
+                        Match.when("actions", () => "w-32 px-1"),
+                        Match.orElse(() => "min-w-0 px-1"),
+                      )}
                       key={cell.id}
                     >
                       <table.FlexRender cell={cell} />

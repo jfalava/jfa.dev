@@ -11,7 +11,7 @@ function createUpstream(fetch: (request: Request) => Promise<Response>): Fetcher
   };
 }
 
-function matchesAny(patterns: string[], url: string): boolean {
+function matchesAny(patterns: Array<string>, url: string): boolean {
   return patterns.some((pattern) => new URLPattern(pattern, "https://jfa.dev/").test(url));
 }
 
@@ -45,12 +45,15 @@ describe("speculation rules", () => {
     const html = await response.text();
     const json = /<script type="speculationrules">(.*?)<\/script>/.exec(html)?.[1];
     type Rules = {
-      prerender: {
+      prerender: Array<{
         eagerness: string;
-        where: { and: [{ href_matches: string[] }, { not: { href_matches: string[] } }] };
-      }[];
+        where: {
+          and: [{ href_matches: Array<string> }, { not: { href_matches: Array<string> } }];
+        };
+      }>;
     };
     // SAFETY: The router serializes this shape; the assertions below fail if it changes.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- test reads the router's own serialized speculation rules
     const rules = JSON.parse(json ?? "{}") as Rules;
     const [rule] = rules.prerender;
     const [included, excluded] = rule?.where.and ?? [
@@ -111,6 +114,7 @@ describe("mounted app forwarding", () => {
 
   test("passes WebSocket upgrade responses through without rebuilding them", async () => {
     // SAFETY: This test double only needs the Response status inspected by the forwarding path.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `new Response` rejects status 101, so the upgrade response is a stub
     const upgradeResponse = { status: 101 } as Response;
     const upstream = createUpstream(async () => upgradeResponse);
 

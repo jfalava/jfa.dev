@@ -48,9 +48,9 @@ export function ListHeaderPreview() {
   const value = showId ? MOCK_LIST_ID : MOCK_ALIAS;
 
   const copyUrl = () => {
-    const clip = navigator.clipboard?.writeText(`/keweke/${value}`);
-    if (clip) {
-      void clip.then(
+    const clipboard: Clipboard | undefined = navigator.clipboard;
+    if (clipboard) {
+      void clipboard.writeText(`/keweke/${value}`).then(
         () => {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 1500);
@@ -312,19 +312,19 @@ export function ItemHistoryPreview() {
               ].map((r) => (
                 <tr className="hover:bg-muted/30" key={r.field + r.after}>
                   <td className="px-3 py-3 type-label text-muted-foreground">{r.field}</td>
-                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the cell's text is nested deeper than the rule searches */}
                   <td className="px-3 py-3">
                     <span className="inline-flex max-w-52 items-center gap-1 rounded-sm bg-destructive/10 px-2 py-1 font-mono text-xs text-destructive">
                       <span className="truncate line-through">{r.before}</span>
                     </span>
                   </td>
-                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the cell's text is nested deeper than the rule searches */}
                   <td className="px-3 py-3">
                     <span className="inline-flex max-w-52 items-center gap-1 rounded-sm bg-success/10 px-2 py-1 font-mono text-xs text-success">
                       <span className="truncate">{r.after}</span>
                     </span>
                   </td>
-                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+                  {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the cell's text is nested deeper than the rule searches */}
                   <td className="px-3 py-3">
                     <div className="min-w-28">
                       <p className="flex items-center gap-1 truncate font-serif text-xs font-medium">

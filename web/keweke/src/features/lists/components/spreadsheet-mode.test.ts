@@ -6,8 +6,8 @@ import {
   moveSpreadsheetLocation,
   NEW_SPREADSHEET_ROW_ID,
   SPREADSHEET_FIELDS,
-  type SpreadsheetLocation,
 } from "./spreadsheet-mode";
+import type { SpreadsheetLocation } from "./spreadsheet-mode";
 
 const ROW_IDS = ["row-1", "row-2", NEW_SPREADSHEET_ROW_ID];
 

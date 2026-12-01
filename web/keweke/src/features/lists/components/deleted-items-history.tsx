@@ -18,7 +18,7 @@ export function DeletedItemsHistory({
 }: {
   busyArchiveId?: string;
   identity?: LocalIdentity;
-  items: readonly DeletedListItem[];
+  items: ReadonlyArray<DeletedListItem>;
   onPurge: (archiveId: string) => void;
   onRestore: (archiveId: string) => void;
   onShowHistory?: (item: Pick<ListItem, "id" | "name">) => void;
@@ -29,7 +29,7 @@ export function DeletedItemsHistory({
     return null;
   }
 
-  const historyItems = items.reduceRight<DeletedListItem[]>((reversed, item) => {
+  const historyItems = items.reduceRight<Array<DeletedListItem>>((reversed, item) => {
     reversed.push(item);
     return reversed;
   }, []);

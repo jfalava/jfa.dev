@@ -75,8 +75,8 @@ export type SiteMetaOptions = Schema.Codec.Encoded<typeof siteMetaOptionsSchema>
 type SiteHeadTag = Record<string, string>;
 
 type SiteHead = {
-  meta: SiteHeadTag[];
-  links: SiteHeadTag[];
+  meta: Array<SiteHeadTag>;
+  links: Array<SiteHeadTag>;
 };
 
 /**
@@ -92,7 +92,8 @@ function buildHead(
   mountPath: string,
 ): SiteHead {
   const canonical = `${options.origin}${mountPath}`;
-  const meta: SiteHeadTag[] = [
+  const meta: Array<SiteHeadTag> = [
+    // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires the meta charset value "utf-8"
     { charSet: "utf-8" },
     { name: "viewport", content: options.viewport },
     { title: options.title },
@@ -117,7 +118,7 @@ function buildHead(
   }
   meta.push(...options.meta);
 
-  const links: SiteHeadTag[] = [
+  const links: Array<SiteHeadTag> = [
     { rel: "canonical", href: canonical },
     ...REL_ME_URLS.map((href) => ({ rel: "me", href })),
   ];
@@ -143,14 +144,13 @@ function buildHead(
  * @returns Vite plugin defining `__JFA_SITE_HEAD__` for `@jfa.dev/common/site-head`.
  */
 export function siteMeta(options: SiteMetaOptions): Plugin {
-  const parsed = Schema.decodeUnknownSync(siteMetaOptionsSchema)(options);
+  const parsed = Schema.decodeSync(siteMetaOptionsSchema)(options);
 
   return {
     name: "jfa-dev:site-meta",
     config(userConfig) {
       // userConfig.base can be a string, false, or a function; anything that
       // is not a mount path string falls back to the root mount.
-      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- narrows Vite's own typed `base` union (string | false | undefined), not unparsed data
       const base = typeof userConfig.base === "string" ? userConfig.base : "/";
       const head = buildHead(parsed, toMountPath(base));
       return {

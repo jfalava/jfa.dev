@@ -1,14 +1,9 @@
-import DexieDatabase, { type EntityTable } from "dexie";
+import DexieDatabase from "dexie";
+import type { EntityTable } from "dexie";
 import * as Schema from "effect/Schema";
 
-import {
-  createId,
-  fontMetaSchema,
-  projectSchema,
-  type AssetMeta,
-  type FontMeta,
-  type OgProject,
-} from "@/editor/model";
+import { createId, fontMetaSchema, projectSchema } from "@/editor/model";
+import type { AssetMeta, FontMeta, OgProject } from "@/editor/model";
 
 const PROJECT_ID = "local-project";
 const IMAGE_MIME_TYPES = new Set([
@@ -123,7 +118,7 @@ export function createFontMeta(file: File, options: FontUploadOptions): FontMeta
     throw new Error("Choose a WOFF2, WOFF, TTF, or OTF font file.");
   }
 
-  return Schema.decodeUnknownSync(fontMetaSchema)({
+  return Schema.decodeSync(fontMetaSchema)({
     ...options,
     id: createId("font"),
     mime,
@@ -169,7 +164,7 @@ async function readImageDimensions(file: File): Promise<{ height: number; width:
 
 export async function loadProject(): Promise<OgProject | null> {
   const record = await editorDatabase.projects.get(PROJECT_ID);
-  return record === undefined ? null : Schema.decodeUnknownSync(projectSchema)(record.project);
+  return record === undefined ? null : Schema.decodeSync(projectSchema)(record.project);
 }
 
 export async function saveProject(project: OgProject): Promise<void> {
@@ -192,7 +187,7 @@ export async function saveProject(project: OgProject): Promise<void> {
 export const TABS_META_KEY = "opengraph:tabs-meta";
 
 export interface TabsMeta {
-  tabIds: string[];
+  tabIds: Array<string>;
   activeTabId: string;
 }
 
@@ -202,13 +197,23 @@ export function loadTabsMeta(): TabsMeta | null {
     if (!raw) {
       return null;
     }
-    // SAFETY: parsed TabsMeta is validated via array/string checks below before use
-    const parsed = JSON.parse(raw) as TabsMeta;
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- TabsMeta is persisted JSON; runtime validation is the parse boundary
-    if (!Array.isArray(parsed.tabIds) || typeof parsed.activeTabId !== "string") {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !("tabIds" in parsed) ||
+      !("activeTabId" in parsed)
+    ) {
       return null;
     }
-    return parsed;
+    const { tabIds, activeTabId } = parsed;
+    if (!Array.isArray(tabIds) || typeof activeTabId !== "string") {
+      return null;
+    }
+    return {
+      tabIds: tabIds.filter((id: unknown): id is string => typeof id === "string"),
+      activeTabId,
+    };
   } catch {
     return null;
   }
@@ -222,13 +227,13 @@ export function saveTabsMeta(meta: TabsMeta): void {
   }
 }
 
-export async function loadAllProjects(): Promise<OgProject[]> {
+export async function loadAllProjects(): Promise<Array<OgProject>> {
   const records = await editorDatabase.projects.toArray();
   // Filter out legacy duplicate if we have real tabs
-  return records.map((r) => Schema.decodeUnknownSync(projectSchema)(r.project));
+  return records.map((r) => Schema.decodeSync(projectSchema)(r.project));
 }
 
-export async function saveAllProjects(projects: readonly OgProject[]): Promise<void> {
+export async function saveAllProjects(projects: ReadonlyArray<OgProject>): Promise<void> {
   await editorDatabase.transaction("rw", editorDatabase.projects, async () => {
     for (const project of projects) {
       await editorDatabase.projects.put({
@@ -244,7 +249,7 @@ export async function deleteProjectById(projectId: string): Promise<void> {
   await editorDatabase.projects.delete(projectId);
 }
 
-export async function deleteUnusedAssetsForAll(projects: readonly OgProject[]): Promise<void> {
+export async function deleteUnusedAssetsForAll(projects: ReadonlyArray<OgProject>): Promise<void> {
   const usedAssetIds = new Set(
     projects.flatMap((p) =>
       p.layers.flatMap((layer) => (layer.type === "image" ? [layer.assetId] : [])),
@@ -259,7 +264,7 @@ export async function deleteUnusedAssetsForAll(projects: readonly OgProject[]): 
   }
 }
 
-export async function deleteUnusedFontsForAll(projects: readonly OgProject[]): Promise<void> {
+export async function deleteUnusedFontsForAll(projects: ReadonlyArray<OgProject>): Promise<void> {
   const usedFontIds = new Set(projects.flatMap((p) => p.fonts.map((font) => font.id)));
   const allFonts = await editorDatabase.fonts.toArray();
   const unusedIds = allFonts.filter((font) => !usedFontIds.has(font.id)).map((font) => font.id);
@@ -311,7 +316,7 @@ export async function saveFontAsset(file: File, font: FontMeta): Promise<void> {
     throw new Error("Choose a WOFF2, WOFF, TTF, or OTF font file.");
   }
   await editorDatabase.fonts.put({
-    ...Schema.decodeUnknownSync(fontMetaSchema)(font),
+    ...Schema.decodeSync(fontMetaSchema)(font),
     blob: file,
     createdAt: Date.now(),
   });

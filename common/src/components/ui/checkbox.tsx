@@ -2,10 +2,8 @@ import { cn } from "../../lib/utils";
 
 import { Check, Minus, X } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  Checkbox as AriaCheckbox,
-  type CheckboxProps as AriaCheckboxProps,
-} from "react-aria-components";
+import { Checkbox as AriaCheckbox } from "react-aria-components";
+import type { CheckboxProps as AriaCheckboxProps } from "react-aria-components";
 
 type CheckboxProps = Omit<AriaCheckboxProps, "children" | "className"> & {
   children?: ReactNode;

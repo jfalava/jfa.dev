@@ -4,9 +4,11 @@ import {
   publicKeyFingerprint,
   signPayload,
 } from "@jfa.dev/common/crypto";
-import { usernameSchema, userProfileSchema, type UserProfile } from "@jfa.dev/common/identities";
+import { usernameSchema, userProfileSchema } from "@jfa.dev/common/identities";
+import type { UserProfile } from "@jfa.dev/common/identities";
 import * as Schema from "effect/Schema";
-import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { deleteDB, openDB } from "idb";
+import type { DBSchema, IDBPDatabase } from "idb";
 
 const DATABASE_NAME = "keweke-local-identity-v2";
 const DATABASE_VERSION = 1;
@@ -140,7 +142,7 @@ export async function ensureLocalIdentity(): Promise<LocalIdentity | undefined> 
 }
 
 export async function saveLocalIdentity(username: string): Promise<LocalIdentity> {
-  const normalizedUsername = Schema.decodeUnknownSync(usernameSchema)(username);
+  const normalizedUsername = Schema.decodeSync(usernameSchema)(username);
   const existing = await readRecord();
   const record = existing ?? (await createRecord());
   const next = { ...record, username: normalizedUsername };
@@ -149,7 +151,7 @@ export async function saveLocalIdentity(username: string): Promise<LocalIdentity
 }
 
 export async function confirmRemoteUsername(username: string): Promise<LocalIdentity> {
-  const normalizedUsername = Schema.decodeUnknownSync(usernameSchema)(username);
+  const normalizedUsername = Schema.decodeSync(usernameSchema)(username);
   const record = await readRecord();
   if (!record) {
     throw new Error("Local identity is unavailable");
@@ -169,7 +171,7 @@ export async function confirmRemoteUsername(username: string): Promise<LocalIden
 }
 
 export async function adoptLocalIdentity(profileValue: UserProfile): Promise<LocalIdentity> {
-  const profile = Schema.decodeUnknownSync(userProfileSchema)(profileValue);
+  const profile = Schema.decodeSync(userProfileSchema)(profileValue);
   const record = await readRecord();
   if (!record) {
     throw new Error("Local identity is unavailable");

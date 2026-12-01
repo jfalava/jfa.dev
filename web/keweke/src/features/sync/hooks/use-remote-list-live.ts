@@ -22,7 +22,7 @@ const MAX_RECONNECT_DELAY_MS = 30_000;
 const MANUAL_REFRESH_TIMEOUT_MS = 10_000;
 
 function reconnectDelayMs(attempt: number): number {
-  return Math.min(MAX_RECONNECT_DELAY_MS, 1_000 * 2 ** attempt);
+  return Math.min(MAX_RECONNECT_DELAY_MS, 1000 * 2 ** attempt);
 }
 
 /**

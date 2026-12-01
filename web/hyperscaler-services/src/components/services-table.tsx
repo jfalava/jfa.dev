@@ -2,12 +2,10 @@ import { TableCell } from "@jfa.dev/common/ui";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { useMemo } from "react";
 
-import { serviceProviders, type ServiceMapping, type ServiceProvider } from "@/data/services";
-import {
-  getProviderFromSearchQuery,
-  searchServiceIndex,
-  type ServiceSearchIndex,
-} from "@/lib/service-search";
+import { serviceProviders } from "@/data/services";
+import type { ServiceMapping, ServiceProvider } from "@/data/services";
+import { getProviderFromSearchQuery, searchServiceIndex } from "@/lib/service-search";
+import type { ServiceSearchIndex } from "@/lib/service-search";
 import { appPath } from "@/lib/site-paths";
 import { cn } from "@/lib/utils";
 
@@ -159,11 +157,11 @@ function createServiceColumns(
 
   const providerIndex = serviceProviders.findIndex(({ key }) => key === selectedProvider);
 
-  return serviceColumnHelper.columns([
-    allColumns[0],
-    allColumns[providerIndex + 1],
-    allColumns[allColumns.length - 1],
-  ]);
+  return serviceColumnHelper.columns(
+    [allColumns[0], allColumns[providerIndex + 1], allColumns.at(-1)].filter(
+      (column) => column !== undefined,
+    ),
+  );
 }
 
 /** Renders the dense, responsive services catalog using TanStack Table v9. */

@@ -251,7 +251,7 @@ export function DevicesTable({
   onRevoke: (deviceId: string) => void;
   profile: UserProfile;
 }) {
-  const rows = useMemo<DeviceRow[]>(
+  const rows = useMemo<Array<DeviceRow>>(
     () =>
       profile.devices.map((device) => ({
         deviceId: device.deviceId,

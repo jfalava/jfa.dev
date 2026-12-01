@@ -12,7 +12,7 @@ type PasskeyRow = {
   id: string;
   index: number;
   synced: boolean;
-  transports: readonly string[];
+  transports: ReadonlyArray<string>;
 };
 
 const passkeysTableFeatures = tableFeatures({});
@@ -73,8 +73,8 @@ function createPasskeysColumns() {
   ]);
 }
 
-export function PasskeysTable({ passkeys }: { passkeys: PasskeyProfile[] }) {
-  const rows = useMemo<PasskeyRow[]>(
+export function PasskeysTable({ passkeys }: { passkeys: Array<PasskeyProfile> }) {
+  const rows = useMemo<Array<PasskeyRow>>(
     () =>
       passkeys.map((passkey, index) => ({
         createdAt: passkey.createdAt,

@@ -1,11 +1,8 @@
 import * as Schema from "effect/Schema";
 
 import twentyTracksJson from "./20tracks.json" with { type: "json" };
-import {
-  playlistSnapshotSchema,
-  type PlaylistSnapshot,
-  type PlaylistTrack,
-} from "./playlist-schema";
+import { playlistSnapshotSchema } from "./playlist-schema";
+import type { PlaylistSnapshot, PlaylistTrack } from "./playlist-schema";
 import replay2021Json from "./replay-2021.json" with { type: "json" };
 import replay2022Json from "./replay-2022.json" with { type: "json" };
 import replay2023Json from "./replay-2023.json" with { type: "json" };
@@ -39,7 +36,7 @@ const replay2023Snapshot = decode(replay2023Json);
 const replay2022Snapshot = decode(replay2022Json);
 const replay2021Snapshot = decode(replay2021Json);
 
-const playlistDefinitions: readonly PlaylistDefinition[] = [
+const playlistDefinitions: ReadonlyArray<PlaylistDefinition> = [
   {
     id: "20tracks",
     isDefault: true,
@@ -72,13 +69,15 @@ const playlistDefinitions: readonly PlaylistDefinition[] = [
   },
 ];
 
-export const playlists: readonly PlaylistDefinition[] = playlistDefinitions;
+export const playlists: ReadonlyArray<PlaylistDefinition> = playlistDefinitions;
 
-export const defaultPlaylist = playlists.find((playlist) => playlist.isDefault) ?? playlists[0];
+const foundDefaultPlaylist = playlists.find((playlist) => playlist.isDefault) ?? playlists[0];
 
-if (!defaultPlaylist) {
+if (!foundDefaultPlaylist) {
   throw new Error("playlist registry is empty");
 }
+
+export const defaultPlaylist: PlaylistDefinition = foundDefaultPlaylist;
 
 export const accordionPlaylists = playlists.filter((playlist) => !playlist.isDefault);
 
@@ -91,7 +90,7 @@ export function playlistAnchorId(id: string): string {
 }
 
 /** Flat track list across every registered playlist (for now-playing matching). */
-export function allPlaylistTracks(): PlaylistTrack[] {
+export function allPlaylistTracks(): Array<PlaylistTrack> {
   return playlists.flatMap((playlist) => [...playlist.snapshot.tracks]);
 }
 
@@ -99,4 +98,4 @@ export function allPlaylistTracks(): PlaylistTrack[] {
 export type TwentyTrack = PlaylistTrack;
 export type TwentySnapshot = PlaylistSnapshot;
 export const twentySnapshot = twentyTracksSnapshot;
-export const twentyTracks: PlaylistTrack[] = [...twentyTracksSnapshot.tracks];
+export const twentyTracks: Array<PlaylistTrack> = [...twentyTracksSnapshot.tracks];

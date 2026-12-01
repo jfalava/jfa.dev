@@ -6,12 +6,8 @@ import {
   AccordionTrigger,
 } from "@jfa.dev/common/ui";
 
-import {
-  accordionPlaylists,
-  defaultPlaylist,
-  playlistAnchorId,
-  type PlaylistDefinition,
-} from "@/data/playlists";
+import { accordionPlaylists, defaultPlaylist, playlistAnchorId } from "@/data/playlists";
+import type { PlaylistDefinition } from "@/data/playlists";
 import { useNowPlaying } from "@/features/music/hooks/use-now-playing";
 
 import { PlaylistTable } from "./playlist-table";

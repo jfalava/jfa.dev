@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import { evaluate } from "alchemy/Output";
+import type { ResourceBinding } from "alchemy/Resource";
 import { InMemoryService, State, StateStoreError } from "alchemy/State";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -13,7 +14,7 @@ import { defineWorkers } from "./workers";
 
 const compile = async (
   stage: string,
-  resources: string[] = [],
+  resources: Array<string> = [],
   unavailable = false,
 ) => {
   const service = await Effect.runPromise(InMemoryService());
@@ -49,12 +50,27 @@ const compile = async (
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({}))),
     ),
   );
+  const workerBindings = (
+    logicalId: string,
+  ): Array<Cloudflare.Workers.WorkerBinding> => {
+    const entries = stack.bindings[logicalId];
+    if (entries === undefined) {
+      throw new Error(`${logicalId} registered no bindings`);
+    }
+    return entries.flatMap(
+      (
+        entry: ResourceBinding<{
+          bindings?: Array<Cloudflare.Workers.WorkerBinding>;
+        }>,
+      ) => entry.data.bindings ?? [],
+    );
+  };
   const bindings = await Effect.runPromise(
     evaluate(
       [
-        ...stack.bindings.LandingWorker,
-        ...stack.bindings.PlaylistsMountedWorker,
-      ].flatMap((entry) => entry.data.bindings ?? []),
+        ...workerBindings("LandingWorker"),
+        ...workerBindings("PlaylistsMountedWorker"),
+      ],
       { SharedSecretsStore: { storeId: "discovered-account-store" } },
     ).pipe(Effect.provide(state)),
   );
@@ -70,9 +86,9 @@ describe("Secrets Store ownership", () => {
         resource.Type.startsWith("Cloudflare.SecretsStore"),
       );
       expect(stores).toHaveLength(1);
-      expect(stores[0].Type).toBe("Cloudflare.SecretsStore");
+      expect(stores[0]?.Type).toBe("Cloudflare.SecretsStore");
       // A local simulator store cannot read the existing account secrets.
-      expect(stores[0].Mode).toBe("live");
+      expect(stores[0]?.Mode).toBe("live");
       expect(
         bindings.filter((binding) => binding.name.startsWith("LASTFM_")),
       ).toEqual([
@@ -107,12 +123,14 @@ describe("Secrets Store ownership", () => {
     "PlaylistsLastfmApiKey",
     "PlaylistsLastfmUser",
   ])("refuses to orphan the previously managed %s", async (resource) => {
+    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(compile("production", [resource])).rejects.toThrow(
       "Secrets Store migration required for jfa-dev/production",
     );
   });
 
   test("checks the actual Alchemy stage, not the normalized development stage", async () => {
+    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(
       compile("preview-42", ["PlaylistsLastfmUser"]),
     ).rejects.toThrow(
@@ -121,6 +139,7 @@ describe("Secrets Store ownership", () => {
   });
 
   test("does not treat a state backend failure as completed migration", async () => {
+    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(compile("production", [], true)).rejects.toThrow(
       "state unavailable",
     );

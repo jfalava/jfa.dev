@@ -6,6 +6,7 @@ import { env } from "cloudflare:workers";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
+import { toPlainRpcResult } from "@/app/lib/plain-rpc-result";
 import type { AdminListSummary } from "@/features/lists/server/keweke-list";
 
 import { assertKewekeAdminAccess } from "./access-auth";
@@ -23,8 +24,8 @@ export type AdminUserSummary = {
 };
 
 export type AdminOverview = {
-  users: AdminUserSummary[];
-  lists: AdminListSummary[];
+  users: Array<AdminUserSummary>;
+  lists: Array<AdminListSummary>;
 };
 
 export type AdminDeletionResult =
@@ -113,8 +114,7 @@ export const deleteAdminUser = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<AdminDeletionResult> => {
     await assertKewekeAdminAccess();
     const result = await env.KEWEKE_USERS.getByName(data.userId).deleteAccountAsAdmin(data.userId);
-    // SAFETY: The Durable Object returns the AdminDeletionResult contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as AdminDeletionResult;
+    return toPlainRpcResult<AdminDeletionResult>(result);
   });
 
 export const deleteAdminList = createServerFn({ method: "POST" })
@@ -134,6 +134,5 @@ export const deleteAdminList = createServerFn({ method: "POST" })
       );
     }
 
-    // SAFETY: The Durable Object returns the AdminDeletionResult contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as AdminDeletionResult;
+    return toPlainRpcResult<AdminDeletionResult>(result);
   });

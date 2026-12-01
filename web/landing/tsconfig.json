@@ -1,28 +1,14 @@
 {
-  "include": ["**/*.ts", "**/*.tsx"],
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "jsx": "react-jsx",
-    "module": "ESNext",
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["@cloudflare/workers-types", "node", "vite/client"],
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": false,
-    "noEmit": true,
-
-    /* Linting */
-    "skipLibCheck": true,
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
+    "jsx": "react-jsx",
     "noUncheckedSideEffectImports": true,
+    "types": ["@cloudflare/workers-types", "node", "vite/client"],
     "paths": {
       "@/*": ["./src/*"],
       "@styles/*": ["./src/styles/*"]
     }
-  }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
 }

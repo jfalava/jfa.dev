@@ -2,12 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import type { ListItem } from "@jfa.dev/common/lists";
 
-import {
-  buildInventoryIndex,
-  inventoryMatchSummary,
-  matchInventoryName,
-  type InventoryMatchReason,
-} from "./inventory-match";
+import { buildInventoryIndex, inventoryMatchSummary, matchInventoryName } from "./inventory-match";
+import type { InventoryMatchReason } from "./inventory-match";
 
 const NOW = "2026-08-17T00:00:00.000Z";
 
@@ -37,11 +33,11 @@ function openItem(name: string): ListItem {
   return inventoryItem(name, { checked: false, inventoryQuantity: null });
 }
 
-function matchFor(name: string, items: readonly ListItem[]) {
+function matchFor(name: string, items: ReadonlyArray<ListItem>) {
   return matchInventoryName(name, buildInventoryIndex(items));
 }
 
-function reasonFor(name: string, items: readonly ListItem[]): InventoryMatchReason | undefined {
+function reasonFor(name: string, items: ReadonlyArray<ListItem>): InventoryMatchReason | undefined {
   return matchFor(name, items).reason;
 }
 

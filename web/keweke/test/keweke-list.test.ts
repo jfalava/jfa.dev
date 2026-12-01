@@ -13,18 +13,14 @@ import {
   userListsSigningPayload,
 } from "@jfa.dev/common/crypto";
 import type { PublishAuth } from "@jfa.dev/common/identities";
-import {
-  createStarterListSnapshot,
-  listLiveMessageSchema,
-  type ListCommand,
-  type ListMutation,
-} from "@jfa.dev/common/lists";
+import { createStarterListSnapshot, listLiveMessageSchema } from "@jfa.dev/common/lists";
+import type { ListCommand, ListMutation } from "@jfa.dev/common/lists";
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 
-import { KewekeList } from "../src/features/lists/server/keweke-list";
+import type { KewekeList } from "../src/features/lists/server/keweke-list";
 
 const LIST_ID = "019c5f7e-7b7b-7000-8000-000000000020";
 const SECOND_LIST_ID = "019c5f7e-7b7b-7000-8000-000000000021";
@@ -186,7 +182,7 @@ type JsonValue =
   | boolean
   | number
   | string
-  | readonly JsonValue[]
+  | ReadonlyArray<JsonValue>
   | { readonly [key: string]: JsonValue };
 
 function nextLiveMessage(socket: WebSocket): Promise<JsonValue> {
@@ -196,6 +192,7 @@ function nextLiveMessage(socket: WebSocket): Promise<JsonValue> {
       (event) => {
         if (Object.prototype.toString.call(event.data) === "[object String]") {
           // SAFETY: The test caller validates the received message with the list schema before use.
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse of a WebSocket text frame yields JSON data; callers decode it with the list schema
           resolve(JSON.parse(event.data) as JsonValue);
         }
       },
@@ -365,16 +362,17 @@ describe("public-key list authorization", () => {
     expect(applied.status).toBe("ok");
     const streamed = Schema.decodeUnknownSync(listLiveMessageSchema)(await nextMessage);
     expect(streamed.type).toBe("mutation");
-    if (streamed.type === "mutation") {
-      expect(streamed.mutation.baseRevision).toBe(snapshot.revision);
-      expect(streamed.mutation.command).toEqual({
-        type: "set-item-checked",
-        itemId: "starter-bread",
-        checked: true,
-      });
-      expect(streamed.mutation.actor).toEqual({ id: identity.userId, username: "Live viewer" });
-      expect(streamed.appliedAt).toBeTypeOf("string");
+    if (streamed.type !== "mutation") {
+      throw new Error(`Expected a mutation message, got ${streamed.type}`);
     }
+    expect(streamed.mutation.baseRevision).toBe(snapshot.revision);
+    expect(streamed.mutation.command).toEqual({
+      type: "set-item-checked",
+      itemId: "starter-bread",
+      checked: true,
+    });
+    expect(streamed.mutation.actor).toEqual({ id: identity.userId, username: "Live viewer" });
+    expect(streamed.appliedAt).toBeTypeOf("string");
     socket.close(1000, "done");
   });
 

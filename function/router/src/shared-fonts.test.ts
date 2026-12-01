@@ -7,7 +7,7 @@ const repositoryRoot = join(import.meta.dirname, "../../..");
 const fontsDirectory = join(import.meta.dirname, "../public/shared/fonts");
 const stylesheets = ["common/src/fonts.css", "common/src/pretendard.css"];
 
-function referencedFonts(stylesheet: string): string[] {
+function referencedFonts(stylesheet: string): Array<string> {
   const css = readFileSync(join(repositoryRoot, stylesheet), "utf8");
   return [...css.matchAll(/url\("?\/shared\/fonts\/([^"')]+)/g)].map((match) => match[1] ?? "");
 }

@@ -16,12 +16,11 @@ import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { toast } from "sonner";
 
 import { getLocale } from "@/app/i18n/runtime";
-import {
-  buildHistoryTableRows,
-  formatRelativeTime,
-  type HistoryField,
-  type HistoryStatus,
-  type HistoryTableRow,
+import { buildHistoryTableRows, formatRelativeTime } from "@/features/lists/lib/item-history";
+import type {
+  HistoryField,
+  HistoryStatus,
+  HistoryTableRow,
 } from "@/features/lists/lib/item-history";
 import { getItemHistory } from "@/features/lists/lib/list-repository";
 
@@ -61,7 +60,8 @@ function historyValueLabel(row: HistoryTableRow, value: string): string {
   // SAFETY: buildHistoryTableRows only puts HistoryStatus codes or "—" in
   // status-kind rows.
   return row.valueKind === "status" && value !== "—"
-    ? historyStatusLabel(value as HistoryStatus)
+    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- status rows carry HistoryStatus codes by construction (see SAFETY above); the row type keeps them as strings
+      historyStatusLabel(value as HistoryStatus)
     : value;
 }
 
@@ -138,7 +138,7 @@ export function ItemHistoryDialog({
   listId,
   onOpenChange,
 }: ItemHistoryDialogProps) {
-  const [events, setEvents] = useState<readonly ListItemHistoryEvent[]>([]);
+  const [events, setEvents] = useState<ReadonlyArray<ListItemHistoryEvent>>([]);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -310,7 +310,7 @@ export function ItemHistoryDialog({
   );
 }
 
-function HistoryTable({ events }: { events: readonly ListItemHistoryEvent[] }) {
+function HistoryTable({ events }: { events: ReadonlyArray<ListItemHistoryEvent> }) {
   const rows = useMemo(() => buildHistoryTableRows(events), [events]);
   const columns = useMemo(() => createHistoryColumns(), []);
   const table = useTable({

@@ -1,4 +1,3 @@
-/* oxlint-disable react/no-danger -- inline theme script/style required to prevent FOUC before hydration */
 import { ThemeProvider } from "@jfa.dev/common/hooks/use-theme";
 import { siteHead } from "@jfa.dev/common/site-head";
 import appCss from "@styles/globals.css?url";

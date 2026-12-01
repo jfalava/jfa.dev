@@ -17,7 +17,8 @@ import {
   userProfileSchema,
   usernameSchema,
 } from "@jfa.dev/common/identities";
-import { listIdSchema, type ListSnapshot } from "@jfa.dev/common/lists";
+import { listIdSchema } from "@jfa.dev/common/lists";
+import type { ListSnapshot } from "@jfa.dev/common/lists";
 import { effectValidator } from "@jfa.dev/common/validator";
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
@@ -40,6 +41,8 @@ export {
   startPasskeyAdoption,
   startPasskeyRegistration,
 } from "./passkeys";
+
+import { toPlainRpcResult } from "@/app/lib/plain-rpc-result";
 
 const pairingStartInputSchema = Schema.Struct({
   code: pairingCodeSchema,
@@ -83,7 +86,7 @@ export const getUserProfile = createServerFn()
   .validator(effectValidator(identityIdSchema))
   .handler(async ({ data }) => {
     const profile = await env.KEWEKE_USERS.getByName(data).getProfile(data);
-    return profile ? Schema.decodeUnknownSync(userProfileSchema)(profile) : null;
+    return profile ? Schema.decodeSync(userProfileSchema)(profile) : null;
   });
 
 export const createRemoteUser = createServerFn({ method: "POST" })
@@ -100,8 +103,7 @@ export const createRemoteUser = createServerFn({ method: "POST" })
       auth: data.auth,
       payload,
     });
-    // SAFETY: The Durable Object returns the RemoteUserCreationResult contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as RemoteUserCreationResult;
+    return toPlainRpcResult<RemoteUserCreationResult>(result);
   });
 
 export const getUserLists = createServerFn()
@@ -157,8 +159,7 @@ export const deleteRemoteUser = createServerFn({ method: "POST" })
       auth: data.auth,
       payload,
     });
-    // SAFETY: The Durable Object returns the AccountDeletionResult contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as AccountDeletionResult;
+    return toPlainRpcResult<AccountDeletionResult>(result);
   });
 
 export const updateUserProfile = createServerFn({ method: "POST" })
@@ -177,7 +178,7 @@ export const updateUserProfile = createServerFn({ method: "POST" })
     return profile
       ? {
           status: "updated" as const,
-          profile: Schema.decodeUnknownSync(userProfileSchema)(profile),
+          profile: Schema.decodeSync(userProfileSchema)(profile),
         }
       : { status: "unauthorized" as const };
   });
@@ -186,16 +187,14 @@ export const startDevicePairing = createServerFn({ method: "POST" })
   .validator(effectValidator(pairingStartInputSchema))
   .handler(async ({ data }) => {
     const result = await env.KEWEKE_PAIRING.getByName(data.code).start(data);
-    // SAFETY: The Durable Object returns the PairingStatus contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as PairingStatus;
+    return toPlainRpcResult<PairingStatus>(result);
   });
 
 export const getDevicePairingStatus = createServerFn()
   .validator(effectValidator(pairingStatusInputSchema))
   .handler(async ({ data }) => {
     const result = await env.KEWEKE_PAIRING.getByName(data).getStatus(data);
-    // SAFETY: The Durable Object returns the PairingStatus contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as PairingStatus;
+    return toPlainRpcResult<PairingStatus>(result);
   });
 
 export const approveDevicePairing = createServerFn({ method: "POST" })
@@ -217,8 +216,7 @@ export const approveDevicePairing = createServerFn({ method: "POST" })
       signature: data.auth.signature,
       payload,
     });
-    // SAFETY: The Durable Object returns the PairingApprovalStatus contract across the server boundary.
-    return JSON.parse(JSON.stringify(result)) as PairingApprovalStatus;
+    return toPlainRpcResult<PairingApprovalStatus>(result);
   });
 
 export const revokeUserDevice = createServerFn({ method: "POST" })
@@ -239,7 +237,7 @@ export const revokeUserDevice = createServerFn({ method: "POST" })
     return profile
       ? {
           status: "revoked" as const,
-          profile: Schema.decodeUnknownSync(userProfileSchema)(profile),
+          profile: Schema.decodeSync(userProfileSchema)(profile),
         }
       : { status: "unauthorized" as const };
   });
@@ -262,7 +260,7 @@ export const forgetUserDevice = createServerFn({ method: "POST" })
     return profile
       ? {
           status: "forgotten" as const,
-          profile: Schema.decodeUnknownSync(userProfileSchema)(profile),
+          profile: Schema.decodeSync(userProfileSchema)(profile),
         }
       : { status: "unauthorized" as const };
   });

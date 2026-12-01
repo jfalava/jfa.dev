@@ -1,14 +1,9 @@
 import type { Canvas, FabricObject } from "fabric";
+import type * as Fabric from "fabric";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 
-import {
-  isImageLayer,
-  isGeometryLayer,
-  isTextLayer,
-  type Layer,
-  type LayerPatch,
-  type OgProject,
-} from "@/editor/model";
+import { isImageLayer, isGeometryLayer, isTextLayer } from "@/editor/model";
+import type { Layer, LayerPatch, OgProject } from "@/editor/model";
 
 export interface EditorCanvasHandle {
   download: () => Promise<Blob | null>;
@@ -264,7 +259,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, EditorCanvasProps>(fu
 });
 
 async function createFabricObject(
-  fabric: typeof import("fabric"),
+  fabric: typeof Fabric,
   layer: Layer,
   assetUrls: ReadonlyMap<string, string>,
 ): Promise<FabricObject | null> {

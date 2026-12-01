@@ -10,10 +10,8 @@ import {
   listCommandSchema,
   listItemFieldsSchema,
   parseListSnapshot,
-  type AppliedListMutation,
-  type ListMutation,
-  type ListSnapshot,
 } from "./lists";
+import type { AppliedListMutation, ListMutation, ListSnapshot } from "./lists";
 
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
@@ -56,7 +54,7 @@ describe("list contract", () => {
 
     const nextSnapshot = applyListMutation(snapshot, mutation, NOW);
     expect(nextSnapshot?.revision).toBe(1);
-    expect(nextSnapshot?.items[nextSnapshot.items.length - 1]?.name).toBe("Milk");
+    expect(nextSnapshot?.items.at(-1)?.name).toBe("Milk");
     expect(applyListMutation(snapshot, { ...mutation, baseRevision: 1 }, NOW)).toBeNull();
   });
 
@@ -91,7 +89,7 @@ describe("list contract", () => {
       NOW,
     );
 
-    expect(added?.items[added.items.length - 1]).toMatchObject({
+    expect(added?.items.at(-1)).toMatchObject({
       createdBy: creator,
       updatedBy: creator,
     });
@@ -110,7 +108,7 @@ describe("list contract", () => {
       },
       "2026-08-14T10:05:00.000Z",
     );
-    expect(edited?.items[edited.items.length - 1]).toMatchObject({
+    expect(edited?.items.at(-1)).toMatchObject({
       createdBy: creator,
       updatedBy: editor,
       quantity: 2,
@@ -181,7 +179,7 @@ describe("list contract", () => {
       NOW,
     );
 
-    expect(nextSnapshot?.items[nextSnapshot.items.length - 1]).toMatchObject({
+    expect(nextSnapshot?.items.at(-1)).toMatchObject({
       createdBy: anonymous,
       updatedBy: anonymous,
     });
@@ -413,7 +411,7 @@ describe("list mutation diff", () => {
     });
 
     expect(applied.diff).toEqual({
-      upsertItems: [applied.snapshot.items[0]],
+      upsertItems: applied.snapshot.items.slice(0, 1),
       deleteItemIds: [],
       upsertDeletedItems: [],
       deleteArchiveIds: [],
@@ -568,7 +566,7 @@ describe("list mutation diff", () => {
     });
 
     expect(applied.diff).toEqual({
-      upsertItems: [applied.snapshot.items[applied.snapshot.items.length - 1]],
+      upsertItems: applied.snapshot.items.slice(-1),
       deleteItemIds: [],
       upsertDeletedItems: [],
       deleteArchiveIds: [],
@@ -584,7 +582,7 @@ describe("list mutation diff", () => {
     });
 
     expect(applied.diff).toEqual({
-      upsertItems: [applied.snapshot.items[0]],
+      upsertItems: applied.snapshot.items.slice(0, 1),
       deleteItemIds: [],
       upsertDeletedItems: [],
       deleteArchiveIds: [],
@@ -705,7 +703,7 @@ describe("list mutation diff", () => {
 
 describe("listItemFieldsSchema", () => {
   test("accepts a complete item fields object with trimmed values", () => {
-    const result = Schema.decodeUnknownResult(listItemFieldsSchema)({
+    const result = Schema.decodeResult(listItemFieldsSchema)({
       name: "  Milk  ",
       quantity: 2,
       unit: " box ",

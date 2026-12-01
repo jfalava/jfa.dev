@@ -1,4 +1,5 @@
 import type { ListCommand, ListItemHistoryEvent } from "@jfa.dev/common/lists";
+import * as Struct from "effect/Struct";
 
 /** Field codes shown in the history table; the dialog translates them. */
 const CHANGE_FIELD_LABELS = {
@@ -41,10 +42,11 @@ export function describeHistoryEvent(command: ListCommand): string {
     case "add-item":
       return "added this item";
     case "update-item": {
-      const parts = Object.entries(command.changes).map(([field, value]) => {
-        // SAFETY: change keys come from the itemChangesSchema whose fields
-        // map 1:1 to CHANGE_FIELD_LABELS; unknown keys fall back to the raw name.
-        const label = CHANGE_FIELD_LABELS[field as keyof typeof CHANGE_FIELD_LABELS] ?? field;
+      const { changes } = command;
+      const parts = Struct.keys(changes).map((field) => {
+        const value = changes[field];
+        // Unknown keys in stored data fall back to the raw name.
+        const label = CHANGE_FIELD_LABELS[field] ?? field;
         return `${label} → ${value === "" ? "—" : value}`;
       });
       return parts.length > 0 ? `edited ${parts.join(", ")}` : "edited this item";
@@ -68,15 +70,17 @@ export function describeHistoryEvent(command: ListCommand): string {
  * Turns newest-first history events into compact before/after rows for the
  * history table. Older events seed the state used to describe newer changes.
  */
-export function buildHistoryTableRows(events: readonly ListItemHistoryEvent[]): HistoryTableRow[] {
+export function buildHistoryTableRows(
+  events: ReadonlyArray<ListItemHistoryEvent>,
+): Array<HistoryTableRow> {
   const state: HistoryState = {};
-  const rowsByEventId = new Map<string, HistoryTableRow[]>();
+  const rowsByEventId = new Map<string, Array<HistoryTableRow>>();
   const chronologicalEvents = events.toSorted(
     (left, right) => left.revision - right.revision || left.id.localeCompare(right.id),
   );
 
   for (const event of chronologicalEvents) {
-    const rows: HistoryTableRow[] = [];
+    const rows: Array<HistoryTableRow> = [];
     const actorName = event.actor?.username ?? null;
     const createRow = (
       field: HistoryField,

@@ -3,7 +3,8 @@ import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 
 import { DocsLink } from "@/components/docs-link";
 import { HotkeyKbd } from "@/components/hotkey-kbd";
-import { CATEGORY_ORDER, SHORTCUT_BY_CATEGORY, type PhotoshopShortcut } from "@/editor/keymap";
+import { CATEGORY_ORDER, SHORTCUT_BY_CATEGORY } from "@/editor/keymap";
+import type { PhotoshopShortcut } from "@/editor/keymap";
 import { opengraphDocs } from "@/lib/docs-paths";
 
 interface ShortcutGuideProps {

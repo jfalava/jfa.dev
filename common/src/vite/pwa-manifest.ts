@@ -112,7 +112,7 @@ function resolveIconsDir(configRoot: string, iconsDir?: string): string {
  */
 export function pwaManifest(options: PwaManifestOptions): Plugin {
   const { name, shortName, description, themeColor, display, iconsDir } =
-    Schema.decodeUnknownSync(pwaManifestOptionsSchema)(options);
+    Schema.decodeSync(pwaManifestOptionsSchema)(options);
 
   let mountPath = "/";
   let assetsDir = "";

@@ -41,7 +41,7 @@ export function escapeXml(value: string): string {
 }
 
 /** Whether an excluded prefix matches the route path exactly or as a directory. */
-export function isExcluded(routePath: string, exclude: readonly string[]): boolean {
+export function isExcluded(routePath: string, exclude: ReadonlyArray<string>): boolean {
   return exclude.some((prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`));
 }
 
@@ -51,7 +51,7 @@ export function isImplicitlyExcluded(routePath: string): boolean {
 }
 
 /** Recursively lists files under a directory. Returns an empty array when absent. */
-export function listFiles(directory: string): string[] {
+export function listFiles(directory: string): Array<string> {
   if (!existsSync(directory)) {
     return [];
   }
@@ -66,15 +66,19 @@ export function listFiles(directory: string): string[] {
  * Extracts static route paths by scanning route files for
  * `createFileRoute("<path>")` literals.
  */
-export function collectRoutePaths(routesDir: string): string[] {
+export function collectRoutePaths(routesDir: string): Array<string> {
   const paths = new Set<string>();
   for (const file of listFiles(routesDir)) {
     if (!ROUTE_FILE_EXTENSION.test(file)) {
       continue;
     }
-    const source = readFileSync(file, "utf-8");
+    const source = readFileSync(file, "utf8");
     for (const match of source.matchAll(CREATE_FILE_ROUTE_PATTERN)) {
-      const routePath = toRelativePath(match[2]);
+      const rawPath = match[2];
+      if (rawPath === undefined) {
+        continue;
+      }
+      const routePath = toRelativePath(rawPath);
       if (routePath && !isImplicitlyExcluded(routePath)) {
         paths.add(routePath);
       }
@@ -88,7 +92,7 @@ export function collectRoutePaths(routesDir: string): string[] {
  * `/keweke`, `keweke/lists/create-a-list.mdx` becomes
  * `/keweke/lists/create-a-list`.
  */
-export function collectContentPaths(contentDir: string): string[] {
+export function collectContentPaths(contentDir: string): Array<string> {
   const paths = new Set<string>();
   for (const file of listFiles(contentDir)) {
     if (!CONTENT_FILE_EXTENSION.test(file)) {
@@ -111,9 +115,9 @@ export function collectContentPaths(contentDir: string): string[] {
 export function buildPaths(
   routesDir: string,
   contentDir: string | undefined,
-  exclude: readonly string[],
-  include: readonly string[],
-): string[] {
+  exclude: ReadonlyArray<string>,
+  include: ReadonlyArray<string>,
+): Array<string> {
   const paths = new Set<string>();
   for (const routePath of collectRoutePaths(routesDir)) {
     if (!isExcluded(routePath, exclude)) {
@@ -140,11 +144,11 @@ export interface SitemapSource {
   mountPath: string;
   routesDir: string;
   contentDir?: string;
-  exclude?: readonly string[];
+  exclude?: ReadonlyArray<string>;
 }
 
 /** Builds one public path list from every mounted worker's routes. */
-export function buildMountedPaths(sources: readonly SitemapSource[]): string[] {
+export function buildMountedPaths(sources: ReadonlyArray<SitemapSource>): Array<string> {
   const paths = new Set<string>();
   for (const source of sources) {
     const mountPath = toMountPath(source.mountPath);
@@ -174,7 +178,7 @@ export function toAbsoluteUrl(origin: string, mountPrefix: string, relativePath:
 }
 
 /** Builds the `<urlset>` document for the app's own pages. */
-export function buildUrlset(origin: string, mountPath: string, paths: string[]): string {
+export function buildUrlset(origin: string, mountPath: string, paths: Array<string>): string {
   const mountPrefix = mountPath === "/" ? "" : mountPath.replace(/\/+$/, "");
   const urls = paths.map(
     (relativePath) =>
@@ -190,7 +194,10 @@ export function buildUrlset(origin: string, mountPath: string, paths: string[]):
 }
 
 /** Builds the shared robots.txt. */
-export function buildRobotsTxt(origin: string, options?: { disallow?: readonly string[] }): string {
+export function buildRobotsTxt(
+  origin: string,
+  options?: { disallow?: ReadonlyArray<string> },
+): string {
   const disallow = options?.disallow ?? [];
   const lines = ["User-agent: *"];
   if (disallow.length > 0) {
