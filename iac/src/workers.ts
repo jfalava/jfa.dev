@@ -346,19 +346,14 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
   ).pipe(adopt(true));
   // Bind existing secrets without managing their lifecycle or values. Real store
   // IDs also use Alchemy's remote bindings proxy during local development.
-  yield* playlistsMounted.bind("LastfmSecrets", {
+  // Authenticated ListenBrainz reads avoid the shared per-IP anonymous limit.
+  yield* playlistsMounted.bind("ListenbrainzSecrets", {
     bindings: [
       {
         type: "secrets_store_secret",
-        name: "LASTFM_API_KEY",
+        name: "LISTENBRAINZ_TOKEN",
         storeId: secretsStore.storeId,
-        secretName: "JFA_DEV_LASTFM_API_KEY",
-      },
-      {
-        type: "secrets_store_secret",
-        name: "LASTFM_USER",
-        storeId: secretsStore.storeId,
-        secretName: "JFA_DEV_LASTFM_USER",
+        secretName: "JFA_DEV_LISTENBRAINZ_TOKEN",
       },
     ],
   });

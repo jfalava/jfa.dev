@@ -1,6 +1,6 @@
 # Secrets Store bindings
 
-Playlists reads Last.fm credentials and landing reads its GitHub API token
+Playlists reads its ListenBrainz token and landing reads its GitHub API token
 exclusively through Secrets Store bindings.
 Alchemy discovers and adopts the account Secrets Store as `SharedSecretsStore`
 and deploys references to existing secrets, never their values. No store-ID
@@ -8,15 +8,17 @@ environment variable is needed. The Store provider creates the account store
 if none exists, but does not create secret records or delete the shared store
 on teardown. The store must contain active secrets with the Workers scope:
 
-| Worker binding   | Existing secret name     |
-| ---------------- | ------------------------ |
-| `LASTFM_API_KEY` | `JFA_DEV_LASTFM_API_KEY` |
-| `LASTFM_USER`    | `JFA_DEV_LASTFM_USER`    |
-| `GITHUB_TOKEN`   | `JFA_DEV_GITHUB_TOKEN`   |
+| Worker binding       | Existing secret name         |
+| -------------------- | ---------------------------- |
+| `LISTENBRAINZ_TOKEN` | `JFA_DEV_LISTENBRAINZ_TOKEN` |
+| `GITHUB_TOKEN`       | `JFA_DEV_GITHUB_TOKEN`       |
 
 `JFA_DEV_GITHUB_TOKEN` is a fine-grained personal access token with public
 repository read access and no extra permissions; landing uses it to list
 recently pushed repositories without hitting GitHub's anonymous rate limit.
+`JFA_DEV_LISTENBRAINZ_TOKEN` is the ListenBrainz user token for the account that
+playlists reads (`jfalava`); listens are public, so it only buys the account's
+own rate limit instead of the per-IP anonymous one shared by Workers egress.
 
 Create and rotate values in Cloudflare Secrets Store outside this deployment.
 CI needs permission to bind the secrets (Secrets Store Deployer), not their
@@ -33,7 +35,7 @@ protect an existing record: retention must have been persisted previously.
 
 With explicit operator approval, pause concurrent deployments and, from `iac/`:
 
-1. In Cloudflare, verify the account store contains the two secret names above
+1. In Cloudflare, verify the account store contains the secret names above
    with active status and Workers scope. Alchemy discovers its ID automatically.
 2. List state using the same Cloudflare account/profile as deployment. Use the
    **actual Alchemy stage**, which defaults to `production` for the deploy script.
@@ -72,9 +74,9 @@ Cloudflare authentication and access to those secrets;
 use a separate development store/account if production credentials must not be
 read locally. Alchemy does not create or seed secrets in this mode.
 
-`.dev.vars`, plaintext Worker secrets and `process.env.LASTFM_*` are not fallback
-sources. Plain Vite/Node preview without Worker bindings reports Last.fm as
-unavailable. Other Playlists features continue to work.
+`.dev.vars`, plaintext Worker secrets and `process.env.*` are not fallback
+sources. Plain Vite/Node preview without Worker bindings reads ListenBrainz
+anonymously and lists landing repositories without a GitHub token.
 
 ## Cloudflare CI
 

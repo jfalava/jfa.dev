@@ -1,4 +1,4 @@
-/* oxlint-disable react/set-state-in-effect -- sticky now-playing holds across flaky Last.fm pings */
+/* oxlint-disable react/set-state-in-effect -- sticky now-playing holds across flaky ListenBrainz pings */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
@@ -56,7 +56,7 @@ export function useNowPlaying(options: UseNowPlayingOptions = {}) {
       // TanStack Query forbids `undefined` – server function manifest mismatch (stale
       // `.tanstack` cache) can briefly resolve to `undefined` on HMR.
       if (!result) {
-        return { status: "unavailable", reason: "Last.fm not configured" };
+        return { status: "unavailable", reason: "ListenBrainz unavailable" };
       }
       return result;
     },
@@ -68,7 +68,7 @@ export function useNowPlaying(options: UseNowPlayingOptions = {}) {
     refetchOnWindowFocus: true,
   });
 
-  // Hold "playing" across flaky Last.fm pings; prefer false positives mid-song.
+  // Hold "playing" across flaky ListenBrainz pings; prefer false positives mid-song.
   useEffect(() => {
     const raw = query.data;
     if (!raw) {
@@ -84,7 +84,7 @@ export function useNowPlaying(options: UseNowPlayingOptions = {}) {
       const recentTrack = raw.track;
       const fresh = isFreshPlayedAt(raw.playedAt, Date.now());
       setSticky((prev) => {
-        // Same track still topping recenttracks: refresh while scrobble is fresh,
+        // Same track still the latest listen: refresh while it is fresh,
         // otherwise age out through the miss budget (avoid forever-"playing").
         if (prev !== null && sameTrack(prev.track, recentTrack)) {
           if (fresh) {

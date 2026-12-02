@@ -90,19 +90,13 @@ describe("Secrets Store ownership", () => {
       // A local simulator store cannot read the existing account secrets.
       expect(stores[0]?.Mode).toBe("live");
       expect(
-        bindings.filter((binding) => binding.name.startsWith("LASTFM_")),
+        bindings.filter((binding) => binding.name === "LISTENBRAINZ_TOKEN"),
       ).toEqual([
         {
           type: "secrets_store_secret",
-          name: "LASTFM_API_KEY",
+          name: "LISTENBRAINZ_TOKEN",
           storeId: "discovered-account-store",
-          secretName: "JFA_DEV_LASTFM_API_KEY",
-        },
-        {
-          type: "secrets_store_secret",
-          name: "LASTFM_USER",
-          storeId: "discovered-account-store",
-          secretName: "JFA_DEV_LASTFM_USER",
+          secretName: "JFA_DEV_LISTENBRAINZ_TOKEN",
         },
       ]);
       expect(

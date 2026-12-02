@@ -5,38 +5,48 @@ import * as Schema from "effect/Schema";
 
 import { NOW_PLAYING_FRESH_GRACE_MS } from "../lib/now-playing-timing";
 
-const lastfmTrackSchema = Schema.Struct({
-  name: Schema.String,
-  artist: Schema.Struct({ "#text": Schema.String, mbid: Schema.String }),
-  album: Schema.Struct({ "#text": Schema.String, mbid: Schema.String }),
-  image: Schema.Array(Schema.Struct({ "#text": Schema.String, size: Schema.String })),
-  url: Schema.String,
-  date: Schema.optional(Schema.Struct({ uts: Schema.String, "#text": Schema.String })),
-  "@attr": Schema.optional(Schema.Struct({ nowplaying: Schema.String })),
+/** Public ListenBrainz account whose listens the bar shows. */
+const LISTENBRAINZ_USER = "jfalava";
+
+const listenbrainzEnvSchema = Schema.Struct({
+  LISTENBRAINZ_TOKEN: Schema.optional(secretFromBinding),
 });
 
-const lastfmRecentTracksSchema = Schema.Struct({
-  recenttracks: Schema.Struct({
-    track: Schema.Array(lastfmTrackSchema),
-    "@attr": Schema.Struct({
-      user: Schema.String,
-      total: Schema.String,
-      page: Schema.String,
-      perPage: Schema.String,
-      totalPages: Schema.String,
-    }),
+const listenSchema = Schema.Struct({
+  listened_at: Schema.optional(Schema.Finite),
+  track_metadata: Schema.Struct({
+    track_name: Schema.String,
+    artist_name: Schema.String,
+    release_name: Schema.optional(Schema.NullOr(Schema.String)),
+    additional_info: Schema.optional(
+      Schema.NullOr(Schema.Struct({ origin_url: Schema.optional(Schema.NullOr(Schema.String)) })),
+    ),
+    // Filled in asynchronously by ListenBrainz; missing on playing-now and fresh listens.
+    mbid_mapping: Schema.optional(
+      Schema.NullOr(
+        Schema.Struct({
+          recording_mbid: Schema.optional(Schema.NullOr(Schema.String)),
+          caa_id: Schema.optional(Schema.NullOr(Schema.Finite)),
+          caa_release_mbid: Schema.optional(Schema.NullOr(Schema.String)),
+        }),
+      ),
+    ),
   }),
-  error: Schema.optional(Schema.Finite),
-  message: Schema.optional(Schema.String),
 });
 
-type LastfmTrack = Schema.Schema.Type<typeof lastfmTrackSchema>;
+const listensResponseSchema = Schema.Struct({
+  payload: Schema.Struct({ listens: Schema.Array(listenSchema) }),
+});
+
+const errorResponseSchema = Schema.Struct({ error: Schema.String });
+
+type Listen = Schema.Schema.Type<typeof listenSchema>;
 
 export type NowPlayingTrack = {
   title: string;
   artist: string;
   album: string;
-  url: string;
+  url: string | null;
   image: string | null;
 };
 
@@ -45,115 +55,103 @@ export type NowPlayingResult =
   | { status: "recent"; track: NowPlayingTrack | null; playedAt: string | null }
   | { status: "unavailable"; reason: string };
 
-function toTrack(track: LastfmTrack): NowPlayingTrack {
+function toTrack({ track_metadata: track }: Listen): NowPlayingTrack {
+  const mapping = track.mbid_mapping;
   const image =
-    track.image.find((entry) => entry.size === "extralarge")?.["#text"] ??
-    track.image.find((entry) => entry.size === "large")?.["#text"] ??
-    track.image.at(-1)?.["#text"] ??
-    null;
+    mapping?.caa_release_mbid && mapping.caa_id
+      ? `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`
+      : null;
+  const url =
+    track.additional_info?.origin_url ||
+    (mapping?.recording_mbid
+      ? `https://musicbrainz.org/recording/${mapping.recording_mbid}`
+      : null);
   return {
-    title: track.name,
-    artist: track.artist["#text"],
-    album: track.album["#text"],
-    url: track.url,
-    image: image !== null && image.length > 0 ? image : null,
+    title: track.track_name,
+    artist: track.artist_name,
+    album: track.release_name ?? "",
+    url,
+    image,
   };
 }
 
-const lastfmEnvSchema = Schema.Struct({
-  LASTFM_API_KEY: Schema.optional(secretFromBinding),
-  LASTFM_USER: Schema.optional(secretFromBinding),
-});
-
-async function loadServerEnv() {
+/**
+ * Reads the `LISTENBRAINZ_TOKEN` Secrets Store binding. Reads are public, but
+ * anonymous calls share Cloudflare egress IPs and ListenBrainz's per-IP rate
+ * limit; a token gets the account's own budget. Outside workerd it is empty.
+ */
+async function readListenbrainzToken(): Promise<string> {
   try {
-    // @vite-ignore — `cloudflare:workers` only exists in workerd, not in plain Vite dev (5173)
-    return (await import("cloudflare:workers")).env;
+    // @vite-ignore — `cloudflare:workers` only exists in workerd.
+    const { env } = await import("cloudflare:workers");
+    // Secrets Store keys are not declared on `Env`; the schema is the
+    // narrowing boundary and strips every other binding.
+    const { LISTENBRAINZ_TOKEN } = await Schema.decodePromise(listenbrainzEnvSchema)(env);
+    return LISTENBRAINZ_TOKEN ?? "";
   } catch {
-    // Outside workerd, Last.fm is unavailable; never read process.env secrets.
-    return null;
+    return "";
   }
 }
 
-/**
- * Reads only server-side Secrets Store bindings, including in Alchemy dev.
- * Plain strings are rejected; resolved secrets never reach the client.
- */
-async function readLastfmBindings(): Promise<{ apiKey: string; user: string }> {
-  const env = await loadServerEnv();
-  if (env === null) {
-    return { apiKey: "", user: "" };
+async function fetchLatestListen(
+  endpoint: "playing-now" | "listens?count=1",
+  token: string,
+): Promise<{ ok: true; listen: Listen | undefined } | { ok: false; reason: string }> {
+  const headers = new Headers({ "User-Agent": "jfa.dev/playlists now-playing" });
+  if (token.length > 0) {
+    headers.set("Authorization", `Token ${token}`);
   }
-  // The bindings are untyped on `Env` (Secrets Store keys are not declared);
-  // `lastfmEnvSchema` is the narrowing boundary and strips every other key
-  // before the values reach the handler. A failed decode means the values
-  // are unavailable — report that instead of throwing a 500.
-  try {
-    const { LASTFM_API_KEY, LASTFM_USER } = await Schema.decodePromise(lastfmEnvSchema)(env);
-    return { apiKey: LASTFM_API_KEY ?? "", user: LASTFM_USER ?? "" };
-  } catch {
-    return { apiKey: "", user: "" };
+  const response = await fetch(
+    `https://api.listenbrainz.org/1/user/${LISTENBRAINZ_USER}/${endpoint}`,
+    { headers },
+  );
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = Schema.decodeUnknownResult(errorResponseSchema)(body);
+    const detail = Result.isSuccess(error) ? `: ${error.success.error}` : "";
+    return { ok: false, reason: `ListenBrainz ${response.status}${detail}` };
   }
+
+  const parsed = Schema.decodeUnknownResult(listensResponseSchema)(body);
+  if (Result.isFailure(parsed)) {
+    return { ok: false, reason: "ListenBrainz returned unexpected shape" };
+  }
+  return { ok: true, listen: parsed.success.payload.listens[0] };
 }
 
 export const getNowPlaying = createServerFn({ method: "GET" }).handler(
   async (): Promise<NowPlayingResult> => {
-    const { apiKey, user } = await readLastfmBindings();
-
-    if (apiKey.length === 0 || user.length === 0) {
-      return { status: "unavailable", reason: "Last.fm not configured" };
+    const token = await readListenbrainzToken();
+    const playingNow = await fetchLatestListen("playing-now", token);
+    if (!playingNow.ok) {
+      return { status: "unavailable", reason: playingNow.reason };
+    }
+    if (playingNow.listen !== undefined) {
+      return { status: "playing", track: toTrack(playingNow.listen) };
     }
 
-    const url = new URL("https://ws.audioscrobbler.com/2.0/");
-    url.searchParams.set("method", "user.getrecenttracks");
-    url.searchParams.set("user", user);
-    url.searchParams.set("api_key", apiKey);
-    url.searchParams.set("format", "json");
-    url.searchParams.set("limit", "1");
-    url.searchParams.set("extended", "0");
-
-    const response = await fetch(url, {
-      headers: { "User-Agent": "jfa.dev/playlists now-playing" },
-    });
-
-    if (!response.ok) {
-      return { status: "unavailable", reason: `Last.fm ${response.status}` };
+    const latest = await fetchLatestListen("listens?count=1", token);
+    if (!latest.ok) {
+      return { status: "unavailable", reason: latest.reason };
     }
-
-    const raw = await response.json();
-    const parsed = Schema.decodeUnknownResult(lastfmRecentTracksSchema)(raw);
-    if (Result.isFailure(parsed)) {
-      return { status: "unavailable", reason: "Last.fm returned unexpected shape" };
-    }
-    const json = parsed.success;
-    if (json.error !== undefined) {
-      return { status: "unavailable", reason: json.message ?? `Last.fm error ${json.error}` };
-    }
-
-    const track = json.recenttracks.track[0];
-    if (track === undefined) {
+    if (latest.listen === undefined) {
       return { status: "recent", track: null, playedAt: null };
     }
 
-    const nowPlaying = track["@attr"]?.nowplaying === "true";
-    if (nowPlaying) {
-      return { status: "playing", track: toTrack(track) };
-    }
+    const playedAtMs =
+      latest.listen.listened_at === undefined ? null : latest.listen.listened_at * 1000;
 
-    const playedAtMs = track.date?.uts ? Number(track.date.uts) * 1000 : null;
-    const playedAt =
-      playedAtMs !== null && !Number.isNaN(playedAtMs) ? new Date(playedAtMs).toISOString() : null;
-
-    // Prefer false positives: a just-scrobbled track often lost the nowplaying
-    // flag already — still report it as playing within the grace window.
+    // Prefer false positives: a just-submitted listen has often dropped out of
+    // playing-now already — still report it as playing within the grace window.
     if (playedAtMs !== null && Date.now() - playedAtMs <= NOW_PLAYING_FRESH_GRACE_MS) {
-      return { status: "playing", track: toTrack(track) };
+      return { status: "playing", track: toTrack(latest.listen) };
     }
 
     return {
       status: "recent",
-      track: toTrack(track),
-      playedAt,
+      track: toTrack(latest.listen),
+      playedAt: playedAtMs === null ? null : new Date(playedAtMs).toISOString(),
     };
   },
 );

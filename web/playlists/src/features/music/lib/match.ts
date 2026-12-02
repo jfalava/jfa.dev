@@ -18,7 +18,7 @@ function norm(value: string): string {
 }
 
 /**
- * Fuzzy match a Last.fm now-playing track against a catalogue track.
+ * Fuzzy match a ListenBrainz now-playing track against a catalogue track.
  * Title must match; artist is a substring check to tolerate
  * "David Guetta, Dirty South" vs "David Guetta".
  */

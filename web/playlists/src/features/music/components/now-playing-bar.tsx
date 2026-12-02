@@ -53,8 +53,8 @@ function Marquee({ children }: { children: ReactNode }) {
 }
 
 /**
- * Sticky Last.fm strip that mirrors `SiteHeader` gutters and branding width.
- * Status comes from the Last.fm ping with sticky "playing" grace — no fake progress bar.
+ * Sticky ListenBrainz strip that mirrors `SiteHeader` gutters and branding width.
+ * Status comes from the ListenBrainz ping with sticky "playing" grace — no fake progress bar.
  */
 export function NowPlayingBar() {
   const { data: nowPlaying, isLoading } = useNowPlaying();
@@ -121,7 +121,7 @@ export function NowPlayingBar() {
                     ? "Now playing"
                     : displayTitle
                       ? "Last played"
-                      : "Last.fm"}
+                      : "ListenBrainz"}
               </span>
             </div>
           </div>
@@ -148,7 +148,7 @@ export function NowPlayingBar() {
                   <TitleLink
                     {...(trackUrl ? { href: trackUrl, target: "_blank", rel: "noreferrer" } : {})}
                     className="block size-7 shrink-0 overflow-hidden rounded-md border bg-muted no-underline"
-                    aria-label={displayTitle ? `${displayTitle} on Last.fm` : undefined}
+                    aria-label={displayTitle ? `Open ${displayTitle}` : undefined}
                   >
                     <img
                       src={artwork}
