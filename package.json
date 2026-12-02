@@ -82,8 +82,9 @@
   },
   "type": "module",
   "scripts": {
+    "build": "bun run --workspaces --if-present build",
     "check": "bun run --workspaces check && oxfmt --check && bun run standard:check",
-    "ci:build": "bun run check",
+    "ci:build": "bun run check && bun run build",
     "ci:deploy": "bun run --cwd iac ci:deploy",
     "deploy": "bun run --cwd iac deploy",
     "destroy": "bun run --cwd iac destroy",

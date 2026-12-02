@@ -410,9 +410,27 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
   if (isLocal) {
     Object.assign(routerOptions, { dev: localDev(8795) });
   }
+  // Production rebuilds daily through a Workers Builds Deploy Hook, and the
+  // build refreshes the live playlists (web/playlists `refresh:music`).
+  const rebuildsPlaylists = config.stage === "production";
+  if (rebuildsPlaylists) {
+    Object.assign(routerOptions, { crons: ["0 5 * * *"] });
+  }
   const router = yield* Cloudflare.Worker("RouterWorker", routerOptions).pipe(
     adopt(true),
   );
+  if (rebuildsPlaylists) {
+    yield* router.bind("PlaylistsDeployHook", {
+      bindings: [
+        {
+          type: "secrets_store_secret",
+          name: "PLAYLISTS_DEPLOY_HOOK",
+          storeId: secretsStore.storeId,
+          secretName: "JFA_DEV_PLAYLISTS_DEPLOY_HOOK",
+        },
+      ],
+    });
+  }
 
   const redirectsOptions = {
     ...workerDefaults(config.workers.redirects),

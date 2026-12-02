@@ -18,6 +18,8 @@ export type Bindings = {
   ROUTES: string;
   ASSET_PREFIXES?: string;
   COUNTRY_BLOCKLIST?: CountryBlocklistBinding;
+  /** Secrets Store binding holding the Workers Builds Deploy Hook URL (production only). */
+  PLAYLISTS_DEPLOY_HOOK?: { get(): Promise<string> };
 };
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -410,4 +412,24 @@ app.onError((error, c) => {
   return c.json({ error: "Internal server error" }, 500);
 });
 
-export default app;
+/**
+ * The cron trigger rebuilds the stack through a Workers Builds Deploy Hook, so
+ * the build refreshes the live playlists from Apple Music (`refresh:music`).
+ */
+async function triggerPlaylistsRebuild(env: Bindings): Promise<void> {
+  if (env.PLAYLISTS_DEPLOY_HOOK === undefined) {
+    return;
+  }
+  const response = await fetch(await env.PLAYLISTS_DEPLOY_HOOK.get(), { method: "POST" });
+  if (!response.ok) {
+    // oxlint-disable-next-line no-console -- Workers Logs record the failed rebuild trigger
+    console.error("Playlists deploy hook failed", response.status, await response.text());
+  }
+}
+
+export default {
+  fetch: app.fetch,
+  scheduled(_controller, env, ctx) {
+    ctx.waitUntil(triggerPlaylistsRebuild(env));
+  },
+} satisfies ExportedHandler<Bindings>;

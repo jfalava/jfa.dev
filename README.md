@@ -34,13 +34,15 @@ Workers Builds is attached to `jfa-dev-router` and deploys the whole stack. GitH
 | Setting        | Value                                                           |
 | -------------- | --------------------------------------------------------------- |
 | Branch         | `main`                                                          |
-| Build command  | `bun run ci:build` (`bun run check`)                            |
+| Build command  | `bun run ci:build` (`bun run check && bun run build`)           |
 | Deploy command | `bun run ci:deploy` (`alchemy deploy --stage production --yes`) |
 | Build cache    | On                                                              |
 | Variables      | No `BUN_VERSION`; Bun comes from `packageManager`               |
 | Watch paths    | Include `*`, exclude the paths below                            |
 
 A push that touches only excluded paths starts no build; any other path builds.
+
+The playlists `build` first runs `refresh:music`, which refetches the live playlists (`20tracks` and the current Replay) from Apple Music, iTunes and Spotify into `web/playlists/src/data` and `public/data`, so each deploy ships fresh playlists without committing them. A lookup that fails keeps the committed value, and a playlist whose fetch fails keeps its committed snapshot. To refresh without a push, the router's production cron (`0 5 * * *`) posts to a Deploy Hook on `jfa-dev-router` (Settings > Builds > Deploy Hooks, branch `main`), whose URL is the `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` secret.
 
 | Exclude                               | Why                                                                |
 | ------------------------------------- | ------------------------------------------------------------------ |

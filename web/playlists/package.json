@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp build",
+    "build": "bun run refresh:music && vp build",
     "check": "bun run lint && bun run format:check && bun run typecheck",
     "dev": "bun run --cwd ../../iac dev",
     "dev:app": "bun run --cwd ../../iac dev",
@@ -14,6 +14,7 @@
     "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "preview": "vp preview",
+    "refresh:music": "bun run scripts/fetch-apple-playlist.ts --only 20tracks,replay-2025",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {

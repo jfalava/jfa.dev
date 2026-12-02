@@ -70,6 +70,10 @@ const compile = async (
       [
         ...workerBindings("LandingWorker"),
         ...workerBindings("PlaylistsMountedWorker"),
+        // The router's service bindings reference other workers; keep its secrets.
+        ...workerBindings("RouterWorker").filter(
+          (binding) => binding.type === "secrets_store_secret",
+        ),
       ],
       { SharedSecretsStore: { storeId: "discovered-account-store" } },
     ).pipe(Effect.provide(state)),
@@ -99,6 +103,25 @@ describe("Secrets Store ownership", () => {
           secretName: "JFA_DEV_LISTENBRAINZ_TOKEN",
         },
       ]);
+      // Only production rebuilds daily; another stage's cron would rebuild production.
+      const rebuilds = stage === "production";
+      expect(stack.resources.RouterWorker?.Props.crons).toEqual(
+        rebuilds ? ["0 5 * * *"] : undefined,
+      );
+      expect(
+        bindings.filter((binding) => binding.name === "PLAYLISTS_DEPLOY_HOOK"),
+      ).toEqual(
+        rebuilds
+          ? [
+              {
+                type: "secrets_store_secret",
+                name: "PLAYLISTS_DEPLOY_HOOK",
+                storeId: "discovered-account-store",
+                secretName: "JFA_DEV_PLAYLISTS_DEPLOY_HOOK",
+              },
+            ]
+          : [],
+      );
       expect(
         bindings.filter((binding) => binding.name === "GITHUB_TOKEN"),
       ).toEqual([

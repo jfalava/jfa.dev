@@ -5,7 +5,7 @@ import { createHmac, randomUUID } from "node:crypto";
  * Usage:
  *   bun run fetch:music                # writes JSON for every source
  *   bun run fetch:music --check        # exits 1 if any source is stale
- *   bun run fetch:music --only 20tracks
+ *   bun run fetch:music --only 20tracks,replay-2025
  *
  * Add a playlist: append to `playlistSources`, run this script, then register the
  * generated JSON in `web/playlists/src/data/playlists.ts`.
@@ -586,16 +586,16 @@ function writeSnapshot(snapshot: Snapshot, outPaths: ReadonlyArray<string>): voi
   }
 }
 
-function parseOnlyFilter(argv: Array<string>): string | null {
+function parseOnlyFilter(argv: Array<string>): Array<string> | null {
   const idx = argv.indexOf("--only");
   if (idx === -1) {
     return null;
   }
   const value = argv[idx + 1];
   if (!value || value.startsWith("--")) {
-    throw new Error("--only requires a playlist id (e.g. --only 20tracks)");
+    throw new Error("--only requires playlist ids (e.g. --only 20tracks,replay-2025)");
   }
-  return value;
+  return value.split(",");
 }
 
 async function fetchOnePlaylist(
@@ -604,6 +604,9 @@ async function fetchOnePlaylist(
 ): Promise<void> {
   const outPaths = outPathsFor(source.id);
   const primary = outPaths[0];
+  const decode = Schema.decodeUnknownSync(playlistSnapshotSchema);
+  const previous = existsSync(primary) ? decode(JSON.parse(readFileSync(primary, "utf8"))) : null;
+  const previousTracks = new Map(previous?.tracks.map((track) => [track.songId, track]));
   try {
     const html = await fetchHtml(source.sourceUrl);
     const raw = extractSerializedServerData(html);
@@ -644,14 +647,17 @@ async function fetchOnePlaylist(
     const tracks: Array<EnrichedTrack> = base.map((t) => {
       const e = itunesMap?.get(t.songId);
       const s = spotifyMap?.get(t.songId);
+      // Enrichment fails open: a blocked or failed lookup looks like "no match".
+      // Keep the previous snapshot's value instead of erasing it.
+      const p = previousTracks.get(t.songId);
       return {
         ...t,
-        previewUrl: e?.previewUrl ?? null,
-        artworkUrl100: e?.artworkUrl100 ?? null,
-        primaryGenreName: e?.primaryGenreName ?? null,
-        releaseDate: e?.releaseDate ?? null,
-        spotifyUrl: s?.spotifyUrl ?? null,
-        spotifyId: s?.spotifyId ?? null,
+        previewUrl: e?.previewUrl ?? p?.previewUrl ?? null,
+        artworkUrl100: e?.artworkUrl100 ?? p?.artworkUrl100 ?? null,
+        primaryGenreName: e?.primaryGenreName ?? p?.primaryGenreName ?? null,
+        releaseDate: e?.releaseDate ?? p?.releaseDate ?? null,
+        spotifyUrl: s?.spotifyUrl ?? p?.spotifyUrl ?? null,
+        spotifyId: s?.spotifyId ?? p?.spotifyId ?? null,
       };
     });
     const snapshot: Snapshot = {
@@ -663,26 +669,32 @@ async function fetchOnePlaylist(
       trackCount: tracks.length,
       tracks,
     };
+    // Decoding validates the snapshot (an invalid one keeps the last snapshot, below)
+    // and puts both sides in schema key order. fetchedAt alone is not a change.
+    const fresh = decode(snapshot);
+    const unchanged =
+      previous !== null &&
+      JSON.stringify({ ...fresh, fetchedAt: "" }) ===
+        JSON.stringify({ ...previous, fetchedAt: "" });
     if (options.checkOnly) {
-      if (existsSync(primary)) {
-        const cur = Schema.decodeUnknownSync(playlistSnapshotSchema)(
-          JSON.parse(readFileSync(primary, "utf8")),
-        );
-        if (JSON.stringify(cur.tracks) === JSON.stringify(tracks)) {
-          console.log(`✅ [${source.id}] --check: up to date`);
-          return;
-        }
+      if (previous === null) {
+        console.error(`❌ [${source.id}] --check: no snapshot found`);
+        process.exitCode = 1;
+      } else if (unchanged) {
+        console.log(`✅ [${source.id}] --check: up to date`);
+      } else {
         console.error(`❌ [${source.id}] --check: local snapshot is stale (track data differs)`);
         process.exitCode = 1;
-        return;
       }
-      console.error(`❌ [${source.id}] --check: no snapshot found`);
-      process.exitCode = 1;
+      return;
+    }
+    if (unchanged) {
+      console.log(`✅ [${source.id}] unchanged, keeping ${primary}`);
       return;
     }
     writeSnapshot(snapshot, outPaths);
   } catch (error) {
-    if (existsSync(primary)) {
+    if (previous !== null) {
       console.warn(`⚠️  [${source.id}] fetch failed, keeping last committed snapshot:`, error);
       if (options.checkOnly) {
         process.exitCode = 1;
@@ -696,15 +708,15 @@ async function fetchOnePlaylist(
 
 async function main(): Promise<void> {
   const checkOnly = process.argv.includes("--check");
-  const onlyId = parseOnlyFilter(process.argv);
-  const sources = onlyId
-    ? playlistSources.filter((source) => source.id === onlyId)
-    : [...playlistSources];
-
-  if (onlyId && sources.length === 0) {
+  const onlyIds = parseOnlyFilter(process.argv);
+  const unknownIds = onlyIds?.filter((id) => !playlistSources.some((source) => source.id === id));
+  if (unknownIds !== undefined && unknownIds.length > 0) {
     const known = playlistSources.map((source) => source.id).join(", ");
-    throw new Error(`Unknown playlist id "${onlyId}". Known: ${known || "(none)"}`);
+    throw new Error(`Unknown playlist ids "${unknownIds.join(", ")}". Known: ${known}`);
   }
+  const sources = onlyIds
+    ? playlistSources.filter((source) => onlyIds.includes(source.id))
+    : [...playlistSources];
 
   let spotifyAuth: SpotifyWebAuth | null = null;
   try {

@@ -17,7 +17,9 @@ import replay2025Json from "./replay-2025.json" with { type: "json" };
  * 2. running `bun run fetch:music` (writes `src/data/<id>.json` + `public/data/<id>.json`)
  * 3. importing the JSON here and registering it in `playlistDefinitions`
  *
- * Keep accordion order aligned with `playlistSources`.
+ * Keep accordion order aligned with `playlistSources`. Add a playlist that still
+ * changes to `refresh:music` in package.json, which the build runs, and drop one
+ * that no longer changes from it.
  */
 export type PlaylistDefinition = {
   /** Stable id used for anchors, search, and accordion keys. */

@@ -8,10 +8,11 @@ environment variable is needed. The Store provider creates the account store
 if none exists, but does not create secret records or delete the shared store
 on teardown. The store must contain active secrets with the Workers scope:
 
-| Worker binding       | Existing secret name         |
-| -------------------- | ---------------------------- |
-| `LISTENBRAINZ_TOKEN` | `JFA_DEV_LISTENBRAINZ_TOKEN` |
-| `GITHUB_TOKEN`       | `JFA_DEV_GITHUB_TOKEN`       |
+| Worker binding                       | Existing secret name            |
+| ------------------------------------ | ------------------------------- |
+| `LISTENBRAINZ_TOKEN`                 | `JFA_DEV_LISTENBRAINZ_TOKEN`    |
+| `GITHUB_TOKEN`                       | `JFA_DEV_GITHUB_TOKEN`          |
+| `PLAYLISTS_DEPLOY_HOOK` (production) | `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` |
 
 `JFA_DEV_GITHUB_TOKEN` is a fine-grained personal access token with public
 repository read access and no extra permissions; landing uses it to list
@@ -19,6 +20,9 @@ recently pushed repositories without hitting GitHub's anonymous rate limit.
 `JFA_DEV_LISTENBRAINZ_TOKEN` is the ListenBrainz user token for the account that
 playlists reads (`jfalava`); listens are public, so it only buys the account's
 own rate limit instead of the per-IP anonymous one shared by Workers egress.
+`JFA_DEV_PLAYLISTS_DEPLOY_HOOK` is the URL of the `jfa-dev-router` Workers Builds
+Deploy Hook for `main`; the production router's daily cron posts to it so the
+build refreshes the live playlists. Only production binds it.
 
 Create and rotate values in Cloudflare Secrets Store outside this deployment.
 CI needs permission to bind the secrets (Secrets Store Deployer), not their
