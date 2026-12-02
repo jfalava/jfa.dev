@@ -89,8 +89,6 @@ export type SiteMetaOptions = Schema.Codec.Encoded<typeof siteMetaOptionsSchema>
  * titles itself "DOCS", and its page cards show "DOCS by JFA" in the panel.
  */
 const BYLINE = " by JFA";
-/** The panel of each app's own card. */
-const CARD_SITE_NAME = "JFA.dev";
 
 type SiteHeadTag = Record<string, string>;
 
@@ -182,15 +180,19 @@ export function siteMeta({ cards, ...options }: SiteMetaOptions): Array<Plugin> 
         };
       },
     },
-    // The app's own card names the app in its title, so its panel names the site instead of
-    // repeating the app's name.
+    // Every app is one part of jfa.dev: its own card is titled with the app's name and signed
+    // JFA.dev (ui-og's `home`), and its pages' cards show the app's name in the panel.
     shareCards({
-      site: { url: parsed.origin, name: CARD_SITE_NAME, byline: false },
-      pages: () => [{ path: "/", title: appName, description: parsed.description }],
-    }),
-    shareCards({
-      site: { url: parsed.origin, name: appName, byline: bylined ? BYLINE.trim() : false },
-      pages: async () => (await cards?.()) ?? [],
+      site: {
+        url: parsed.origin,
+        name: appName,
+        byline: bylined ? BYLINE.trim() : false,
+        home: "JFA.dev",
+      },
+      pages: async () => [
+        { path: "/", title: appName, description: parsed.description },
+        ...((await cards?.()) ?? []),
+      ],
     }),
   ];
 }
