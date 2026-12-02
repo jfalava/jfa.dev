@@ -5,7 +5,7 @@ import { createHmac, randomUUID } from "node:crypto";
  * Usage:
  *   bun run fetch:music                # writes JSON for every source
  *   bun run fetch:music --check        # exits 1 if any source is stale
- *   bun run fetch:music --only 20tracks,replay-2025
+ *   bun run fetch:music --only 20tracks,replay-2026
  *
  * Add a playlist: append to `playlistSources`, run this script, then register the
  * generated JSON in `web/playlists/src/data/playlists.ts`.
@@ -32,6 +32,11 @@ const playlistSources: ReadonlyArray<PlaylistSource> = [
     id: "20tracks",
     playlistId: "pl.u-9N9LL2eI2K5oXV",
     sourceUrl: "https://music.apple.com/es/playlist/20tracks/pl.u-9N9LL2eI2K5oXV",
+  },
+  {
+    id: "replay-2026",
+    playlistId: "pl.rp-eR22SyaDE5B",
+    sourceUrl: "https://music.apple.com/es/playlist/replay-2026/pl.rp-eR22SyaDE5B",
   },
   {
     id: "replay-2025",
@@ -593,7 +598,7 @@ function parseOnlyFilter(argv: Array<string>): Array<string> | null {
   }
   const value = argv[idx + 1];
   if (!value || value.startsWith("--")) {
-    throw new Error("--only requires playlist ids (e.g. --only 20tracks,replay-2025)");
+    throw new Error("--only requires playlist ids (e.g. --only 20tracks,replay-2026)");
   }
   return value.split(",");
 }

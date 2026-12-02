@@ -8,6 +8,7 @@ import replay2022Json from "./replay-2022.json" with { type: "json" };
 import replay2023Json from "./replay-2023.json" with { type: "json" };
 import replay2024Json from "./replay-2024.json" with { type: "json" };
 import replay2025Json from "./replay-2025.json" with { type: "json" };
+import replay2026Json from "./replay-2026.json" with { type: "json" };
 
 /**
  * Build-time playlist registry.
@@ -32,6 +33,7 @@ export type PlaylistDefinition = {
 const decode = Schema.decodeUnknownSync(playlistSnapshotSchema);
 
 const twentyTracksSnapshot = decode(twentyTracksJson);
+const replay2026Snapshot = decode(replay2026Json);
 const replay2025Snapshot = decode(replay2025Json);
 const replay2024Snapshot = decode(replay2024Json);
 const replay2023Snapshot = decode(replay2023Json);
@@ -43,6 +45,11 @@ const playlistDefinitions: ReadonlyArray<PlaylistDefinition> = [
     id: "20tracks",
     isDefault: true,
     snapshot: twentyTracksSnapshot,
+  },
+  {
+    id: "replay-2026",
+    isDefault: false,
+    snapshot: replay2026Snapshot,
   },
   {
     id: "replay-2025",
