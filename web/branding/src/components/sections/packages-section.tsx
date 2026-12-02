@@ -31,12 +31,20 @@ const PACKAGES = [
     use: "Effect CLIs: status lines, tables, progress, prompts, help and program status, one subpath each.",
     snippets: [`import { makeUi } from "@jfalava/ui-effect-cli/style";`],
   },
+  {
+    name: "jfalava-ui-clap",
+    use: "Rust CLIs on clap, from crates.io: ui-effect-cli's glyph sets and status lines, OSC 7501 program status, a live row and help styles. A test keeps its glyphs ui-effect-cli's.",
+    snippets: [
+      `cargo add jfalava-ui-clap`,
+      `#[derive(clap::Parser)]\n#[command(styles = jfalava_ui_clap::HELP)]\nstruct Cli {}`,
+    ],
+  },
 ];
 
 export function PackagesSection() {
   return (
     <Section
-      description="The brand ships from jfalava/ui as one package per stack, each versioned on its own. jfa.dev's shared components (@jfa.dev/common/ui) stay in this repository."
+      description="The brand ships from jfalava/ui as one package per stack, on npm and crates.io, each versioned on its own. jfa.dev's shared components (@jfa.dev/common/ui) stay in this repository."
       id="packages"
       title="Packages"
     >

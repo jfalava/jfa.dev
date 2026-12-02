@@ -17,7 +17,7 @@ const STYLE_CLASSES = {
 export function TerminalSection() {
   return (
     <Section
-      description="@jfalava/ui-effect-cli, the terminal UI of the Effect CLIs (manifold, machine-memory, outfitting-manager). Every block is the package's own output, drawn when the page builds, with its unicode glyphs and ANSI colours mapped onto the brand tokens."
+      description="@jfalava/ui-effect-cli, the terminal UI of the Effect CLIs (manifold, machine-memory, outfitting-manager); clanka draws the same lines in Rust through jfalava-ui-clap. Every block is the package's own output, drawn when the page builds, with its unicode glyphs and ANSI colours mapped onto the brand tokens."
       id="terminal"
       title="Terminal"
     >
