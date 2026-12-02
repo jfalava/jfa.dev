@@ -5,6 +5,8 @@
  * constant, so apps only declare their metadata once in `vite.config.ts`.
  */
 
+import { cardFile } from "@jfalava/ui-og/paths";
+
 /** A single meta tag entry accepted by TanStack Router's `head` function. */
 export type SiteMetaTag =
   | { charSet: string }
@@ -23,8 +25,11 @@ export type SiteHead = {
 
 // Inlined by the siteMeta Vite plugin as an object literal via `define`.
 declare const __JFA_SITE_HEAD__: SiteHead;
+// The app's public URL, origin and mount, such as "https://jfa.dev/docs/".
+declare const __JFA_SITE_URL__: string;
 
 const SITE_HEAD = __JFA_SITE_HEAD__;
+const SITE_URL = __JFA_SITE_URL__;
 
 /**
  * Returns the build-time generated root-route head for `createRootRoute`,
@@ -42,4 +47,18 @@ export function siteHead(extra?: {
     meta: [...SITE_HEAD.meta, ...(extra?.meta ?? [])],
     links: [...SITE_HEAD.links, ...(extra?.links ?? [])],
   };
+}
+
+/**
+ * Meta tags pointing a child route at its own share card, which the siteMeta
+ * plugin drew for the same mount-relative path (its `cards` option).
+ *
+ * @param path - The route's mount-relative path, such as "/user".
+ * @returns og:image and twitter:card tags that override the root's.
+ */
+export function cardMeta(path: string): Array<SiteMetaTag> {
+  return [
+    { property: "og:image", content: `${SITE_URL}${cardFile(path)}` },
+    { name: "twitter:card", content: "summary_large_image" },
+  ];
 }

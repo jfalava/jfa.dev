@@ -93,22 +93,24 @@ export function collectRoutePaths(routesDir: string): Array<string> {
  * `/keweke/lists/create-a-list`.
  */
 export function collectContentPaths(contentDir: string): Array<string> {
-  const paths = new Set<string>();
-  for (const file of listFiles(contentDir)) {
-    if (!CONTENT_FILE_EXTENSION.test(file)) {
-      continue;
-    }
-    const segments = path.relative(contentDir, file).split(path.sep);
-    const last = segments.at(-1);
-    if (last) {
-      segments[segments.length - 1] = last.replace(CONTENT_FILE_EXTENSION, "");
-    }
-    if (segments.at(-1) === "index") {
-      segments.pop();
-    }
-    paths.add(segments.length ? `/${segments.join("/")}` : "/");
-  }
-  return [...paths].toSorted();
+  return [...new Set(listContentFiles(contentDir).map((file) => file.path))].toSorted();
+}
+
+/** Every MDX/MD file under a content directory, with the URL path it is served at. */
+export function listContentFiles(contentDir: string): Array<{ file: string; path: string }> {
+  return listFiles(contentDir)
+    .filter((file) => CONTENT_FILE_EXTENSION.test(file))
+    .map((file) => {
+      const segments = path.relative(contentDir, file).split(path.sep);
+      const last = segments.at(-1);
+      if (last) {
+        segments[segments.length - 1] = last.replace(CONTENT_FILE_EXTENSION, "");
+      }
+      if (segments.at(-1) === "index") {
+        segments.pop();
+      }
+      return { file, path: segments.length ? `/${segments.join("/")}` : "/" };
+    });
 }
 
 /** Builds the mount-relative path list for the sitemap, sorted for stability. */

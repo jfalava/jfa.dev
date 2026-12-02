@@ -82,6 +82,13 @@
       "import": "./src/vite/sitemap.ts",
       "default": "./src/vite/sitemap.ts"
     },
+    "./vite/content-cards": {
+      "workerd": "./src/vite/content-cards.ts",
+      "worker": "./src/vite/content-cards.ts",
+      "browser": "./src/vite/content-cards.ts",
+      "import": "./src/vite/content-cards.ts",
+      "default": "./src/vite/content-cards.ts"
+    },
     "./hooks/use-theme": {
       "workerd": "./src/hooks/use-theme.tsx",
       "worker": "./src/hooks/use-theme.tsx",
@@ -129,6 +136,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
+    "@jfalava/ui-og": "0.2.0",
     "class-variance-authority": "catalog:styling",
     "cn": "catalog:styling",
     "effect": "catalog:iac",

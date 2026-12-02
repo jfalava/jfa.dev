@@ -14,6 +14,8 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 import type { Plugin } from "vite-plus";
 
+import { routeCards } from "./src/app/lib/route-cards.ts";
+
 const MOUNT_PATH = "/keweke/";
 
 /**
@@ -100,6 +102,7 @@ export default defineConfig({
       description: packageTagline("/keweke"),
       viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
       pwa: true,
+      cards: () => Object.values(routeCards),
     }),
     sitemap(),
   ],

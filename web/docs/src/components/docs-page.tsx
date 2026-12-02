@@ -25,6 +25,9 @@ const docsServerLoader = createServerFn({
 
     return {
       path: page.path,
+      url: page.url,
+      title: page.data.title,
+      description: page.data.description,
       pageTree: await source.serializePageTree(source.getPageTree()),
     };
   });

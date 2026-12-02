@@ -1,5 +1,8 @@
 import { toMountPath } from "./sitemap-internal.ts";
 
+import type { ShareCard } from "@jfalava/ui-og";
+import { cardFile } from "@jfalava/ui-og/paths";
+import { shareCards } from "@jfalava/ui-og/vite";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type { Plugin } from "vite";
@@ -14,6 +17,11 @@ import type { Plugin } from "vite";
  * then imports `siteHead()` from `@jfa.dev/common/site-head` and returns it.
  * Child routes keep overriding any entry through TanStack Router's normal
  * head merging, exactly as they do today.
+ *
+ * It also draws the app's share cards (`@jfalava/ui-og`) at build time: one
+ * for the app itself, which the root head's og:image points at, and one for
+ * each page the app lists in `cards`. A child route points at its own card
+ * with `cardMeta()` from `@jfa.dev/common/site-head`.
  */
 
 const DEFAULT_ORIGIN = "https://jfa.dev";
@@ -60,8 +68,6 @@ const siteMetaOptionsSchema = Schema.Struct({
   themeColor: Schema.String.pipe(
     Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_THEME_COLOR)),
   ),
-  /** Absolute URL or mount-relative path (leading slash) for og:image. */
-  ogImage: Schema.optional(Schema.String),
   /** Adds manifest, favicon, and apple-touch-icon links at the mount path. */
   pwa: Schema.Boolean.pipe(Schema.withDecodingDefaultKey(Effect.succeed(false))),
   /** Extra meta tags appended after the generated ones. */
@@ -70,7 +76,16 @@ const siteMetaOptionsSchema = Schema.Struct({
   links: Schema.Array(stringRecordSchema).pipe(Schema.withDecodingDefaultKey(Effect.succeed([]))),
 });
 
-export type SiteMetaOptions = Schema.Codec.Encoded<typeof siteMetaOptionsSchema>;
+export type SiteMetaOptions = Schema.Codec.Encoded<typeof siteMetaOptionsSchema> & {
+  /**
+   * Pages besides the app's root that get their own share card, with
+   * mount-relative paths as the router sees them, such as "/user".
+   */
+  cards?: () => Array<ShareCard> | Promise<Array<ShareCard>>;
+};
+
+/** Titles such as "DOCS by JFA" put the byline on the card's site name. */
+const BYLINE = " by JFA";
 
 type SiteHeadTag = Record<string, string>;
 
@@ -92,6 +107,7 @@ function buildHead(
   mountPath: string,
 ): SiteHead {
   const canonical = `${options.origin}${mountPath}`;
+  const image = `${canonical}${cardFile("/")}`;
   const meta: Array<SiteHeadTag> = [
     // oxlint-disable-next-line unicorn/text-encoding-identifier-case -- HTML requires the meta charset value "utf-8"
     { charSet: "utf-8" },
@@ -106,17 +122,12 @@ function buildHead(
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: SITE_NAME },
     { property: "og:url", content: canonical },
-    { name: "twitter:card", content: "summary" },
+    { property: "og:image", content: image },
+    { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: options.title },
     { name: "twitter:description", content: options.description },
+    ...options.meta,
   ];
-  if (options.ogImage) {
-    const image = options.ogImage.startsWith("/")
-      ? `${options.origin}${options.ogImage}`
-      : options.ogImage;
-    meta.push({ property: "og:image", content: image });
-  }
-  meta.push(...options.meta);
 
   const links: Array<SiteHeadTag> = [
     { rel: "canonical", href: canonical },
@@ -138,26 +149,43 @@ function buildHead(
 }
 
 /**
- * Vite plugin that inlines the root-route head metadata at build time.
+ * Vite plugins that inline the root-route head metadata and draw the app's
+ * share cards at build time.
  *
- * @param options - Per-app site metadata (title, description, origin, ogImage, pwa, extra meta/links).
- * @returns Vite plugin defining `__JFA_SITE_HEAD__` for `@jfa.dev/common/site-head`.
+ * @param options - Per-app site metadata (title, description, origin, pwa, extra meta/links) and the pages with their own cards.
+ * @returns Vite plugins defining `__JFA_SITE_HEAD__` and `__JFA_SITE_URL__` for `@jfa.dev/common/site-head`, and emitting `og/*.png`.
  */
-export function siteMeta(options: SiteMetaOptions): Plugin {
+export function siteMeta({ cards, ...options }: SiteMetaOptions): Array<Plugin> {
   const parsed = Schema.decodeSync(siteMetaOptionsSchema)(options);
+  const bylined = parsed.title.endsWith(BYLINE);
 
-  return {
-    name: "jfa-dev:site-meta",
-    config(userConfig) {
-      // userConfig.base can be a string, false, or a function; anything that
-      // is not a mount path string falls back to the root mount.
-      const base = typeof userConfig.base === "string" ? userConfig.base : "/";
-      const head = buildHead(parsed, toMountPath(base));
-      return {
-        define: {
-          __JFA_SITE_HEAD__: JSON.stringify(head),
-        },
-      };
+  return [
+    {
+      name: "jfa-dev:site-meta",
+      config(userConfig) {
+        // userConfig.base can be a string, false, or a function; anything that
+        // is not a mount path string falls back to the root mount.
+        const base = typeof userConfig.base === "string" ? userConfig.base : "/";
+        const mountPath = toMountPath(base);
+        const head = buildHead(parsed, mountPath);
+        return {
+          define: {
+            __JFA_SITE_HEAD__: JSON.stringify(head),
+            __JFA_SITE_URL__: JSON.stringify(`${parsed.origin}${mountPath}`),
+          },
+        };
+      },
     },
-  };
+    shareCards({
+      site: {
+        url: parsed.origin,
+        name: bylined ? parsed.title.slice(0, -BYLINE.length) : parsed.title,
+        byline: bylined ? BYLINE.trim() : false,
+      },
+      pages: async () => [
+        { path: "/", title: parsed.title, description: parsed.description },
+        ...((await cards?.()) ?? []),
+      ],
+    }),
+  ];
 }

@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { contentCards } from "@jfa.dev/common/vite/content-cards";
 import { sharedFonts } from "@jfa.dev/common/vite/shared-fonts";
 import { siteMeta } from "@jfa.dev/common/vite/site-meta";
 import { sitemap } from "@jfa.dev/common/vite/sitemap";
@@ -31,6 +32,7 @@ export default defineConfig({
     siteMeta({
       title: "DOCS by JFA",
       description: packageTagline("/docs"),
+      cards: () => contentCards(path.resolve(import.meta.dirname, "content/docs")),
     }),
   ],
   optimizeDeps: {

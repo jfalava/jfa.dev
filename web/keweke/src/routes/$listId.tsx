@@ -1,5 +1,6 @@
 import { applyListMutation } from "@jfa.dev/common/lists";
 import type { ListCommand, ListItem, ListSnapshot } from "@jfa.dev/common/lists";
+import { cardMeta } from "@jfa.dev/common/site-head";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { fbs } from "fbtee";
@@ -10,6 +11,7 @@ import { uuidv7 } from "uuidv7";
 import { KewekeHeader } from "@/app/components/keweke-header";
 import { useIsDesktop } from "@/app/hooks/use-desktop-media-query";
 import { shouldShowPublishNudge } from "@/app/lib/publish-nudge";
+import { routeCards } from "@/app/lib/route-cards";
 import { ListIdentityCallout } from "@/features/auth/components/list-identity-callout";
 import { ensureLocalIdentity, subscribeToLocalIdentity } from "@/features/auth/lib/local-identity";
 import type { LocalIdentity } from "@/features/auth/lib/local-identity";
@@ -109,7 +111,7 @@ export const Route = createFileRoute("/$listId")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
+        ...cardMeta(routeCards.list.path),
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
       ],
