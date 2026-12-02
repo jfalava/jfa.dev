@@ -4,8 +4,7 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
 const GITHUB_REPOSITORIES_URL =
-  "https://api.github.com/users/jfalava/repos?sort=pushed&direction=desc&per_page=12&type=owner";
-const MAX_REPOSITORIES = 6;
+  "https://api.github.com/users/jfalava/repos?sort=pushed&direction=desc&per_page=100&type=owner";
 const REPOSITORY_CACHE_NAME = "github-repositories";
 const REPOSITORY_CACHE_SECONDS = 15 * 60;
 
@@ -100,15 +99,14 @@ async function fetchRepositoryLinks(): Promise<ReadonlyArray<RepositoryLink> | n
 
   const repositories = parsed.success
     .map(parseRepository)
-    .filter((repository): repository is RepositoryLink => repository !== null)
-    .slice(0, MAX_REPOSITORIES);
+    .filter((repository): repository is RepositoryLink => repository !== null);
 
   return repositories.length > 0 ? repositories : null;
 }
 
 /**
- * Returns the owner's most recently pushed public repositories. GitHub's
- * pushed sort is used as the lightweight signal for "currently working on".
+ * Returns the owner's public, non-archived, non-fork repositories, most
+ * recently pushed first.
  * Successful lists are kept in the colo cache so page views do not spend the
  * shared unauthenticated GitHub rate limit; failures are never cached.
  */
