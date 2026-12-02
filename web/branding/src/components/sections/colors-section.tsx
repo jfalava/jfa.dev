@@ -1,3 +1,5 @@
+import tokens from "@jfalava/ui-brand/tokens.json" with { type: "json" };
+
 import { Specimen } from "@/components/preview";
 import { Section } from "@/components/section";
 
@@ -10,39 +12,40 @@ const FIXED_SURFACES: Array<{ bg: string; name: string; use: string }> = [
   { bg: "bg-rail-foreground", name: "rail-foreground", use: "Rail icons and captions" },
 ];
 
-const TOKENS: Array<{ bg: string; name: string }> = [
-  { bg: "bg-background", name: "background" },
-  { bg: "bg-foreground", name: "foreground" },
-  { bg: "bg-card", name: "card" },
-  { bg: "bg-popover", name: "popover" },
-  { bg: "bg-primary", name: "primary" },
-  { bg: "bg-secondary", name: "secondary" },
-  { bg: "bg-muted", name: "muted" },
-  { bg: "bg-accent", name: "accent" },
-  { bg: "bg-destructive", name: "destructive" },
-  { bg: "bg-success", name: "success" },
-  { bg: "bg-warning", name: "warning" },
-  { bg: "bg-border", name: "border" },
-  { bg: "bg-input", name: "input" },
-  { bg: "bg-ring", name: "ring" },
-];
+const FIXED = new Set(FIXED_SURFACES.map((surface) => surface.name));
+const DARK = new Map(Object.entries(tokens.color.dark));
+
+/** Every colour token in the brand, in tokens.json order, with its light and dark hex. */
+const TOKENS = Object.entries(tokens.color.light)
+  .filter(([name]) => !FIXED.has(name))
+  .map(([name, light]) => ({
+    name,
+    light: light.hex,
+    dark: DARK.get(name)?.hex ?? light.hex,
+  }));
 
 export function ColorsSection() {
   return (
     <Section
-      description="CSS variables from @jfalava/ui-brand. Toggle the header theme to see light and dark; fixed surfaces stay dark in both."
+      description="The --jfa-* tokens from @jfalava/ui-brand, which tailwind.css names bg-primary, text-muted-foreground and so on; tokens.json carries the same values with hex for manifests, cards and terminals. Toggle the header theme to see light and dark; fixed surfaces stay dark in both."
       id="colors"
       title="Colors"
     >
       <Specimen label="Tokens">
-        <ul className="grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
           {TOKENS.map((token) => (
             <li className="flex items-center gap-3" key={token.name}>
               <span
                 aria-hidden="true"
-                className={`size-8 shrink-0 rounded-md border border-border ${token.bg}`}
+                className="size-8 shrink-0 rounded-md border border-border"
+                style={{ background: `var(--jfa-${token.name})` }}
               />
-              <span className="font-mono text-xs">{token.name}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-mono text-xs">{token.name}</span>
+                <span className="type-meta font-mono">
+                  {token.light} · {token.dark}
+                </span>
+              </span>
             </li>
           ))}
         </ul>

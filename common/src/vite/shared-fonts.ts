@@ -1,4 +1,5 @@
 import { createReadStream, existsSync } from "node:fs";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, join } from "node:path";
 
 import type { Plugin } from "vite";
@@ -8,11 +9,22 @@ const fontsDirectory = join(import.meta.dirname, "../../../function/router/publi
 const BRAND_FONTS = "/@jfalava/ui-brand/fonts/";
 const BRAND_FONT_URL = /url\(\s*["']?[^"')]*\/@jfalava\/ui-brand\/fonts\/([^"')]+?)["']?\s*\)/g;
 
+function serveSharedFont(request: IncomingMessage, response: ServerResponse, next: () => void) {
+  const pathname = request.url?.split("?")[0] ?? "";
+  const file = join(fontsDirectory, basename(pathname));
+  if (!pathname.startsWith(PREFIX) || !existsSync(file)) {
+    next();
+    return;
+  }
+  response.setHeader("Content-Type", "font/woff2");
+  createReadStream(file).pipe(response);
+}
+
 /**
  * Fonts from `@jfalava/ui-brand` and `pretendard.css` live once at
  * `/shared/fonts/`, served by the router's asset layer in production. Builds
  * leave those URLs alone instead of warning that they do not resolve, and an
- * app's own dev server serves the same files so local dev keeps its fonts.
+ * app's own dev and preview servers serve the same files so they keep their fonts.
  */
 export function sharedFonts(): Array<Plugin> {
   return [
@@ -22,16 +34,10 @@ export function sharedFonts(): Array<Plugin> {
         build: { rolldownOptions: { external: [/^\/shared\/fonts\//] } },
       }),
       configureServer(server) {
-        server.middlewares.use((request, response, next) => {
-          const pathname = request.url?.split("?")[0] ?? "";
-          const file = join(fontsDirectory, basename(pathname));
-          if (!pathname.startsWith(PREFIX) || !existsSync(file)) {
-            next();
-            return;
-          }
-          response.setHeader("Content-Type", "font/woff2");
-          createReadStream(file).pipe(response);
-        });
+        server.middlewares.use(serveSharedFont);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(serveSharedFont);
       },
     },
     {

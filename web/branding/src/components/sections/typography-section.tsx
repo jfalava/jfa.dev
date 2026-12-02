@@ -1,31 +1,42 @@
 import { Kbd, KbdGroup } from "@jfa.dev/common/ui";
+import tokens from "@jfalava/ui-brand/tokens.json" with { type: "json" };
 
 import { Specimen } from "@/components/preview";
 import { Section } from "@/components/section";
 
+const FAMILIES = [
+  {
+    className: "font-sans text-lg font-semibold tracking-tight",
+    font: tokens.font.sans,
+    use: "UI, body, and page titles.",
+  },
+  {
+    className: "font-serif text-lg font-semibold tracking-tighter uppercase",
+    font: tokens.font.serif,
+    use: "List titles the user can edit.",
+  },
+  {
+    className: "font-mono text-lg font-semibold",
+    font: tokens.font.mono,
+    use: "Kbd, class names, token names.",
+  },
+];
+
 export function TypographySection() {
   return (
     <Section
-      description="IBM Plex Sans for UI. Zilla Slab for user-editable titles. Google Sans Code for shortcuts and tokens. Served once for every app from /shared/fonts/."
+      description="IBM Plex Sans for UI. Zilla Slab for user-editable titles. Google Sans Code for shortcuts and tokens. The faces come from @jfalava/ui-brand and are served once for every app from /shared/fonts/; ui-brand also ships IBM Plex Sans as TTF for card renderers."
       id="typography"
       title="Typography"
     >
       <Specimen label="Families">
         <div className="grid max-w-3xl gap-6 sm:grid-cols-3">
-          <div className="space-y-1">
-            <p className="font-sans text-lg font-semibold tracking-tight">IBM Plex Sans</p>
-            <p className="text-sm text-muted-foreground">UI, body, and page titles.</p>
-          </div>
-          <div className="space-y-1">
-            <p className="font-serif text-lg font-semibold tracking-tighter uppercase">
-              Zilla Slab
-            </p>
-            <p className="text-sm text-muted-foreground">List titles the user can edit.</p>
-          </div>
-          <div className="space-y-1">
-            <p className="font-mono text-lg font-semibold">Google Sans Code</p>
-            <p className="text-sm text-muted-foreground">Kbd, class names, token names.</p>
-          </div>
+          {FAMILIES.map(({ className, font, use }) => (
+            <div className="space-y-1" key={font.family}>
+              <p className={className}>{font.family}</p>
+              <p className="text-sm text-muted-foreground">{use}</p>
+            </div>
+          ))}
         </div>
       </Specimen>
       <Specimen label="Roles">
@@ -46,6 +57,10 @@ export function TypographySection() {
             <Kbd>⇧</Kbd>
             <Kbd>U</Kbd>
           </KbdGroup>
+          <p className="type-meta font-mono">
+            text-label {tokens.text.label} · text-kbd {tokens.text.kbd} · text-kbd-xs{" "}
+            {tokens.text["kbd-xs"]}
+          </p>
           <p className="type-ui text-muted-foreground">
             Sub-12px type is reserved for keyboard notation and miniature illustrations, not
             ordinary interactive labels. OpenGraph artwork and Fumadocs reading layouts keep their

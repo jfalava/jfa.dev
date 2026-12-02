@@ -5,6 +5,7 @@ minimumReleaseAgeExcludes = [
   "@jfalava/ts-standard",
   # jfalava's own UI packages: their releases are consumed the day they ship.
   "@jfalava/ui-brand",
+  "@jfalava/ui-effect-cli",
   "@jfalava/ui-og",
   # Tracks packageManager, which can move on the day Bun releases.
   "bun-types",

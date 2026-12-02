@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@jfa.dev/common": "workspace:*",
+    "@jfalava/ui-brand": "0.4.0",
     "@tailwindcss/vite": "catalog:styling",
     "@tanstack/react-router": "catalog:tanstack",
     "@tanstack/react-start": "catalog:tanstack",
@@ -30,6 +31,8 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:types",
+    "@jfalava/ui-effect-cli": "0.3.0",
+    "@jfalava/ui-og": "0.2.0",
     "@oxlint/plugins": "catalog:build",
     "@types/node": "catalog:types",
     "@types/react": "catalog:types",

@@ -44,9 +44,9 @@
       "iac": {
         "alchemy": "2.0.0-beta.85",
         "@alchemy.run/cloudflare": "2.0.0-beta.85",
-        "effect": "4.1.2",
-        "@effect/platform-bun": "4.1.2",
-        "@effect/platform-node": "4.1.2"
+        "effect": "4.1.7",
+        "@effect/platform-bun": "4.1.7",
+        "@effect/platform-node": "4.1.7"
       },
       "react": {
         "react": "19.3.1",
