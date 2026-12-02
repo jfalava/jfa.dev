@@ -84,8 +84,13 @@ export type SiteMetaOptions = Schema.Codec.Encoded<typeof siteMetaOptionsSchema>
   cards?: () => Array<ShareCard> | Promise<Array<ShareCard>>;
 };
 
-/** Titles such as "DOCS by JFA" put the byline on the card's site name. */
+/**
+ * Titles such as "DOCS by JFA" name the app on its cards without the byline: the app's own card
+ * titles itself "DOCS", and its page cards show "DOCS by JFA" in the panel.
+ */
 const BYLINE = " by JFA";
+/** The panel of each app's own card. */
+const CARD_SITE_NAME = "JFA.dev";
 
 type SiteHeadTag = Record<string, string>;
 
@@ -158,6 +163,7 @@ function buildHead(
 export function siteMeta({ cards, ...options }: SiteMetaOptions): Array<Plugin> {
   const parsed = Schema.decodeSync(siteMetaOptionsSchema)(options);
   const bylined = parsed.title.endsWith(BYLINE);
+  const appName = bylined ? parsed.title.slice(0, -BYLINE.length) : parsed.title;
 
   return [
     {
@@ -176,16 +182,15 @@ export function siteMeta({ cards, ...options }: SiteMetaOptions): Array<Plugin> 
         };
       },
     },
+    // The app's own card names the app in its title, so its panel names the site instead of
+    // repeating the app's name.
     shareCards({
-      site: {
-        url: parsed.origin,
-        name: bylined ? parsed.title.slice(0, -BYLINE.length) : parsed.title,
-        byline: bylined ? BYLINE.trim() : false,
-      },
-      pages: async () => [
-        { path: "/", title: parsed.title, description: parsed.description },
-        ...((await cards?.()) ?? []),
-      ],
+      site: { url: parsed.origin, name: CARD_SITE_NAME, byline: false },
+      pages: () => [{ path: "/", title: appName, description: parsed.description }],
+    }),
+    shareCards({
+      site: { url: parsed.origin, name: appName, byline: bylined ? BYLINE.trim() : false },
+      pages: async () => (await cards?.()) ?? [],
     }),
   ];
 }

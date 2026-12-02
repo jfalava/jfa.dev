@@ -5,11 +5,14 @@ import { Section } from "@/components/section";
 import { cardSpecimens } from "@/lib/card-specimens";
 
 const CARDS = [
-  { path: "/", label: "Site card: every app's og/index.png, named after its title" },
+  {
+    path: "/",
+    label: "Site card: every app's og/index.png, titled with the app's name and signed JFA.dev",
+  },
   ...cardSpecimens.bylined.map((card) => ({ path: card.path, label: card.description })),
   ...cardSpecimens.plain.map((card) => ({
     path: card.path,
-    label: "Without a byline, as the landing's card shows its name alone",
+    label: "Without a byline: the panel shows the name alone",
   })),
 ];
 
