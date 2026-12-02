@@ -88,6 +88,8 @@ const assetPrefixes = [
   // ("/<mount>/_serverFn/..."), so it must follow the mounted-asset rules.
   "/_serverFn/",
   "/icons/",
+  // Share cards drawn at build time (@jfalava/ui-og), such as the landing's /og/index.png.
+  "/og/",
   "/github.svg",
   "/manifest.json",
   "/sitemap.xml",
