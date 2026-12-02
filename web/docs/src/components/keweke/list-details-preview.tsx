@@ -74,7 +74,7 @@ export function ListHeaderPreview() {
                 <Pencil className="size-4" />
               </Button>
             </div>
-            <div className="mt-2 flex max-w-full min-w-0 items-center gap-1 overflow-hidden type-label">
+            <div className="type-label mt-2 flex max-w-full min-w-0 items-center gap-1 overflow-hidden">
               <Button
                 aria-label={showId ? "Show alias" : "Show ID"}
                 aria-pressed={showId}
@@ -280,10 +280,10 @@ export function ItemHistoryPreview() {
           <table className="w-full min-w-160 text-xs">
             <thead>
               <tr className="border-b">
-                <th className="px-3 py-2 type-label text-muted-foreground">field</th>
-                <th className="px-3 py-2 type-label text-muted-foreground">changed</th>
-                <th className="px-3 py-2 type-label text-muted-foreground">new value</th>
-                <th className="px-3 py-2 type-label text-muted-foreground">updated</th>
+                <th className="type-label px-3 py-2 text-muted-foreground">field</th>
+                <th className="type-label px-3 py-2 text-muted-foreground">changed</th>
+                <th className="type-label px-3 py-2 text-muted-foreground">new value</th>
+                <th className="type-label px-3 py-2 text-muted-foreground">updated</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -311,7 +311,7 @@ export function ItemHistoryPreview() {
                 },
               ].map((r) => (
                 <tr className="hover:bg-muted/30" key={r.field + r.after}>
-                  <td className="px-3 py-3 type-label text-muted-foreground">{r.field}</td>
+                  <td className="type-label px-3 py-3 text-muted-foreground">{r.field}</td>
                   {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the cell's text is nested deeper than the rule searches */}
                   <td className="px-3 py-3">
                     <span className="inline-flex max-w-52 items-center gap-1 rounded-sm bg-destructive/10 px-2 py-1 font-mono text-xs text-destructive">
@@ -331,7 +331,7 @@ export function ItemHistoryPreview() {
                         <AvatarMock username={r.actor} />
                         {r.actor}
                       </p>
-                      <p className="mt-0.5 type-label whitespace-nowrap text-muted-foreground">
+                      <p className="type-label mt-0.5 whitespace-nowrap text-muted-foreground">
                         {r.when}
                       </p>
                     </div>
@@ -346,7 +346,7 @@ export function ItemHistoryPreview() {
             <History aria-hidden="true" className="size-3.5" />
             Load older changes
           </Button>
-          <p className="mt-2 text-center type-label text-muted-foreground">
+          <p className="type-label mt-2 text-center text-muted-foreground">
             showing 3 of ~100 revisions
           </p>
         </div>

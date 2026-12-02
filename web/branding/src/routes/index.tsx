@@ -46,7 +46,7 @@ const NAV = [
 
 function BrandingPage() {
   return (
-    <main className="flex w-full flex-1 flex-col page-gutters py-10">
+    <main className="page-gutters flex w-full flex-1 flex-col py-10">
       <header className="max-w-3xl space-y-8 pb-10">
         <div className="space-y-6">
           <h1 className="type-page-title">Branding</h1>

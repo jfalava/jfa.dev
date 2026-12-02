@@ -14,7 +14,7 @@ export function ListIdentityCallout({
   return (
     <section
       aria-labelledby="list-identity-callout-heading"
-      className="border-b border-border bg-muted/30 page-gutters py-4"
+      className="page-gutters border-b border-border bg-muted/30 py-4"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="flex min-w-0 items-start gap-3">

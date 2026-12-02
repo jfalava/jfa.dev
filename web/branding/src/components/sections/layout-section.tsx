@@ -31,7 +31,7 @@ export function LayoutSection() {
         </dl>
       </Specimen>
       <Specimen label="Spacing and reading width">
-        <div className="reading-measure space-y-4 type-body">
+        <div className="reading-measure type-body space-y-4">
           <p>
             Use the 4px spacing scale: gap-2 for related controls, gap-4 between fields, gap-6
             between groups and gap-8 between specimens. Use 2px adjustments only inside compact

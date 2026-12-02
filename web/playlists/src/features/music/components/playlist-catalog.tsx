@@ -63,7 +63,7 @@ function DefaultPlaylistSection({ playlist }: { playlist: PlaylistDefinition }) 
       aria-labelledby={`${playlistAnchorId(playlist.id)}-heading`}
       className="min-h-0"
     >
-      <header className="shrink-0 border-b border-border bg-background page-gutters py-6">
+      <header className="page-gutters shrink-0 border-b border-border bg-background py-6">
         <PlaylistMeta playlist={playlist} headingLevel="h1" />
       </header>
       <div className="min-h-0">
@@ -84,7 +84,7 @@ function AccordionPlaylistItem({ playlist }: { playlist: PlaylistDefinition }) {
   return (
     <AccordionItem id={playlist.id} className="border-border">
       <div id={playlistAnchorId(playlist.id)} className="scroll-mt-24">
-        <AccordionHeader className="items-start gap-3 page-gutters py-5">
+        <AccordionHeader className="page-gutters items-start gap-3 py-5">
           {/*
             Title link is a sibling of the expand button, not nested inside it,
             so the Apple Music URL stays a real hyperlink while the chevron toggles.

@@ -940,7 +940,7 @@ function ListPage() {
       <div className="flex h-full min-h-0 w-full flex-col bg-background text-foreground">
         <KewekeHeader listId={listId} />
         <div className="app-frame flex min-h-0 flex-1 flex-col bg-background">
-          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain page-gutters py-6">
+          <main className="page-gutters min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain py-6">
             <p className="text-sm text-muted-foreground">
               <fbt desc="Placeholder shown while a shopping list is loading">Loading list…</fbt>
             </p>
@@ -955,7 +955,7 @@ function ListPage() {
       <div className="flex h-full min-h-0 w-full flex-col bg-background text-foreground">
         <KewekeHeader listId={listId} />
         <div className="app-frame flex min-h-0 flex-1 flex-col bg-background">
-          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain page-gutters py-6">
+          <main className="page-gutters min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain py-6">
             <section className="max-w-prose">
               <h1 className="type-page-title">
                 <fbt desc="Heading on the list page when the list cannot be found or opened">
@@ -1069,7 +1069,7 @@ function ListPage() {
             role="tabpanel"
             tabIndex={-1}
           >
-            <div className="border-b page-gutters py-5">
+            <div className="page-gutters border-b py-5">
               <h2 className="type-section-title">
                 {view === "inventory" ? (
                   <fbt desc="Section heading for the inventory view, which holds purchased items">

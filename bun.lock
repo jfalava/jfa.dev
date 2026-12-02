@@ -17,6 +17,7 @@
     "common": {
       "name": "@jfa.dev/common",
       "dependencies": {
+        "@jfalava/ui-brand": "0.4.0",
         "@jfalava/ui-og": "0.2.0",
         "class-variance-authority": "catalog:styling",
         "cn": "catalog:styling",

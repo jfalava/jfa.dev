@@ -184,7 +184,7 @@ export function ServicesTable({ translations, searchQuery = "", searchIndex }: S
   return (
     <div className="catalog-scroll">
       {searchQuery.trim() ? (
-        <output className="block border-b border-border bg-muted/20 page-gutters py-2 text-xs text-muted-foreground">
+        <output className="page-gutters block border-b border-border bg-muted/20 py-2 text-xs text-muted-foreground">
           {translations.filteredResults(visibleServices.length)}
         </output>
       ) : null}

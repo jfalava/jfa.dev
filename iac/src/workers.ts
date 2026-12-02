@@ -400,7 +400,7 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
     ...workerDefaults(config.workers.router),
     name: config.workers.router.name,
     main: resolve(repositoryRoot, "function/router/src/router.ts"),
-    // Fonts every app shares, at one URL each (common/src/fonts.css). The asset
+    // Fonts every app shares, at one URL each (@jfalava/ui-brand, pretendard.css). The asset
     // layer answers /shared/fonts/ before the router runs; every other path has
     // no file and reaches the router.
     assets: {

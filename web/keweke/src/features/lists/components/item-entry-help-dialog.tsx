@@ -278,7 +278,7 @@ function ExampleField({ label, value }: { label: string; value: string }) {
 function FieldGuide({ children, note, term }: { children: ReactNode; note: string; term: string }) {
   return (
     <li className="flex gap-2">
-      <span className="w-14 shrink-0 type-label text-primary">{term}</span>
+      <span className="type-label w-14 shrink-0 text-primary">{term}</span>
       <span className="min-w-0 text-muted-foreground">
         {note}. <span className="text-foreground">{children}</span>
       </span>

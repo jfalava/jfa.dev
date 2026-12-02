@@ -180,7 +180,7 @@ function createUsersColumns() {
           <p className="mt-0.5 font-mono text-xs break-all text-muted-foreground">
             {row.original.userId}
           </p>
-          <p className="mt-1 type-label text-muted-foreground">
+          <p className="type-label mt-1 text-muted-foreground">
             <fbt desc="Compact admin users table summary: active devices, all devices, and sign-up date">
               <fbt:plural
                 count={row.original.activeDeviceCount}
@@ -364,7 +364,7 @@ function createListsColumns() {
             {row.original.alias ? `${row.original.alias} · ` : ""}
             {row.original.listId}
           </p>
-          <p className="mt-1 type-label text-muted-foreground">
+          <p className="type-label mt-1 text-muted-foreground">
             <fbt desc="Compact admin lists table summary: item lines, purchased lines, revision number, and last update time">
               <fbt:plural
                 count={row.original.itemCount}
@@ -554,7 +554,7 @@ function AdminRoutePage() {
     <div className="flex h-full min-h-0 flex-col bg-background text-foreground">
       <KewekeHeader />
       <main className="app-frame min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-        <div className="flex flex-col gap-4 border-b page-gutters py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="page-gutters flex flex-col gap-4 border-b py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
           <div>
             <h1 className="type-page-title">
               <fbt desc="Heading of the admin page">Admin</fbt>
@@ -574,7 +574,7 @@ function AdminRoutePage() {
         </div>
 
         {overview === null ? (
-          <p className="border-b border-destructive/40 page-gutters py-3 text-sm text-destructive">
+          <p className="page-gutters border-b border-destructive/40 py-3 text-sm text-destructive">
             <fbt desc="Admin page error when the users and lists overview cannot be loaded">
               Could not read the directory.
             </fbt>
@@ -584,7 +584,7 @@ function AdminRoutePage() {
         {overview === null ? null : (
           <>
             <section aria-label={fbs("Users", "Accessible name of the admin page users section")}>
-              <div className="flex items-baseline justify-between gap-4 page-gutters pt-8 pb-3">
+              <div className="page-gutters flex items-baseline justify-between gap-4 pt-8 pb-3">
                 <h2 className="text-sm font-medium">
                   <fbt desc="Admin page heading for the users section">Users</fbt>
                 </h2>
@@ -615,7 +615,7 @@ function AdminRoutePage() {
             </section>
 
             <section aria-label={fbs("Lists", "Accessible name of the admin page lists section")}>
-              <div className="flex items-baseline justify-between gap-4 border-t border-border page-gutters pt-8 pb-3">
+              <div className="page-gutters flex items-baseline justify-between gap-4 border-t border-border pt-8 pb-3">
                 <h2 className="text-sm font-medium">
                   <fbt desc="Admin page heading for the published lists section">Lists</fbt>
                 </h2>

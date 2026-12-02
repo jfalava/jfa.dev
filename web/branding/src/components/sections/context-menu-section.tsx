@@ -60,7 +60,7 @@ export function ContextMenuSection() {
             </ContextMenuItem>
           </ContextMenu>
         </ContextMenuTrigger>
-        <output className="block type-meta">{action}</output>
+        <output className="type-meta block">{action}</output>
       </Specimen>
     </Section>
   );

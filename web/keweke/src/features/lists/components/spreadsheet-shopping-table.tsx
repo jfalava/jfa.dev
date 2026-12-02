@@ -380,7 +380,7 @@ export function SpreadsheetShoppingTable({
 
   return (
     <div aria-hidden={!isActive} className={isActive ? "w-full" : "hidden"} ref={gridRef}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/40 page-gutters py-2">
+      <div className="page-gutters flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-muted/40 py-2">
         <p className="text-sm text-foreground">
           <fbt desc="Banner at the top of spreadsheet mode explaining when edits to the shopping list are saved">
             Spreadsheet. Edits save when you leave a row.
@@ -705,7 +705,7 @@ function SpreadsheetNewItemRow({
         <span className="font-mono text-xs font-semibold text-primary">+</span>
       </TableCell>
       <TableCell className="px-3 py-3">
-        <span className="inline-flex items-center gap-1.5 type-label text-muted-foreground">
+        <span className="type-label inline-flex items-center gap-1.5 text-muted-foreground">
           <fbt desc="Lowercase label on the add item row of the shopping list table, next to its keyboard shortcut">
             new
           </fbt>{" "}

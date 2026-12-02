@@ -108,7 +108,7 @@ function createHistoryColumns() {
               {row.original.actorName ??
                 fbs("someone", "Item history table: author of a change with no recorded user")}
             </p>
-            <p className="mt-0.5 type-label whitespace-nowrap text-muted-foreground">
+            <p className="type-label mt-0.5 whitespace-nowrap text-muted-foreground">
               <fbt desc="Item history table: when a change happened and its revision number, such as '5 minutes ago · rev 12'">
                 <fbt:param name="relativeTime">
                   {formatRelativeTime(row.original.appliedAt, { justNow, locale })}
@@ -296,7 +296,7 @@ export function ItemHistoryDialog({
                   )}
                 </Button>
               ) : (
-                <p className="text-center type-label text-muted-foreground">
+                <p className="type-label text-center text-muted-foreground">
                   <fbt desc="Shown at the end of the item history dialog when there are no older changes">
                     beginning of recorded history
                   </fbt>
@@ -327,7 +327,7 @@ function HistoryTable({ events }: { events: ReadonlyArray<ListItemHistoryEvent> 
           <TableRow className="hover:bg-transparent" key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
               <TableHead
-                className="h-9 bg-popover px-3 type-label text-muted-foreground"
+                className="type-label h-9 bg-popover px-3 text-muted-foreground"
                 key={header.id}
               >
                 {header.isPlaceholder ? null : <table.FlexRender header={header} />}

@@ -10,6 +10,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 export type Rule =
@@ -113,7 +114,7 @@ export function checkClassTokens({ file, text }: SourceFile) {
   return violations;
 }
 
-/** Custom properties declared by common/src/styles.css. */
+/** Custom properties declared by the brand (@jfalava/ui-brand tailwind.css and tokens.css). */
 export function declaredTokens(css: string) {
   return new Set(
     [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].flatMap((match) => match[1] ?? []),
@@ -137,7 +138,7 @@ export function checkThemeTokens(
         rule: "theme-token",
         file,
         line,
-        message: `${token} redefines a shared token from common/src/styles.css`,
+        message: `${token} redefines a shared token from @jfalava/ui-brand`,
       });
     }
   }
@@ -537,7 +538,14 @@ export function lintRepository(root: string) {
   const appStyles = listed
     .filter((file) => file.startsWith("web/") && file.endsWith(".css"))
     .map(read);
-  const sharedTokens = declaredTokens(read("common/src/styles.css").text);
+  const brand = createRequire(path.join(root, "common/package.json"));
+  const sharedTokens = declaredTokens(
+    ["tailwind.css", "tokens.css"]
+      .map((name) =>
+        readFileSync(brand.resolve(`@jfalava/ui-brand/${name}`), "utf8"),
+      )
+      .join("\n"),
+  );
   const indexSource = read("common/src/components/ui/index.ts").text;
   const uiModules = scripts.filter(({ file }) =>
     /^common\/src\/components\/ui\/[\w-]+\.tsx$/.test(file),

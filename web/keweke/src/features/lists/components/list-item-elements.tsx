@@ -268,7 +268,7 @@ export function ItemMeasure({ item }: { item: Pick<ListItem, "quantity" | "unit"
 
 export function ItemFieldError({ id, problem }: { id?: string; problem: ItemDraftProblem }) {
   return (
-    <span className="mt-1 block type-label leading-tight text-destructive" id={id}>
+    <span className="type-label mt-1 block leading-tight text-destructive" id={id}>
       {itemDraftProblemMessage(problem)}
     </span>
   );

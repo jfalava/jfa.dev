@@ -71,7 +71,7 @@ export function ButtonSection() {
                   Pin
                 </Toggle>
               </Row>
-              <label className="grid gap-2 type-ui">
+              <label className="type-ui grid gap-2">
                 List name ({density})
                 <Input density={density} defaultValue="Weekend groceries" />
               </label>

@@ -14,17 +14,17 @@ export function ResizableSection() {
         <div className="h-64 max-w-3xl border border-border">
           <ResizablePanelGroup orientation="horizontal">
             <ResizablePanel defaultSize="35%" minSize="25%">
-              <div className="p-4 type-ui">Layers</div>
+              <div className="type-ui p-4">Layers</div>
             </ResizablePanel>
             <ResizableHandle withHandle aria-label="Resize layers" />
             <ResizablePanel defaultSize="65%" minSize="40%">
               <ResizablePanelGroup orientation="vertical">
                 <ResizablePanel defaultSize="60%" minSize="30%">
-                  <div className="p-4 type-ui">Canvas</div>
+                  <div className="type-ui p-4">Canvas</div>
                 </ResizablePanel>
                 <ResizableHandle withHandle aria-label="Resize canvas" />
                 <ResizablePanel defaultSize="40%" minSize="25%">
-                  <div className="p-4 type-ui">Properties</div>
+                  <div className="type-ui p-4">Properties</div>
                 </ResizablePanel>
               </ResizablePanelGroup>
             </ResizablePanel>

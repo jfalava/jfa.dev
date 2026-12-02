@@ -54,7 +54,7 @@ export function MobileShoppingTable({
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className={`h-8 bg-muted/50 px-2 text-left type-label text-muted-foreground first:pl-3 last:pr-3${Match.value(
+                  className={`type-label h-8 bg-muted/50 px-2 text-left text-muted-foreground first:pl-3 last:pr-3${Match.value(
                     header.column.id,
                   ).pipe(
                     Match.when("done", () => "w-12"),

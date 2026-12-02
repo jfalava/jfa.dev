@@ -63,7 +63,7 @@ export function ListTitleEditor({
       <Input
         id="list-title"
         aria-label={fbs("List title", "Label of the text field for renaming a list")}
-        className="h-auto min-h-14 min-w-0 flex-1 py-1 type-page-title font-serif sm:min-h-20 sm:min-w-64"
+        className="type-page-title h-auto min-h-14 min-w-0 flex-1 py-1 font-serif sm:min-h-20 sm:min-w-64"
         disabled={isSaving}
         maxLength={160}
         onChange={(event) => setValue(event.target.value)}
@@ -116,7 +116,7 @@ export function ListAlias({ alias, listId }: { alias: string | null; listId: str
   };
 
   return (
-    <div className="mt-2 flex max-w-full min-w-0 items-center gap-1 overflow-hidden font-mono type-compact tracking-[0.08em] uppercase">
+    <div className="type-compact mt-2 flex max-w-full min-w-0 items-center gap-1 overflow-hidden font-mono tracking-[0.08em] uppercase">
       {alias ? (
         <Button
           aria-label={

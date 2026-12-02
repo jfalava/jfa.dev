@@ -13,7 +13,7 @@ export function EmptyListsState({
   onCreate: () => void;
 }) {
   return (
-    <div className="flex flex-col items-start gap-4 page-gutters py-8">
+    <div className="page-gutters flex flex-col items-start gap-4 py-8">
       <p className="text-sm text-muted-foreground">
         <fbt desc="Message on the lists page when the user has no shopping lists yet">
           No lists yet. Create one when you need it.

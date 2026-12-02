@@ -75,7 +75,7 @@ export function createPasskeysSection(manager: UserManager): SettingsSectionRow 
         <FeedbackMessage feedback={manager.feedback} section="passkeys" />
 
         {manager.isLoadingPasskeys ? (
-          <p className="mt-4 type-label text-muted-foreground">
+          <p className="type-label mt-4 text-muted-foreground">
             <fbt desc="Small uppercase loading label in the passkeys section while the user's passkeys are fetched">
               Loading passkeys…
             </fbt>

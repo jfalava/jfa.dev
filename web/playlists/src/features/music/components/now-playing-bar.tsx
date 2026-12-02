@@ -91,7 +91,7 @@ export function NowPlayingBar() {
     >
       {/* Borders + paint stay on the playlist column only — no full-bleed wash past the sides. */}
       <div className={cn("app-frame h-11 border-b bg-background", playingColumn)}>
-        <div className="relative flex h-full items-center justify-between gap-3 overflow-hidden header-gutters sm:gap-6 lg:gap-8">
+        <div className="header-gutters relative flex h-full items-center justify-between gap-3 overflow-hidden sm:gap-6 lg:gap-8">
           {/* Mobile: badge left, track right. sm..2xl: label left, track flush right.
               2xl+: the content shell becomes a bounded center column (side gutters
               visible), so the track centers on the column's true middle. */}

@@ -115,7 +115,7 @@ export function ToolsPreview() {
             />
             <span className="pointer-events-none absolute -top-0.5 -right-0.5 size-2 rounded-full border border-white/20 bg-rail-swatch" />
           </div>
-          <span className="px-1 text-center type-label leading-none text-rail-foreground">
+          <span className="type-label px-1 text-center leading-none text-rail-foreground">
             FG/BG
           </span>
         </div>

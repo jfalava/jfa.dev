@@ -20,7 +20,7 @@ export function AfterCreatePreview() {
       </div>
 
       {/* Header mimics ListPageHeader */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b page-gutters py-5">
+      <div className="page-gutters flex flex-wrap items-end justify-between gap-4 border-b py-5">
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-3xl font-semibold tracking-tighter uppercase sm:text-4xl">
             New list

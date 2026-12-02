@@ -234,7 +234,7 @@ export function RemoteListPreview() {
         </div>
         <div className="flex items-center justify-between border-b bg-muted/20 px-4 py-3">
           <span className="font-serif text-sm font-medium">Weekend groceries</span>
-          <span className="inline-flex items-center gap-1.5 type-label text-muted-foreground">
+          <span className="type-label inline-flex items-center gap-1.5 text-muted-foreground">
             <Copy className="size-3" /> Share
             <Check className="size-3 text-success" />
             Copied

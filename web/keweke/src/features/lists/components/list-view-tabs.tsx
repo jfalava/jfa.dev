@@ -28,7 +28,7 @@ export function ListViewTabs({
   };
 
   return (
-    <div className="border-b page-gutters">
+    <div className="page-gutters border-b">
       <div
         aria-label={fbs(
           "List views",

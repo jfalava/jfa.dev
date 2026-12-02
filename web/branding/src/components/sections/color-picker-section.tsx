@@ -35,7 +35,7 @@ export function ColorPickerSection() {
               />
             </div>
           )}
-          <output aria-label="Selected color" className="font-mono type-compact">
+          <output aria-label="Selected color" className="type-compact font-mono">
             {color.toUpperCase()}
           </output>
         </Row>

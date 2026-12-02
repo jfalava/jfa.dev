@@ -183,7 +183,7 @@ export function UserSettingsPreview({
             /keweke/user
           </span>
         </div>
-        <div className="flex flex-col gap-4 border-b page-gutters py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="page-gutters flex flex-col gap-4 border-b py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
           <div>
             <h1 className="type-page-title">User settings</h1>
             <div className="mt-3">

@@ -22,9 +22,9 @@ export function SignedBadgePreview() {
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b">
-              <th className="px-3 py-2 type-label text-muted-foreground">item</th>
-              <th className="px-3 py-2 type-label text-muted-foreground">qty</th>
-              <th className="px-3 py-2 type-label text-muted-foreground">signed</th>
+              <th className="type-label px-3 py-2 text-muted-foreground">item</th>
+              <th className="type-label px-3 py-2 text-muted-foreground">qty</th>
+              <th className="type-label px-3 py-2 text-muted-foreground">signed</th>
             </tr>
           </thead>
           <tbody className="divide-y">

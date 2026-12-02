@@ -1,6 +1,6 @@
 export function ListsPageHeader({ listCount }: { listCount: number }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4 border-b page-gutters py-5">
+    <div className="page-gutters flex flex-wrap items-end justify-between gap-4 border-b py-5">
       <h1 className="type-page-title">
         <fbt desc="Heading of the page that lists all of the user's shopping lists">Your lists</fbt>
       </h1>

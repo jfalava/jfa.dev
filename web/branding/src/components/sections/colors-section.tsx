@@ -30,7 +30,7 @@ const TOKENS: Array<{ bg: string; name: string }> = [
 export function ColorsSection() {
   return (
     <Section
-      description="CSS variables in common/src/styles.css. Toggle the header theme to see light and dark; fixed surfaces stay dark in both."
+      description="CSS variables from @jfalava/ui-brand. Toggle the header theme to see light and dark; fixed surfaces stay dark in both."
       id="colors"
       title="Colors"
     >

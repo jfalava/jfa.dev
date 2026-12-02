@@ -32,7 +32,7 @@ export function DesktopNewItemRow({
         <span className="font-mono text-xs font-semibold text-primary">+</span>
       </TableCell>
       <TableCell className="px-3 py-3">
-        <span className="inline-flex items-center gap-1.5 type-label text-muted-foreground">
+        <span className="type-label inline-flex items-center gap-1.5 text-muted-foreground">
           <fbt desc="Lowercase label on the add item row of the shopping list table, next to its keyboard shortcut">
             new
           </fbt>{" "}

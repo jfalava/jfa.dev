@@ -19,7 +19,7 @@ export function UserSettingsPage() {
       <KewekeHeader />
       <div className="app-frame flex min-h-0 flex-1 flex-col bg-background">
         <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-          <div className="flex flex-col gap-4 border-b page-gutters py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+          <div className="page-gutters flex flex-col gap-4 border-b py-5 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
             <div className="min-w-0 flex-1">
               <h1 className="type-page-title">
                 <fbt desc="Page title of the user settings page">User settings</fbt>

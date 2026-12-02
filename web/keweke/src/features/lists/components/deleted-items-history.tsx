@@ -35,7 +35,7 @@ export function DeletedItemsHistory({
   }, []);
 
   return (
-    <section className="border-t page-gutters py-6">
+    <section className="page-gutters border-t py-6">
       <div className="border-b border-border pb-3">
         <h2 className="type-section-title">
           <fbt desc="Heading of the list page section with deleted items that can be restored">
