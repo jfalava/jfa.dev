@@ -42,7 +42,7 @@ Workers Builds is attached to `jfa-dev-router` and deploys the whole stack. GitH
 
 A push that touches only excluded paths starts no build; any other path builds.
 
-The playlists `build` first runs `refresh:music`, which refetches the live playlists (`20tracks` and the current Replay) from Apple Music, iTunes and Spotify into `web/playlists/src/data` and `public/data`, so each deploy ships fresh playlists without committing them. A lookup that fails keeps the committed value, and a playlist whose fetch fails keeps its committed snapshot. To refresh without a push, the router's production cron (`0 5 * * *`) posts to a Deploy Hook on `jfa-dev-router` (Settings > Builds > Deploy Hooks, branch `main`), whose URL is the `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` secret.
+The playlists `build` first runs `refresh:music`, which refetches the playlists that still change (listed in that script, currently only `20tracks`; a Replay stops changing once Apple closes its year) from Apple Music, iTunes and Spotify into `web/playlists/src/data` and `public/data`, so each deploy ships fresh playlists without committing them. A lookup that fails keeps the committed value, and a playlist whose fetch fails keeps its committed snapshot. To refresh without a push, the router's production cron (`0 5 * * *`) posts to a Deploy Hook on `jfa-dev-router` (Settings > Builds > Deploy Hooks, branch `main`), whose URL is the `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` secret.
 
 | Exclude                               | Why                                                                |
 | ------------------------------------- | ------------------------------------------------------------------ |

@@ -14,7 +14,7 @@
     "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
     "preview": "vp preview",
-    "refresh:music": "bun run scripts/fetch-apple-playlist.ts --only 20tracks,replay-2026",
+    "refresh:music": "bun run scripts/fetch-apple-playlist.ts --only 20tracks",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
