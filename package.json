@@ -11,39 +11,39 @@
     ],
     "catalogs": {
       "backend": {
-        "hono": "4.13.17",
+        "hono": "4.13.23",
         "fuse.js": "7.5.0",
         "fastest-levenshtein": "1.0.16",
         "pluralize": "8.0.0"
       },
       "ui": {
-        "lucide-react": "1.70.0",
-        "react-resizable-panels": "4.19.1",
-        "shadcn": "4.23.0",
+        "lucide-react": "1.84.0",
+        "react-resizable-panels": "4.27.0",
+        "shadcn": "4.23.1",
         "sonner": "2.0.8",
         "blobatar": "2.7.0",
-        "react-colorful": "5.8.1"
+        "react-colorful": "5.8.2"
       },
       "build": {
         "@cloudflare/oxlint-config": "0.2.0",
         "@effect/tsgo": "0.74.1",
-        "@jfalava/ts-standard": "0.3.5",
+        "@jfalava/ts-standard": "0.3.8",
         "@oxlint/plugins": "1.95.0",
-        "@vitejs/plugin-react": "6.2.1",
-        "oxc-transform-react": "0.157.0",
-        "oxfmt": "0.80.0",
+        "@vitejs/plugin-react": "6.3.0",
+        "oxc-transform-react": "0.158.0",
+        "oxfmt": "0.81.0",
         "oxlint": "1.95.0",
         "tsrs": "7.1.0-beta.tsrs5",
-        "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-        "vite-plus": "1.5.0",
-        "vitest": "5.1.0"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0",
+        "vitest": "5.1.2"
       },
       "cloudflare": {
         "@cloudflare/vitest-pool-workers": "0.23.0"
       },
       "iac": {
-        "alchemy": "2.0.0-beta.85",
-        "@alchemy.run/cloudflare": "2.0.0-beta.85",
+        "alchemy": "2.0.0-beta.87",
+        "@alchemy.run/cloudflare": "2.0.0-beta.87",
         "effect": "4.1.7",
         "@effect/platform-bun": "4.1.7",
         "@effect/platform-node": "4.1.7"
@@ -63,20 +63,20 @@
       "tanstack": {
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-router-ssr-query": "1.167.3",
-        "@tanstack/react-start": "1.169.5",
-        "@tanstack/router-plugin": "1.169.0",
-        "@tanstack/react-hotkeys": "0.22.0",
+        "@tanstack/react-start": "1.170.0",
+        "@tanstack/router-plugin": "1.170.0",
+        "@tanstack/react-hotkeys": "0.29.6",
         "@tanstack/react-table": "9.3.1",
-        "@tanstack/query-async-storage-persister": "5.107.1",
-        "@tanstack/react-query": "5.107.1",
-        "@tanstack/react-query-persist-client": "5.107.1"
+        "@tanstack/query-async-storage-persister": "5.108.4",
+        "@tanstack/react-query": "5.108.4",
+        "@tanstack/react-query-persist-client": "5.108.4"
       },
       "types": {
         "bun-types": "1.4.5",
-        "@types/node": "26.6.6",
-        "@types/react": "19.3.0",
+        "@types/node": "26.6.11",
+        "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
-        "@cloudflare/workers-types": "5.20261109.1"
+        "@cloudflare/workers-types": "5.20261201.1"
       }
     }
   },
