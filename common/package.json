@@ -136,7 +136,7 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@jfalava/ui-brand": "0.4.0",
+    "@jfalava/ui-brand": "0.4.1",
     "@jfalava/ui-og": "0.3.0",
     "class-variance-authority": "catalog:styling",
     "cn": "catalog:styling",

@@ -17,41 +17,41 @@
         "pluralize": "8.0.0"
       },
       "ui": {
-        "lucide-react": "1.84.0",
+        "lucide-react": "1.87.0",
         "react-resizable-panels": "4.27.0",
-        "shadcn": "4.23.1",
+        "shadcn": "4.24.0",
         "sonner": "2.0.8",
         "blobatar": "2.7.0",
-        "react-colorful": "5.8.2"
+        "react-colorful": "5.9.0"
       },
       "build": {
         "@cloudflare/oxlint-config": "0.2.0",
-        "@effect/tsgo": "0.74.1",
-        "@jfalava/ts-standard": "0.3.8",
-        "@oxlint/plugins": "1.95.0",
-        "@vitejs/plugin-react": "6.3.0",
+        "@effect/tsgo": "0.74.4",
+        "@jfalava/ts-standard": "0.3.9",
+        "@oxlint/plugins": "1.96.0",
+        "@vitejs/plugin-react": "6.3.1",
         "oxc-transform-react": "0.158.0",
         "oxfmt": "0.81.0",
-        "oxlint": "1.95.0",
-        "tsrs": "7.1.0-beta.tsrs5",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-        "vite-plus": "1.8.0",
+        "oxlint": "1.96.0",
+        "tsrs": "7.1.0-beta.tsrs8",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+        "vite-plus": "1.9.0",
         "vitest": "5.1.2"
       },
       "cloudflare": {
         "@cloudflare/vitest-pool-workers": "0.23.0"
       },
       "iac": {
-        "alchemy": "2.0.0-beta.87",
-        "@alchemy.run/cloudflare": "2.0.0-beta.87",
-        "effect": "4.1.7",
-        "@effect/platform-bun": "4.1.7",
-        "@effect/platform-node": "4.1.7"
+        "alchemy": "2.0.0-beta.88",
+        "@alchemy.run/cloudflare": "2.0.0-beta.88",
+        "effect": "4.2.0",
+        "@effect/platform-bun": "4.2.0",
+        "@effect/platform-node": "4.2.0"
       },
       "react": {
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "react-aria-components": "1.22.1"
+        "react-aria-components": "1.23.0"
       },
       "styling": {
         "@tailwindcss/vite": "4.3.5",
@@ -76,7 +76,7 @@
         "@types/node": "26.6.11",
         "@types/react": "19.3.3",
         "@types/react-dom": "19.3.0",
-        "@cloudflare/workers-types": "5.20261201.1"
+        "@cloudflare/workers-types": "5.20261202.1"
       }
     }
   },
