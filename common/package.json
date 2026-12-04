@@ -137,7 +137,7 @@
   },
   "dependencies": {
     "@jfalava/ui-brand": "0.4.1",
-    "@jfalava/ui-og": "0.3.1",
+    "@jfalava/ui-og": "0.3.2",
     "class-variance-authority": "catalog:styling",
     "cn": "catalog:styling",
     "effect": "catalog:iac",
