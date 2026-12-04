@@ -2,6 +2,8 @@
 
 `bun run check` is the read-only gate (lint, format check, typecheck, tests and every `*:check`, then `bun run standard:check`); it never rewrites files. `bun run fix` applies lint and format fixes. Each package has the same verbs; the repo follows `@jfalava/ts-standard`, so add scripts and lint disables the way it requires (see the root README).
 
+Taglines live in `common/src/web-packages.ts`; keep this list in sync with it.
+
 ## For TanStack projects
 
 Use the CLI for queries; utilize JSON output for deterministic parsing:
@@ -14,6 +16,7 @@ tanstack ecosystem --category auth --json
 
 <!-- machine-memory:start -->
 <!-- machine-memory:version 7 remote -->
+
 ## Project memory
 
 This repository keeps durable project knowledge in `machine-memory`, in a remote database shared by every checkout. Every database command takes `--remote`. `machine-memory help workflow` explains each step below in full.
