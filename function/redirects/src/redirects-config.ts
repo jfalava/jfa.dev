@@ -8,6 +8,7 @@ interface RedirectEntry {
 export const redirects: Array<RedirectEntry> = [
   { in: "jfalava.eu", out: "https://jfa.dev" },
   { in: "cv.jfalava.eu", out: "https://jfa.dev" },
+  { in: "www.jfalava.eu", out: "https://jfa.dev" },
   { in: "jfalava.ovh", out: "https://jfa.dev" },
   { in: "www.jfalava.ovh", out: "https://jfa.dev" },
   { in: "proyecto.jfalava.ovh", out: "https://jfa.dev" },
