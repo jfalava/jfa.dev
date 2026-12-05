@@ -16,6 +16,7 @@ tanstack ecosystem --category auth --json
 
 <!-- machine-memory:start -->
 <!-- machine-memory:version 7 remote -->
+
 ## Project memory
 
 This repository keeps durable project knowledge in `machine-memory`, in a remote database shared by every checkout. Every database command takes `--remote`. `machine-memory help workflow` explains each step below in full.
