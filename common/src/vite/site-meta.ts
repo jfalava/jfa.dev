@@ -32,8 +32,9 @@ const SITE_NAME = "JFA";
 /** Identity URLs every worker advertises via rel=me. */
 const REL_ME_URLS = [
   "https://github.com/jfalava",
-  "https://bsky.app/profile/jfa.dev",
+  "https://bsky.app/profile/jfalava.eu",
   "https://x.com/jorgefalava",
+  "https://tangled.org/jfa.dev",
 ] as const;
 
 /**
@@ -42,7 +43,7 @@ const REL_ME_URLS = [
  * handles; this Bluesky profile URL is a placeholder until a fediverse
  * handle exists.
  */
-const FEDIVERSE_CREATOR = "https://bsky.app/profile/jfa.dev";
+const FEDIVERSE_CREATOR = "https://bsky.app/profile/jfalava.eu";
 
 const stringRecordSchema = Schema.Record(Schema.String, Schema.String);
 
