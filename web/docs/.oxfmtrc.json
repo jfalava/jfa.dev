@@ -33,5 +33,13 @@
     "preserveDuplicates": false,
     "preserveWhitespace": false
   },
-  "ignorePatterns": ["cloudflare-env.d.ts", "src/routeTree.gen.ts", "node_modules/**", "bun.lock"]
+  "ignorePatterns": [
+    "cloudflare-env.d.ts",
+    "src/routeTree.gen.ts",
+    "node_modules/**",
+    "bun.lock",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
 }

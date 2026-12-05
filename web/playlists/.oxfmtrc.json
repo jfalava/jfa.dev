@@ -33,5 +33,13 @@
     "preserveDuplicates": false,
     "preserveWhitespace": false
   },
-  "ignorePatterns": ["src/routeTree.gen.ts", "node_modules/**", "bun.lock", "dist/**"]
+  "ignorePatterns": [
+    "src/routeTree.gen.ts",
+    "node_modules/**",
+    "bun.lock",
+    "dist/**",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
 }

@@ -38,6 +38,9 @@
     "src/translations/**",
     "translations/**",
     "node_modules/**",
-    "bun.lock"
+    "bun.lock",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md"
   ]
 }

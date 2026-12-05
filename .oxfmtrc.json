@@ -8,7 +8,15 @@
   "singleQuote": false,
   "trailingComma": "all",
   "insertFinalNewline": true,
-  "ignorePatterns": ["bun.lock"],
+  "ignorePatterns": [
+    "bun.lock",
+    "README.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "STANDARD.md",
+    ".agents/**",
+    ".github/dependabot.yml"
+  ],
   "sortPackageJson": {
     "sortScripts": true
   }

@@ -18,5 +18,5 @@
     "sortSideEffects": false,
     "groups": ["side_effect", "builtin", "internal", "parent", "sibling", "index", "unknown"]
   },
-  "ignorePatterns": ["*.d.ts", "node_modules/**"]
+  "ignorePatterns": ["*.d.ts", "node_modules/**", "README.md", "AGENTS.md", "CLAUDE.md"]
 }
