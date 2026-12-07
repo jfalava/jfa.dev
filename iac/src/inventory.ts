@@ -74,8 +74,11 @@ export const infrastructureInventory = {
   redirects: {
     worker: "jfa-redirects",
     domains: [
+      "jfalava.com",
+      "www.jfalava.com",
       "jfalava.eu",
       "cv.jfalava.eu",
+      "www.jfalava.eu",
       "jfalava.ovh",
       "www.jfalava.ovh",
       "proyecto.jfalava.ovh",

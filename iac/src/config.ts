@@ -101,7 +101,10 @@ const assetPrefixes = [
 ];
 
 const redirectAliases = [
+  "jfalava.com",
+  "www.jfalava.com",
   "cv.jfalava.eu",
+  "www.jfalava.eu",
   "jfalava.ovh",
   "www.jfalava.ovh",
   "proyecto.jfalava.ovh",
