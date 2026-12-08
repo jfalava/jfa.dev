@@ -1,7 +1,7 @@
 import { packageTagline } from "@jfa.dev/common/web-packages";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { DocsLandingView, loadLanding } from "@/components/docs-page";
+import { DocsLandingView, ExternalMark, externalDocs, loadLanding } from "@/components/docs-page";
 
 /**
  * Landing page for the docs root. It shares the docs shell so the sidebar
@@ -51,6 +51,29 @@ function RouteComponent() {
             </li>
           ))}
         </ul>
+        <section className="max-w-2xl space-y-3">
+          <h2 className="font-sans text-xl leading-[0.95] font-semibold tracking-tighter uppercase">
+            Other projects
+          </h2>
+          <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+            {externalDocs.map((project) => (
+              <li key={project.url} className="bg-background sm:odd:last:col-span-2">
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex h-full flex-col gap-1 p-5 no-underline transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span className="inline-flex items-center gap-1 text-sm font-bold tracking-tight text-primary">
+                    {project.title}
+                    <ExternalMark />
+                  </span>
+                  <span className="text-sm text-muted-foreground">{project.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
     </DocsLandingView>
   );

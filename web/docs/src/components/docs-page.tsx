@@ -7,6 +7,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import { Sidebar, SidebarTrigger, useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import { getLayoutTabs } from "fumadocs-ui/layouts/shared";
 import type { LayoutTab } from "fumadocs-ui/layouts/shared";
+import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
@@ -71,6 +72,56 @@ function openKewekeFolders(node: PageTree.Node): PageTree.Node {
   }
   return openedNode;
 }
+
+/** Docs of other projects, hosted on their own sites, in switcher order. */
+export const externalDocs = [
+  {
+    title: "CLANKA",
+    description: "Long-term memory for chat companions.",
+    url: "https://clanka.jfa.dev/",
+  },
+  {
+    title: "MACHINE-MEMORY",
+    description: "Project-scoped memory for LLM agents.",
+    url: "https://machine-memory.jfa.dev/",
+  },
+  {
+    title: "MANIFOLD",
+    description: "Registry maintenance, provider migrations and Paperback backups.",
+    url: "https://manifold.jfa.dev/",
+  },
+  {
+    title: "Outfitting Manager",
+    description: "Bootstrap and maintenance for personal development machines.",
+    url: "https://outfitting.jfa.dev/",
+  },
+] as const;
+
+/** Marks a link that leaves jfa.dev/docs and opens in a new tab. */
+export function ExternalMark() {
+  return (
+    <>
+      <ArrowUpRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </>
+  );
+}
+
+/**
+ * Switcher entries for `externalDocs`. Tabs without a page-tree folder join
+ * the active package's group and are never active; fumadocs' Link opens
+ * their absolute URLs in a new tab.
+ */
+const externalTabs: Array<LayoutTab> = externalDocs.map(({ title, description, url }) => ({
+  url,
+  description,
+  title: (
+    <span className="inline-flex items-center gap-1">
+      {title}
+      <ExternalMark />
+    </span>
+  ),
+}));
 
 /** Shared DocsLayout wiring used by the landing page and every doc page. */
 function DocsShell({
@@ -148,7 +199,7 @@ export function DocsRouteView({ data }: { data: DocsLoaderData }) {
   };
 
   return (
-    <DocsShell tree={tree} tabs={getLayoutTabs(tree)}>
+    <DocsShell tree={tree} tabs={[...getLayoutTabs(tree), ...externalTabs]}>
       <Content path={resolved.path} />
     </DocsShell>
   );
