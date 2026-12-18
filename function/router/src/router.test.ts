@@ -339,29 +339,16 @@ describe("router configuration", () => {
     expect(response.headers.get("location")).toBe("https://jfa.dev/playlists/?q=now");
   });
 
-  test("sends every /branding path to ui.jfa.dev before the mount, and leaves look-alikes", async () => {
-    let forwarded = false;
+  test("sends every /branding path to ui.jfa.dev, and leaves look-alikes", async () => {
     const env = {
-      ROUTES: JSON.stringify({
-        routes: [
-          { binding: "LANDING", path: "/" },
-          { binding: "BRANDING", path: "/branding", preserveMount: true },
-        ],
-      }),
+      ROUTES: JSON.stringify({ routes: [{ binding: "LANDING", path: "/" }] }),
       LANDING: { fetch: async () => new Response("landing") },
-      BRANDING: {
-        fetch: async () => {
-          forwarded = true;
-          return new Response("branding");
-        },
-      },
     };
     for (const path of ["/branding", "/branding/", "/branding/assets/app.js?v=1"]) {
       const response = await router.fetch(new Request(`https://jfa.dev${path}`), env);
       expect(response.status).toBe(301);
       expect(response.headers.get("location")).toBe("https://ui.jfa.dev/");
     }
-    expect(forwarded).toBe(false);
     expect(redirectBrandingPath(new URL("https://jfa.dev/brandings"))).toBeNull();
   });
 });

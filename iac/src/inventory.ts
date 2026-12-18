@@ -11,7 +11,6 @@ export const infrastructureInventory = {
       "/opengraph/*",
       "/hyperscaler-services/*",
       "/keweke/*",
-      "/branding/*",
       "/docs/*",
       "/playlists/*",
     ],
@@ -20,7 +19,6 @@ export const infrastructureInventory = {
       "OPENGRAPH",
       "HYPERSCALER_SERVICES",
       "KEWEKE",
-      "BRANDING",
       "DOCS",
       "PLAYLISTS",
       "COUNTRY_BLOCKLIST",
@@ -47,12 +45,6 @@ export const infrastructureInventory = {
     domains: [],
     publicRoutes: ["/keweke/*"],
     basePath: "/keweke",
-  },
-  brandingMounted: {
-    worker: "jfa-dev-branding",
-    domains: [],
-    publicRoutes: ["/branding/*"],
-    basePath: "/branding",
   },
   docsMounted: {
     worker: "jfa-dev-docs",

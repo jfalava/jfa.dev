@@ -248,37 +248,6 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
     kewekeOptions,
   ).pipe(adopt(true));
 
-  const brandingOptions = {
-    ...workerDefaults(config.workers.brandingMounted),
-    name: config.workers.brandingMounted.name,
-    rootDir: resolve(repositoryRoot, "web/branding"),
-    assets: {
-      runWorkerFirst: false,
-      headers: immutableAssetHeaders("/branding/assets"),
-    },
-  };
-  if (config.workers.brandingMounted.basePath !== undefined) {
-    const env: HyperscalerEnvironment = {
-      VITE_BASE_PATH: config.workers.brandingMounted.basePath,
-    };
-    if (config.workers.brandingMounted.assetBasePath !== undefined) {
-      env.VITE_ASSET_BASE_PATH = config.workers.brandingMounted.assetBasePath;
-    }
-    Object.assign(brandingOptions, { env });
-  }
-  if (config.workers.brandingMounted.domain !== undefined) {
-    Object.assign(brandingOptions, {
-      domain: config.workers.brandingMounted.domain,
-    });
-  }
-  if (isLocal) {
-    Object.assign(brandingOptions, { dev: localDev(3104) });
-  }
-  const brandingMounted = yield* Cloudflare.Website.Vite(
-    "BrandingMountedWorker",
-    brandingOptions,
-  ).pipe(adopt(true));
-
   const docsOptions = {
     ...workerDefaults(config.workers.docsMounted),
     name: config.workers.docsMounted.name,
@@ -372,7 +341,6 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
     OPENGRAPH: typeof opengraph;
     HYPERSCALER_SERVICES: typeof hyperscalerMounted;
     KEWEKE: typeof kewekeMounted;
-    BRANDING: typeof brandingMounted;
     DOCS: typeof docsMounted;
     PLAYLISTS: typeof playlistsMounted;
     COUNTRY_BLOCKLIST?: typeof countryBlocklist;
@@ -384,7 +352,6 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
     OPENGRAPH: opengraph,
     HYPERSCALER_SERVICES: hyperscalerMounted,
     KEWEKE: kewekeMounted,
-    BRANDING: brandingMounted,
     DOCS: docsMounted,
     PLAYLISTS: playlistsMounted,
   };
@@ -455,7 +422,6 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
     opengraph,
     hyperscalerMounted,
     kewekeMounted,
-    brandingMounted,
     docsMounted,
     playlistsMounted,
     router,

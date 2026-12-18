@@ -28,7 +28,6 @@ export type StageConfig = {
     opengraph: WorkerConfig;
     hyperscalerMounted: WorkerConfig;
     kewekeMounted: WorkerConfig;
-    brandingMounted: WorkerConfig;
     docsMounted: WorkerConfig;
     playlistsMounted: WorkerConfig;
     redirects: WorkerConfig;
@@ -58,13 +57,6 @@ const routeDefinitions = {
       preload: true,
       // Lists open a live WebSocket and /admin sits behind Access: prerender only the home.
       preloadExclude: ["/keweke/:path+"],
-      preserveMount: true,
-    },
-    {
-      // Unreachable: the router redirects /branding to ui.jfa.dev before it matches a mount
-      // (function/router/src/router.ts redirectBrandingPath), so it is not prerendered either.
-      binding: "BRANDING",
-      path: "/branding",
       preserveMount: true,
     },
     {
@@ -223,13 +215,6 @@ export function getStageConfig(stage: string | undefined): StageConfig {
         workersDev: normalizedStage !== "production",
         basePath: "/keweke",
         assetBasePath: "/keweke",
-      }),
-      brandingMounted: worker("jfa-dev-branding", normalizedStage, {
-        compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
-        observability: true,
-        workersDev: normalizedStage !== "production",
-        basePath: "/branding",
-        assetBasePath: "/branding",
       }),
       docsMounted: worker("jfa-dev-docs", normalizedStage, {
         compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),

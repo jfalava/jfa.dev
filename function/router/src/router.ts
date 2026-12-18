@@ -12,7 +12,6 @@ export type Bindings = {
   OG_IMG_GEN: WorkerFetcher;
   HYPERSCALER_SERVICES: WorkerFetcher;
   KEWEKE: WorkerFetcher;
-  BRANDING: WorkerFetcher;
   DOCS: WorkerFetcher;
   PLAYLISTS: WorkerFetcher;
   ROUTES: string;
@@ -198,7 +197,7 @@ export function redirectLegacyPlaylistPath(url: URL): Response | null {
   return Response.redirect(redirected.toString(), 301);
 }
 
-/** Branding moved to ui.jfa.dev, a single page, so every path under the old mount goes to its top. */
+/** Branding moved to ui.jfa.dev, a single page, so every path under its old /branding mount goes to its top. */
 const BRANDING_HOME = "https://ui.jfa.dev/";
 
 export function redirectBrandingPath(url: URL): Response | null {
