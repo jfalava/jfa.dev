@@ -54,18 +54,21 @@ export function sitemap(options: SitemapOptions = {}): Plugin {
 
   const build = (): SitemapFiles => {
     const paths = buildMountedPaths(
-      webPackages.map((webPackage) => {
-        const directory = webPackage.path === "/" ? "landing" : webPackage.path.slice(1);
-        const packageRoot = path.resolve(webRoot, directory);
-        return {
-          mountPath: webPackage.path,
-          routesDir: path.resolve(packageRoot, "src", "routes"),
-          contentDir: webPackage.sitemapContentDir
-            ? path.resolve(packageRoot, webPackage.sitemapContentDir)
-            : undefined,
-          exclude: webPackage.sitemapExclude,
-        };
-      }),
+      // A package advertised off jfa.dev (`href`) keeps its mount out of the sitemap.
+      webPackages
+        .filter((webPackage) => webPackage.href === undefined)
+        .map((webPackage) => {
+          const directory = webPackage.path === "/" ? "landing" : webPackage.path.slice(1);
+          const packageRoot = path.resolve(webRoot, directory);
+          return {
+            mountPath: webPackage.path,
+            routesDir: path.resolve(packageRoot, "src", "routes"),
+            contentDir: webPackage.sitemapContentDir
+              ? path.resolve(packageRoot, webPackage.sitemapContentDir)
+              : undefined,
+            exclude: webPackage.sitemapExclude,
+          };
+        }),
     );
     const result: SitemapFiles = {
       sitemap: buildUrlset(origin, "/", paths),

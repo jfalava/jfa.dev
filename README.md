@@ -9,4 +9,4 @@ Small web tools I build and use.
 - [KEWEKE](https://jfa.dev/keweke/): yet another collaborative shopping list
 - [PLAYLISTS](https://jfa.dev/playlists/): Apple Music playlists and what I'm playing on ListenBrainz
 - [DOCS](https://jfa.dev/docs/): how the jfa.dev apps work
-- [Branding](https://jfa.dev/branding/): the shared UI kit behind every jfa.dev app
+- [Branding](https://ui.jfa.dev/): the shared UI kit behind every jfa.dev app

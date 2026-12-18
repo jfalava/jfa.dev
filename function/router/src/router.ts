@@ -198,6 +198,17 @@ export function redirectLegacyPlaylistPath(url: URL): Response | null {
   return Response.redirect(redirected.toString(), 301);
 }
 
+/** Branding moved to ui.jfa.dev, a single page, so every path under the old mount goes to its top. */
+const BRANDING_HOME = "https://ui.jfa.dev/";
+
+export function redirectBrandingPath(url: URL): Response | null {
+  const { pathname } = url;
+  if (pathname !== "/branding" && !pathname.startsWith("/branding/")) {
+    return null;
+  }
+  return Response.redirect(BRANDING_HOME, 301);
+}
+
 function isRecord(value: JsonValue): value is JsonObject {
   return Object.prototype.toString.call(value) === "[object Object]";
 }
@@ -354,6 +365,10 @@ app.all("*", async (c) => {
   const playlistRedirect = redirectLegacyPlaylistPath(requestUrl);
   if (playlistRedirect) {
     return playlistRedirect;
+  }
+  const brandingRedirect = redirectBrandingPath(requestUrl);
+  if (brandingRedirect) {
+    return brandingRedirect;
   }
 
   const pathname = requestUrl.pathname;

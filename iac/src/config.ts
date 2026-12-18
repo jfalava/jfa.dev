@@ -61,9 +61,10 @@ const routeDefinitions = {
       preserveMount: true,
     },
     {
+      // Unreachable: the router redirects /branding to ui.jfa.dev before it matches a mount
+      // (function/router/src/router.ts redirectBrandingPath), so it is not prerendered either.
       binding: "BRANDING",
       path: "/branding",
-      preload: true,
       preserveMount: true,
     },
     {

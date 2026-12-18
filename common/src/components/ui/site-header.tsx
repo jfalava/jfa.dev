@@ -316,7 +316,7 @@ function PackageSwitcher({
           {packages.map((pkg) => (
             <DropdownMenuItem
               key={pkg.path}
-              href={pkg.path === "/" ? "/" : `${pkg.path}/`}
+              href={pkg.href ?? (pkg.path === "/" ? "/" : `${pkg.path}/`)}
               textValue={`${pkg.title} ${pkg.tagline}`}
             >
               <PackageBrand subtitle={pkg.tagline} title={pkg.title} />

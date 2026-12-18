@@ -10,6 +10,12 @@ export interface WebPackage {
    * landing page's tool list, so every surface describes the app the same way.
    */
   tagline: string;
+  /**
+   * Where links to the package go when it lives off jfa.dev, such as
+   * `https://ui.jfa.dev/`. The switcher links there instead of the mount, and
+   * the shared sitemap leaves the mount out.
+   */
+  href?: string;
   /** Mount-relative route prefixes omitted from the shared sitemap. */
   sitemapExclude?: Array<string>;
   /** Directory of content pages, relative to the package root. */
@@ -69,6 +75,7 @@ export const webPackages: Array<WebPackage> = [
     path: "/branding",
     title: "Branding",
     tagline: "The shared UI kit behind every app",
+    href: "https://ui.jfa.dev/",
   },
 ];
 
