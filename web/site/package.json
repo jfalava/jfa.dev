@@ -1,0 +1,37 @@
+{
+  "name": "@jfa.dev/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp build",
+    "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "fix": "bun run lint:fix && bun run format",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
+    "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
+    "test": "bun test",
+    "typecheck": "effect-tsgo tsrs --noEmit"
+  },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "4.4.0",
+    "@jfa.dev/common": "workspace:*",
+    "@jfalava/ui-effect-ui": "0.18.0",
+    "@jfalava/ui-look": "0.2.1",
+    "effect": "catalog:iac",
+    "fuse.js": "catalog:backend"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:types",
+    "@oxlint/plugins": "catalog:build",
+    "@tailwindcss/vite": "catalog:styling",
+    "@types/node": "catalog:types",
+    "bun-types": "catalog:types",
+    "oxfmt": "catalog:build",
+    "oxlint": "catalog:build",
+    "tailwindcss": "catalog:styling",
+    "tsrs": "catalog:build",
+    "vite": "catalog:build",
+    "vite-plus": "catalog:build"
+  }
+}

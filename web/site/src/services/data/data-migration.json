@@ -1,0 +1,43 @@
+[
+  {
+    "category": "data-migration",
+    "categoryName": "Data Migration",
+    "aws": "DMS",
+    "awsUrl": "https://aws.amazon.com/dms/",
+    "azure": "Database Migration Service",
+    "azureUrl": "https://azure.microsoft.com/en-us/products/database-migration/",
+    "gcp": "Database Migration Service",
+    "gcpUrl": "https://cloud.google.com/database-migration",
+    "oracle": "Zero Downtime Migration",
+    "oracleUrl": "https://www.oracle.com/database/zero-downtime-migration/",
+    "cloudflare": "—",
+    "description": "Cloud migration service"
+  },
+  {
+    "category": "data-migration",
+    "categoryName": "Data Migration",
+    "aws": "DataSync",
+    "awsUrl": "https://aws.amazon.com/datasync/",
+    "azure": "Data Box",
+    "azureUrl": "https://azure.microsoft.com/en-us/products/databox/",
+    "gcp": "Storage Transfer Service",
+    "gcpUrl": "https://cloud.google.com/storage-transfer-service",
+    "oracle": "—",
+    "cloudflare": "Super Slurper",
+    "description": "Offline and online bulk data transfer",
+    "cloudflareUrl": "https://developers.cloudflare.com/r2/data-migration/super-slurper/"
+  },
+  {
+    "category": "data-migration",
+    "categoryName": "Data Migration",
+    "aws": "Application Migration Service",
+    "awsUrl": "https://aws.amazon.com/application-migration-service/",
+    "azure": "Azure Migrate",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview",
+    "gcp": "Migrate to Virtual Machines",
+    "gcpUrl": "https://cloud.google.com/products/cloud-migration/virtual-machines",
+    "oracle": "—",
+    "cloudflare": "—",
+    "description": "Lift-and-shift migration of servers to the cloud by replicating them"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "category": "big-data",
+    "categoryName": "Big Data",
+    "aws": "EMR",
+    "awsUrl": "https://aws.amazon.com/emr/",
+    "azure": "HDInsight",
+    "azureUrl": "https://azure.microsoft.com/en-us/products/hdinsight/",
+    "gcp": "Dataproc",
+    "gcpUrl": "https://cloud.google.com/dataproc",
+    "oracle": "Big Data Service",
+    "oracleUrl": "https://www.oracle.com/big-data/",
+    "cloudflare": "—",
+    "description": "Managed Hadoop and Spark service"
+  },
+  {
+    "category": "big-data",
+    "categoryName": "Big Data",
+    "aws": "Kinesis",
+    "awsUrl": "https://aws.amazon.com/kinesis/",
+    "azure": "Event Hubs",
+    "azureUrl": "https://azure.microsoft.com/en-us/products/event-hubs/",
+    "gcp": "Pub/Sub",
+    "gcpUrl": "https://cloud.google.com/pubsub",
+    "oracle": "Streaming",
+    "oracleUrl": "https://www.oracle.com/cloud/streaming/",
+    "cloudflare": "—",
+    "description": "Real-time data streaming"
+  },
+  {
+    "category": "big-data",
+    "categoryName": "Big Data",
+    "aws": "MSK",
+    "awsUrl": "https://aws.amazon.com/msk/",
+    "azure": "Event Hubs",
+    "azureUrl": "https://azure.microsoft.com/en-us/products/event-hubs/",
+    "gcp": "Pub/Sub",
+    "gcpUrl": "https://cloud.google.com/pubsub",
+    "oracle": "Streaming (Kafka)",
+    "oracleUrl": "https://www.oracle.com/cloud/streaming/",
+    "cloudflare": "—",
+    "description": "Managed Kafka clusters"
+  }
+]

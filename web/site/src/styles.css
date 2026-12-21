@@ -1,0 +1,180 @@
+/* The blocks' layout first, in a layer that must come before Tailwind's, then Tailwind, then
+ * their look on the brand's theme. */
+@import "@jfalava/ui-effect-ui/layout.css";
+@import "tailwindcss";
+@import "@jfalava/ui-look";
+/* The landing page's name. */
+@import "@jfa.dev/common/pretendard.css";
+
+@layer base {
+  html {
+    caret-color: var(--foreground);
+    scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+@layer components {
+  /* SHELL */
+
+  .site {
+    @apply grid h-dvh grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground;
+  }
+  .site-main {
+    @apply flex min-h-0 min-w-0 flex-col;
+  }
+  .site[data-resizing] {
+    @apply select-none;
+  }
+  /* Phones have no sidebar column. */
+  @media (width < 48rem) {
+    .site {
+      @apply grid-cols-1;
+    }
+  }
+  /* Each page lays itself out by its pane's width, which a split view changes. */
+  .ui-pane-content {
+    @apply h-full;
+    container-type: inline-size;
+  }
+
+  a.ui-button {
+    @apply no-underline;
+  }
+
+  /* HOME */
+
+  .hero {
+    --hero-light: #6d5cff;
+    --hero-middle: #2b2f8f;
+    --hero-dark: #0e1116;
+    @apply relative isolate grid h-full min-h-72 grid-rows-[minmax(0,1fr)_auto] overflow-hidden px-4 pb-4 text-white;
+    background: var(--hero-dark);
+  }
+  .hero-ground {
+    @apply pointer-events-none absolute inset-0 -z-10 size-full;
+    background: linear-gradient(
+      135deg,
+      var(--hero-light) 0%,
+      var(--hero-middle) 55%,
+      var(--hero-dark) 100%
+    );
+  }
+  /* A tenth of the pane's width per em sets the name on two lines at any size. */
+  .hero-name {
+    @apply m-auto max-w-5xl cursor-default text-center uppercase select-none;
+    font-family: Pretendard, var(--font-sans);
+    font-size: clamp(1.875rem, 10cqw, 6.4rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  .hero-name span {
+    @apply inline-block whitespace-nowrap;
+  }
+  .hero-shelf {
+    @apply mx-auto flex min-h-12 w-full max-w-5xl min-w-0 items-center gap-3 rounded-lg border border-white/15 px-3 backdrop-blur-md;
+    background: color-mix(in oklab, var(--hero-dark) 60%, transparent);
+  }
+  .hero-shelf h2 {
+    @apply shrink-0 border-r border-white/15 pr-3 text-sm text-white/65;
+  }
+  .hero-shelf ul {
+    @apply flex min-w-0 gap-2 overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .hero-shelf .ui-button {
+    @apply bg-white/10 text-white/85 hover:bg-white/20 hover:text-white;
+  }
+  .hero-shelf :focus-visible {
+    @apply outline-2 -outline-offset-2 outline-white;
+  }
+  /* The shelf's edges fade while repositories scroll past them. */
+  @supports (animation-timeline: scroll()) {
+    .hero-shelf ul {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--shelf-start),
+        #000 calc(100% - var(--shelf-end)),
+        transparent
+      );
+      animation:
+        shelf-start linear both,
+        shelf-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range:
+        0 2rem,
+        calc(100% - 2rem) 100%;
+    }
+  }
+
+  /* HYPERSCALER SERVICES */
+
+  /* The headings stay while the rows scroll under them; a border on a sticky cell would not. */
+  .services-table .ui-ledger-heading {
+    @apply sticky top-0 z-10 border-b-0 bg-background shadow-[inset_0_-1px_0_var(--line)];
+  }
+  .services-table .services-cell {
+    @apply align-top first:pl-4 last:pr-4;
+  }
+  .services-table .ui-ledger-heading.services-cell {
+    @apply align-middle;
+  }
+  .services-table .ui-ledger-row {
+    @apply hover:bg-surface;
+  }
+  /* Nearly every cell is a link, so only the one pointed at is underlined. */
+  .services-table a:not(:hover, :focus-visible) {
+    @apply no-underline;
+  }
+  :is(.services-aws, .services-azure, .services-gcp, .services-oracle, .services-cloudflare):is(
+      .ui-ledger-heading
+    )::before {
+    @apply mr-1.5 inline-block size-3.5 bg-contain bg-center bg-no-repeat align-[-0.125em];
+    content: "";
+    background-image: var(--provider);
+  }
+  .services-aws {
+    --provider: url("/icons/aws.svg");
+  }
+  :root[data-mode="dark"] .services-aws {
+    --provider: url("/icons/aws-dark.svg");
+  }
+  .services-azure {
+    --provider: url("/icons/azure.svg");
+  }
+  .services-gcp {
+    --provider: url("/icons/gcp.svg");
+  }
+  .services-oracle {
+    --provider: url("/icons/ocl.svg");
+  }
+  .services-cloudflare {
+    --provider: url("/icons/cloudflare.svg");
+  }
+}
+
+@property --shelf-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --shelf-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes shelf-start {
+  to {
+    --shelf-start: 2rem;
+  }
+}
+@keyframes shelf-end {
+  from {
+    --shelf-end: 2rem;
+  }
+}

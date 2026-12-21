@@ -1,0 +1,24 @@
+import { Schema } from "effect";
+import { Route } from "effect/ui";
+
+import { ServiceProvider } from "./services/catalog.ts";
+
+/**
+ * The site's routes: every app is a section of this one page, and each tab holds one of these.
+ * The address is always the focused tab's route.
+ */
+
+/** Free text in a search param. Longer text is refused rather than kept in every saved tab. */
+const Text = Schema.optional(Schema.String.check(Schema.isMaxLength(200)));
+
+export const SiteRoute = Route.union({
+  Home: Route.make("/"),
+  Services: Route.make("/hyperscaler-services", {
+    search: { q: Text, provider: Schema.optional(ServiceProvider), category: Text },
+  }),
+  NotFound: Route.make("/*"),
+});
+export type SiteRoute = typeof SiteRoute.Type;
+
+/** A route's full href, the identity that tabs and their histories compare by. */
+export const hrefOf = (route: SiteRoute): string => SiteRoute.print(route);

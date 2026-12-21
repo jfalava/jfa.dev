@@ -22,6 +22,12 @@
 
     // Turns the Effect diagnostics on. Without this entry typecheck passes a floating Effect.
     // Package tsconfigs must not override `plugins`.
-    "plugins": [{ "name": "@effect/language-service" }]
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": ["effect/reactivity", "effect/ui"],
+        "allowedExperimentalApis": ["effect/ui"]
+      }
+    ]
   }
 }
