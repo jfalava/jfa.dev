@@ -5,7 +5,6 @@
     "packages": [
       "common",
       "iac",
-      "tools/ui-lint",
       "web/*",
       "function/*"
     ],
