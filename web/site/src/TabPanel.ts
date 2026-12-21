@@ -11,6 +11,9 @@ const HomePage = Component.lazy("HomePage", () =>
 const ServicesPage = Component.lazy("ServicesPage", () =>
   import("./pages/ServicesPage.ts").then((module) => module.ServicesPage),
 );
+const PlaylistsPage = Component.lazy("PlaylistsPage", () =>
+  import("./pages/PlaylistsPage.ts").then((module) => module.PlaylistsPage),
+);
 
 /** What a page asks of the shell, which receives these as its own Messages. */
 export const PageEvents = UiSchema.TaggedEnum({
@@ -25,6 +28,7 @@ export const TabPanel = Html.component({
   props: Schema.Struct({
     tab: Schema.String,
     route: SiteRoute,
+    isShown: Schema.Boolean,
     /** Changes to another non-zero value when the page's search should take the focus. */
     focusRequest: Schema.Finite,
   }),
@@ -38,7 +42,7 @@ export const TabPanel = Html.component({
     FollowedLink: ($, link) => $.emit(PageEvents.FollowedLink(link)),
   },
   view: (h) => {
-    const { tab, route, focusRequest } = h.props;
+    const { tab, route, isShown, focusRequest } = h.props;
     // A new path mounts a fresh page; a change to the search alone updates it in place.
     const key = SiteRoute.printPath(route);
     const fallback = (result: { readonly _tag: string }) =>
@@ -57,6 +61,8 @@ export const TabPanel = Html.component({
           },
           fallback,
         }),
+      Playlists: ({ search }) =>
+        PlaylistsPage(h, { key, props: { list: search.list, isShown }, fallback }),
       NotFound: () =>
         h.div
           .class("grid h-full place-content-center justify-items-center gap-4 p-6 text-center")

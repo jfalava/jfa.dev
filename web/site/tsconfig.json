@@ -5,5 +5,5 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["@cloudflare/workers-types", "bun-types", "node", "vite/client"]
   },
-  "include": ["*.ts", "src/**/*.ts"]
+  "include": ["*.ts", "scripts/**/*.ts", "src/**/*.ts"]
 }

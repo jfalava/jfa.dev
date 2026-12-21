@@ -5,6 +5,7 @@
   "scripts": {
     "build": "vp build",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
+    "fetch:playlists": "bun run scripts/fetch-playlists.ts",
     "fix": "bun run lint:fix && bun run format",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

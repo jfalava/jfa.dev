@@ -1,9 +1,11 @@
 import CloudServerIcon from "@hugeicons/core-free-icons/CloudServerIcon";
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
+import Playlist01Icon from "@hugeicons/core-free-icons/Playlist01Icon";
 import { webPackages } from "@jfa.dev/common/web-packages";
 import type { IconData } from "@jfalava/ui-effect-ui/icon";
 import type { Result } from "@jfalava/ui-effect-ui/omnibar";
 
+import { DEFAULT_PLAYLIST, PlaylistId, playlists } from "./playlists/catalog.ts";
 import { SiteRoute, hrefOf } from "./routes.ts";
 
 /** The apps on this page, as the sidebar, the tabs, the palette and the share cards name them. */
@@ -47,6 +49,14 @@ export const apps: ReadonlyArray<Section> = [
     description: taglineOf("/hyperscaler-services"),
     icon: CloudServerIcon,
   },
+  {
+    tag: "Playlists",
+    href: hrefOf(SiteRoute.Playlists({ search: {} })),
+    label: "Playlists",
+    title: "Playlists by JFA",
+    description: taglineOf("/playlists"),
+    icon: Playlist01Icon,
+  },
 ];
 
 export const sections: ReadonlyArray<Section> = [home, ...apps];
@@ -54,8 +64,11 @@ export const sections: ReadonlyArray<Section> = [home, ...apps];
 export const sectionOf = (route: SiteRoute): Section | undefined =>
   sections.find((section) => section.tag === route._tag);
 
-/** What a tab is called in the strip: a search names it by its text. */
+/** What a tab is called in the strip: a search names it by its text, a playlist by its name. */
 export const labelOf = (route: SiteRoute): string => {
+  if (route._tag === "Playlists" && route.search.list !== undefined) {
+    return playlists[route.search.list].label;
+  }
   const query = route._tag === "Services" ? route.search.q?.trim() : undefined;
   return query ? `Services: ${query}` : (sectionOf(route)?.label ?? "Page not found");
 };
@@ -70,3 +83,19 @@ export const sectionResults: ReadonlyArray<Result> = sections.map((section) => (
   thumb: null,
   pills: [],
 }));
+
+/** Every playlist but the one its section opens on, for the palette to go straight to. */
+export const playlistResults: ReadonlyArray<Result> = PlaylistId.literals
+  .filter((id) => id !== DEFAULT_PLAYLIST)
+  .map((id) => {
+    const href = hrefOf(SiteRoute.Playlists({ search: { list: id } }));
+    return {
+      key: href,
+      kind: "page",
+      title: playlists[id].label,
+      meta: "Playlist",
+      href,
+      thumb: null,
+      pills: [],
+    };
+  });

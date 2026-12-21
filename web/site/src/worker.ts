@@ -4,7 +4,15 @@ import { HtmlServer } from "effect/ui/html";
 
 import { SiteApp } from "./App.ts";
 import { serverCommands } from "./commands.ts";
-import { GetRepositories, REPOSITORIES_PATH } from "./data.ts";
+import {
+  GetNowPlaying,
+  GetPlaylist,
+  GetRepositories,
+  NOW_PLAYING_PATH,
+  REPOSITORIES_PATH,
+  readPlaylist,
+} from "./data.ts";
+import { readNowPlaying } from "./playlists/now-playing.server.ts";
 import { readRail } from "./rail.ts";
 import { readRepositories } from "./repositories.server.ts";
 import { SiteRoute } from "./routes.ts";
@@ -17,8 +25,9 @@ import { SiteRoute } from "./routes.ts";
 
 type SiteEnv = Readonly<{
   ASSETS: Fetcher;
-  /** A Secrets Store binding; a local Worker runs without it. */
+  /** Secrets Store bindings; a local Worker runs without them. */
   GITHUB_TOKEN?: unknown;
+  LISTENBRAINZ_TOKEN?: unknown;
 }>;
 
 /** How long a page waits for its queries; the browser asks again for what misses it. */
@@ -56,6 +65,11 @@ const page = async (request: Request, env: SiteEnv, url: URL): Promise<Response>
       Layer.mergeAll(
         Router.static({ routes: SiteRoute, url: path }),
         GetRepositories.toLayer(() => Effect.promise(() => readRepositories(env.GITHUB_TOKEN))),
+        GetPlaylist.toLayer(({ id }) =>
+          readPlaylist(id, (file) => env.ASSETS.fetch(new URL(file, url))),
+        ),
+        // The page asks for what is playing from the browser alone (data.ts).
+        GetNowPlaying.toLayer(() => Effect.never),
         serverCommands,
       ),
     ),
@@ -83,6 +97,11 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === REPOSITORIES_PATH) {
       return Response.json(await readRepositories(env.GITHUB_TOKEN));
+    }
+    if (url.pathname === NOW_PLAYING_PATH) {
+      return Response.json(await readNowPlaying(env.ASSETS, url.origin, env.LISTENBRAINZ_TOKEN), {
+        headers: { "cache-control": "no-store" },
+      });
     }
     return page(request, env, url);
   },

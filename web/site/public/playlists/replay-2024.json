@@ -1,0 +1,1005 @@
+{
+  "fetchedAt": "2026-08-30T14:34:13.013Z",
+  "tracks": [
+    {
+      "songId": "1724935688",
+      "title": "One Night/All Night",
+      "artist": "Justice",
+      "album": "Hyperdrama",
+      "durationMs": 276067,
+      "url": "https://music.apple.com/es/album/one-night-all-night/1724935208?i=1724935688",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/6c/30/d16c300f-c26c-89f1-9207-23b71c5e6584/5056556135845_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2Oidi4pAbR9X81PBaV71N8"
+    },
+    {
+      "songId": "1725205874",
+      "title": "Abode of the Perfect Soul",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 448853,
+      "url": "https://music.apple.com/es/album/abode-of-the-perfect-soul/1725205865?i=1725205874",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6RrUexWtOLbuU8K3YxF7oh"
+    },
+    {
+      "songId": "1725205875",
+      "title": "Plērōma",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 360840,
+      "url": "https://music.apple.com/es/album/pl%C4%93r%C5%8Dma/1725205865?i=1725205875",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6cSBdOJoBAKGnAnFijdBgW"
+    },
+    {
+      "songId": "968818438",
+      "title": "Call It Love (if You Want To) [feat. Lawrence Hart]",
+      "artist": "George FitzGerald",
+      "album": "Fading Love",
+      "durationMs": 267427,
+      "url": "https://music.apple.com/es/album/call-it-love-if-you-want-to-feat-lawrence-hart/968818429?i=968818438",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/de/9b/8b/de9b8ba5-30bf-7f15-eae6-c51d077b1bca/887832008660.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0Dbp2nqMHeSLHuuSWLAPDb"
+    },
+    {
+      "songId": "1440838060",
+      "title": "Let It Happen",
+      "artist": "Tame Impala",
+      "album": "Currents",
+      "durationMs": 466893,
+      "url": "https://music.apple.com/es/album/let-it-happen/1440838039?i=1440838060",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a8/2e/b4/a82eb490-f30a-a321-461a-0383c88fec95/15UMGIM23316.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2X485T9Z5Ly0xyaghN73ed"
+    },
+    {
+      "songId": "1724935214",
+      "title": "Generator",
+      "artist": "Justice",
+      "album": "Hyperdrama",
+      "durationMs": 282747,
+      "url": "https://music.apple.com/es/album/generator/1724935208?i=1724935214",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/6c/30/d16c300f-c26c-89f1-9207-23b71c5e6584/5056556135845_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4sF1MqAGu6HKx2Ggw20Xn4"
+    },
+    {
+      "songId": "1600464275",
+      "title": "Stray the Skies",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 253440,
+      "url": "https://music.apple.com/es/album/stray-the-skies/1600464273?i=1600464275",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6jThR0awiyS0fKergKhlrR"
+    },
+    {
+      "songId": "1748180380",
+      "title": "The World Breathes with Me",
+      "artist": "Caligula's Horse",
+      "album": "Charcoal Grace (Deluxe Edition)",
+      "durationMs": 600000,
+      "url": "https://music.apple.com/es/album/the-world-breathes-with-me/1748180367?i=1748180380",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c0/47/7f/c0477fb2-f17a-1d3d-f9dd-88f48afce35e/196872156812.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/74m79E0uUHdiTz21iqKf6D"
+    },
+    {
+      "songId": "1750055082",
+      "title": "Cannibal (feat. Anders Fridén & In Flames)",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 302867,
+      "url": "https://music.apple.com/es/album/cannibal-feat-anders-frid%C3%A9n-in-flames/1750055081?i=1750055082",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1prhJo0ltaMJa5T0Y7l0kz"
+    },
+    {
+      "songId": "1655225567",
+      "title": "Soviet Connection (Theme from Gta IV)",
+      "artist": "Michael Hunter",
+      "album": "The Music of Grand Theft Auto IV",
+      "durationMs": 171546,
+      "url": "https://music.apple.com/es/album/soviet-connection-theme-from-gta-iv/1655225566?i=1655225567",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/fa/2b/9c/fa2b9c66-f249-a9cd-3bef-804f28174410/859700676738.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4VWmybjnJ0Oh0PEkNaH2f8"
+    },
+    {
+      "songId": "912994793",
+      "title": "Friends in High Places",
+      "artist": "George FitzGerald",
+      "album": "Shackled - Single",
+      "durationMs": 451069,
+      "url": "https://music.apple.com/es/album/friends-in-high-places/912994789?i=912994793",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/c2/67/6a/c2676a1a-a5c5-0cfa-d8f6-f684e2ac5c98/5055317219015_Cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6OT7Ftd7f9rUWTLYrQ5ovr"
+    },
+    {
+      "songId": "1750055088",
+      "title": "Paper Wolf",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 267027,
+      "url": "https://music.apple.com/es/album/paper-wolf/1750055081?i=1750055088",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1IvDaHVYaRncZlNeLAA76g"
+    },
+    {
+      "songId": "1291291310",
+      "title": "Burns",
+      "artist": "George FitzGerald",
+      "album": "Burns - Single",
+      "durationMs": 253999,
+      "url": "https://music.apple.com/es/album/burns/1291291302?i=1291291310",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/85/e6/e3/85e6e3c6-9f69-805c-35a4-27722891e2cd/887832013084.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2DeV4SryfbbEM1YgedzKP4"
+    },
+    {
+      "songId": "1462072499",
+      "title": "How Soon Is Now (Dirty South)",
+      "artist": "David Guetta",
+      "album": "One More Love",
+      "durationMs": 250440,
+      "url": "https://music.apple.com/es/album/how-soon-is-now-dirty-south/1462072338?i=1462072499",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8d/b5/8c/8db58c39-5f2f-cb85-b905-a566d492af1c/5099967883356.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5NThOInQkmb3j4CiOuFqdJ"
+    },
+    {
+      "songId": "1541410991",
+      "title": "Court of the Matriarch",
+      "artist": "Dvne",
+      "album": "Etemen Ænka",
+      "durationMs": 433920,
+      "url": "https://music.apple.com/es/album/court-of-the-matriarch/1541410988?i=1541410991",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0d/98/57/0d985775-e80d-2b6e-cf4f-46d34fb5c788/Dvne_-_Etemen_nka.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1UmtBziJHs9MpYBIu7hjMT"
+    },
+    {
+      "songId": "1600464581",
+      "title": "A Stare Without Eyes",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 298120,
+      "url": "https://music.apple.com/es/album/a-stare-without-eyes/1600464273?i=1600464581",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4OfBM5k4MkZBpn6i4SUF7F"
+    },
+    {
+      "songId": "1722117096",
+      "title": "Gleams",
+      "artist": "George FitzGerald",
+      "album": "Gleams - Single",
+      "durationMs": 293134,
+      "url": "https://music.apple.com/es/album/gleams/1722117095?i=1722117096",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/46/ce/cc/46cecc7d-1497-9ace-4b93-96ddb73e6945/887832017969.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/07SjDKarzZO519FaIfGxT1"
+    },
+    {
+      "songId": "1750055083",
+      "title": "Break My Lying Tongue",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 230160,
+      "url": "https://music.apple.com/es/album/break-my-lying-tongue/1750055081?i=1750055083",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4jJemM5zZ1D6w66W68wHxr"
+    },
+    {
+      "songId": "1556094217",
+      "title": "Kodama",
+      "artist": "Alcest",
+      "album": "Kodama",
+      "durationMs": 547400,
+      "url": "https://music.apple.com/es/album/kodama/1556093973?i=1556094217",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/8c/15/248c15c7-d25c-6ba5-d058-a44ba229834b/541.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/300bSfVhnNrXHZEHKxQjPU"
+    },
+    {
+      "songId": "590434071",
+      "title": "When They Come for Me",
+      "artist": "LINKIN PARK",
+      "album": "A Thousand Suns (Deluxe Edition)",
+      "durationMs": 293469,
+      "url": "https://music.apple.com/es/album/when-they-come-for-me/590434066?i=590434071",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c8/48/6b/c8486bda-1628-6fd9-68f4-27a256a4bf3b/093624948940.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1uaIJkuGvwSu7qWHOwCYbV"
+    },
+    {
+      "songId": "1511959789",
+      "title": "Maniac (feat. Yann Ligner)",
+      "artist": "Carpenter Brut",
+      "album": "Maniac (feat. Yann Ligner) - Single",
+      "durationMs": 278313,
+      "url": "https://music.apple.com/es/album/maniac-feat-yann-ligner/1511959478?i=1511959789",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/14/a8/77/14a87761-3ca4-6549-cc38-e011c5d5f76b/20UMGIM35677.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0tuanbw0frzjuxc2wAGxZR"
+    },
+    {
+      "songId": "1676014227",
+      "title": "Reminder",
+      "artist": "Moderat",
+      "album": "III (Deluxe Edition)",
+      "durationMs": 234073,
+      "url": "https://music.apple.com/es/album/reminder/1676013750?i=1676014227",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c1/ae/41/c1ae419f-4876-6de5-8f28-af007a6c54c1/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2DP2UCTKZpI2YTgUTm2ESs"
+    },
+    {
+      "songId": "1440838488",
+      "title": "The Less I Know the Better",
+      "artist": "Tame Impala",
+      "album": "Currents",
+      "durationMs": 218880,
+      "url": "https://music.apple.com/es/album/the-less-i-know-the-better/1440838039?i=1440838488",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a8/2e/b4/a82eb490-f30a-a321-461a-0383c88fec95/15UMGIM23316.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6K4t31amVTZDgR3sKmwUJJ"
+    },
+    {
+      "songId": "1444113593",
+      "title": "Fuck All Y'all",
+      "artist": "Saliva",
+      "album": "Survival of the Sickest",
+      "durationMs": 208799,
+      "url": "https://music.apple.com/es/album/fuck-all-yall/1444113494?i=1444113593",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f1/8f/99/f18f99d0-e027-d03a-90c4-ae5e55d5cd45/00602547392053.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/49Z64SGdTsbI6plTtKvJJJ"
+    },
+    {
+      "songId": "1750055461",
+      "title": "I Don't Know How We Got Here",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 213253,
+      "url": "https://music.apple.com/es/album/i-dont-know-how-we-got-here/1750055081?i=1750055461",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5aCeaKoAsiwNGvvhwW7cfa"
+    },
+    {
+      "songId": "1460466887",
+      "title": "Wheel of Time",
+      "artist": "Blind Guardian",
+      "album": "At the Edge of Time",
+      "durationMs": 536160,
+      "url": "https://music.apple.com/es/album/wheel-of-time/1460466770?i=1460466887",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/c8/85/b2/c885b2dd-de5b-b697-e971-cc492b12288c/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/16Z7RW76CpuaewB1U8H4cn"
+    },
+    {
+      "songId": "1497230972",
+      "title": "Borderline",
+      "artist": "Tame Impala",
+      "album": "The Slow Rush",
+      "durationMs": 237800,
+      "url": "https://music.apple.com/es/album/borderline/1497230760?i=1497230972",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/65/e3/e7/65e3e740-b69f-f5cb-f2e6-7dedb5265ac9/19UMGIM96748.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5hM5arv9KDbCHS0k9uqwjr"
+    },
+    {
+      "songId": "1470212404",
+      "title": "Infinite Stare",
+      "artist": "Best Youth",
+      "album": "Highway Moon (Deluxe Edition)",
+      "durationMs": 213333,
+      "url": "https://music.apple.com/es/album/infinite-stare/1470211914?i=1470212404",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/fd/d8/04/fdd804e2-4ffc-9fb0-1c3a-1ce041d463c9/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3c58QF9EUX4Juc1OEdlcYn"
+    },
+    {
+      "songId": "469202552",
+      "title": "Planisphere",
+      "artist": "Justice",
+      "album": "Audio, Video, Disco.",
+      "durationMs": 1059733,
+      "url": "https://music.apple.com/es/album/planisphere/469202499?i=469202552",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/45/a7/26/45a72600-3b23-1586-37d1-12868837bf70/mzi.mhmawwpw.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/18IARgL5t0TkfCvARd8Ndn"
+    },
+    {
+      "songId": "1260662186",
+      "title": "The Crimson Path",
+      "artist": "Dvne",
+      "album": "Asheran",
+      "durationMs": 503250,
+      "url": "https://music.apple.com/es/album/the-crimson-path/1260662028?i=1260662186",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/d3/9d/d5/d39dd5be-f204-3211-5c75-7f1d9cf03225/5024545783513.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/54ZKhiJiC1dmfVNyCGZZWf"
+    },
+    {
+      "songId": "1440282324",
+      "title": "War Pigs (2009 Remaster)",
+      "artist": "Black Sabbath",
+      "album": "Paranoid (2009 Remaster)",
+      "durationMs": 474400,
+      "url": "https://music.apple.com/es/album/war-pigs-2009-remaster/1440282323?i=1440282324",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/b4/ed/dd/b4eddd6f-49da-66e0-bb9e-e51a1c523af0/0602537422654.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6MiMM2QRQyiarnqgJMVYDl"
+    },
+    {
+      "songId": "1541410995",
+      "title": "Sì-XIV",
+      "artist": "Dvne",
+      "album": "Etemen Ænka",
+      "durationMs": 382867,
+      "url": "https://music.apple.com/es/album/s%C3%AC-xiv/1541410988?i=1541410995",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0d/98/57/0d985775-e80d-2b6e-cf4f-46d34fb5c788/Dvne_-_Etemen_nka.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/18np3mLcrafFVaydqTNRAV"
+    },
+    {
+      "songId": "1810430141",
+      "title": "Harbinger of the Void",
+      "artist": "Leo Kaliski",
+      "album": "World of Warcraft: The War Within Original Soundtrack",
+      "durationMs": 232867,
+      "url": "https://music.apple.com/es/album/harbinger-of-the-void/1810429608?i=1810430141",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/08/41/2b/08412b3a-6317-c1d4-f25b-7a24c016ddfd/196388500529_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4xEnrVf6XSwN1BNew29gdb"
+    },
+    {
+      "songId": "1770619151",
+      "title": "§1",
+      "artist": "Opeth",
+      "album": "The Last Will And Testament",
+      "durationMs": 356733,
+      "url": "https://music.apple.com/es/album/1/1770619023?i=1770619151",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/4d/a8/b44da83b-372f-cbf7-b5b2-b5920d48ef83/4262464731760.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0E96gZ9JPOSXFEwWA9SWjA"
+    },
+    {
+      "songId": "1725205867",
+      "title": "Summa Blasphemia",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 328387,
+      "url": "https://music.apple.com/es/album/summa-blasphemia/1725205865?i=1725205867",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1U3llCZh7yDuBHCs8AtY4j"
+    },
+    {
+      "songId": "1748180873",
+      "title": "The Stormchaser",
+      "artist": "Caligula's Horse",
+      "album": "Charcoal Grace (Deluxe Edition)",
+      "durationMs": 357293,
+      "url": "https://music.apple.com/es/album/the-stormchaser/1748180367?i=1748180873",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c0/47/7f/c0477fb2-f17a-1d3d-f9dd-88f48afce35e/196872156812.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3PamlDNPvwoP9sz6DiXOo5"
+    },
+    {
+      "songId": "1825331598",
+      "title": "Volcano Man Rising",
+      "artist": "Peter McConnell",
+      "album": "Hearthstone: Music From The Tavern (Volume 1)",
+      "durationMs": 260449,
+      "url": "https://music.apple.com/es/album/volcano-man-rising/1825331289?i=1825331598",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a5/e1/59/a5e159cd-27f4-2aec-4ff5-4d40f27adc2c/196388484195_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1Hdt5lCpNkzP8WX5H3TKus"
+    },
+    {
+      "songId": "1745056967",
+      "title": "QWERTY",
+      "artist": "LINKIN PARK",
+      "album": "Papercuts (Singles Collection 2000-2023)",
+      "durationMs": 201341,
+      "url": "https://music.apple.com/es/album/qwerty/1745055785?i=1745056967",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b8/b1/75/b8b17515-d782-a739-69d8-7b703465595e/093624841845.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5njHkFji5oL7cYrbuHZyaC"
+    },
+    {
+      "songId": "1738519167",
+      "title": "Noir",
+      "artist": "sho",
+      "album": "Noir - Single",
+      "durationMs": 97712,
+      "url": "https://music.apple.com/es/album/noir/1738519166?i=1738519167",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2d/47/76/2d477624-92ba-a441-d79e-e6f5f1e195be/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1Qv9RlQrACS2sIvuVZQHiO"
+    },
+    {
+      "songId": "268633548",
+      "title": "Dirge for November",
+      "artist": "Opeth",
+      "album": "Blackwater Park",
+      "durationMs": 471133,
+      "url": "https://music.apple.com/es/album/dirge-for-november/268633375?i=268633548",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7c/7e/c4/7c7ec4f6-29d8-d51b-1e74-49cfb9094b98/828768291221.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3rhnF3pFa07OzA5ss2zLsp"
+    },
+    {
+      "songId": "1556094403",
+      "title": "Oiseaux De Proie",
+      "artist": "Alcest",
+      "album": "Kodama",
+      "durationMs": 468227,
+      "url": "https://music.apple.com/es/album/oiseaux-de-proie/1556093973?i=1556094403",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/8c/15/248c15c7-d25c-6ba5-d058-a44ba229834b/541.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/01goDEgLNLAVOmRQ8Ip7js"
+    },
+    {
+      "songId": "1215047498",
+      "title": "We Lost (feat. Slow Shiver)",
+      "artist": "Anoraak",
+      "album": "Figure - EP",
+      "durationMs": 389333,
+      "url": "https://music.apple.com/es/album/we-lost-feat-slow-shiver/1215047340?i=1215047498",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5c/61/47/5c61475e-6ab7-8166-0cf6-f755e02a1339/3663729031068_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5Y4qIhuee2NKR7AqN1srFb"
+    },
+    {
+      "songId": "1600457534",
+      "title": "These Black Claws (feat. SHAHMEN)",
+      "artist": "VOLA",
+      "album": "Witness",
+      "durationMs": 352840,
+      "url": "https://music.apple.com/es/album/these-black-claws-feat-shahmen/1600457529?i=1600457534",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/5f/a4/de5fa4e6-1667-1a8b-1dcc-c14657b6de2e/810020503562.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1B6IX35JvAukAVTue8RYOb"
+    },
+    {
+      "songId": "1491508470",
+      "title": "Imposter",
+      "artist": "Kmac2021",
+      "album": "Imposter (Imposter) - EP",
+      "durationMs": 347368,
+      "url": "https://music.apple.com/es/album/imposter/1491508463?i=1491508470",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/cd/2e/08cd2ed0-d475-9086-3f3a-346c9d9948ce/65195.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/23Mx0hz11iXIbI8y3w8MdN"
+    },
+    {
+      "songId": "1750055087",
+      "title": "Bleed Out",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 364760,
+      "url": "https://music.apple.com/es/album/bleed-out/1750055081?i=1750055087",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6rShqjSwaP77szpfvvUS5s"
+    },
+    {
+      "songId": "763040189",
+      "title": "Thinking of You",
+      "artist": "George FitzGerald",
+      "album": "Thinking of You - Single",
+      "durationMs": 319804,
+      "url": "https://music.apple.com/es/album/thinking-of-you/763040045?i=763040189",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/ec/0e/74/ec0e7431-d2a9-a542-0335-6b1e5a75b3ae/5055317237972_Cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0vdcoqYkAyvhSKj8zDG5P8"
+    },
+    {
+      "songId": "715480579",
+      "title": "Behind Your Shades",
+      "artist": "Anoraak",
+      "album": "Chronotropic",
+      "durationMs": 273873,
+      "url": "https://music.apple.com/es/album/behind-your-shades/715480462?i=715480579",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/37/10/ab/3710ab48-037c-75e8-d5b2-060f7411023c/3700551753000_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1c5ny7QwiIPez1V31ejp2M"
+    },
+    {
+      "songId": "1444185515",
+      "title": "Never Say Die",
+      "artist": "CHVRCHES",
+      "album": "Love Is Dead",
+      "durationMs": 263645,
+      "url": "https://music.apple.com/es/album/never-say-die/1444185357?i=1444185515",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/ea/bc/14/eabc1489-5475-9794-0036-45d64b566a6d/00602567415633.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1tGmXu0s8ob0VFjNoQlyKc"
+    },
+    {
+      "songId": "1497231163",
+      "title": "Lost in Yesterday",
+      "artist": "Tame Impala",
+      "album": "The Slow Rush",
+      "durationMs": 249587,
+      "url": "https://music.apple.com/es/album/lost-in-yesterday/1497230760?i=1497231163",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/65/e3/e7/65e3e740-b69f-f5cb-f2e6-7dedb5265ac9/19UMGIM96748.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5JWPUEov2wlX7c0jhYZpeB"
+    },
+    {
+      "songId": "1724935855",
+      "title": "Incognito",
+      "artist": "Justice",
+      "album": "Hyperdrama",
+      "durationMs": 241760,
+      "url": "https://music.apple.com/es/album/incognito/1724935208?i=1724935855",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/6c/30/d16c300f-c26c-89f1-9207-23b71c5e6584/5056556135845_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2hgJytc4y91EjqJ1LHXqDz"
+    },
+    {
+      "songId": "1584964224",
+      "title": "メビウス (Orchestral Version) 〜機工城アレキサンダー:天動編〜",
+      "artist": "Masayoshi Soken",
+      "album": "DEATH UNTO DAWN: FINAL FANTASY XIV Original Soundtrack",
+      "durationMs": 249056,
+      "url": "https://music.apple.com/es/album/%E3%83%A1%E3%83%93%E3%82%A6%E3%82%B9-orchestral-version-%E6%A9%9F%E5%B7%A5%E5%9F%8E%E3%82%A2%E3%83%AC%E3%82%AD%E3%82%B5%E3%83%B3%E3%83%80%E3%83%BC-%E5%A4%A9%E5%8B%95%E7%B7%A8/1584964220?i=1584964224",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/41/8d/84/418d848d-7781-cafc-aea6-66b7550975f0/SQEX-20081-1_3000x3000.jpg/132x132bb.jpg",
+      "spotifyUrl": null
+    },
+    {
+      "songId": "1693540130",
+      "title": "War of Being",
+      "artist": "TesseracT",
+      "album": "War of Being",
+      "durationMs": 662660,
+      "url": "https://music.apple.com/es/album/war-of-being/1693539775?i=1693540130",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f3/45/a5/f345a50a-de51-8681-577c-800cc59bbcf6/802644836263.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2EPRtEu3qV6YiFKQmNU3RF"
+    },
+    {
+      "songId": "1725205876",
+      "title": "Cobalt Sun Necropolis",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 597360,
+      "url": "https://music.apple.com/es/album/cobalt-sun-necropolis/1725205865?i=1725205876",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0eioiyD0VlDIXm97GK7Kp5"
+    },
+    {
+      "songId": "992088659",
+      "title": "New Born",
+      "artist": "Muse",
+      "album": "Origin of Symmetry",
+      "durationMs": 362936,
+      "url": "https://music.apple.com/es/album/new-born/992088658?i=992088659",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/0c/c8/0b/0cc80b73-aa09-492d-4fcc-984cab29acfa/825646096909.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2VrJMuLt2m9HbifGrKWHqk"
+    },
+    {
+      "songId": "1725205869",
+      "title": "Reaching for Telos",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 322760,
+      "url": "https://music.apple.com/es/album/reaching-for-telos/1725205865?i=1725205869",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0oMAT8YBwjO1OSvWkC2KXE"
+    },
+    {
+      "songId": "1748180386",
+      "title": "Golem",
+      "artist": "Caligula's Horse",
+      "album": "Charcoal Grace (Deluxe Edition)",
+      "durationMs": 320293,
+      "url": "https://music.apple.com/es/album/golem/1748180367?i=1748180386",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c0/47/7f/c0477fb2-f17a-1d3d-f9dd-88f48afce35e/196872156812.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0uAWaWSWkFrbayh1xsOzXB"
+    },
+    {
+      "songId": "1464297562",
+      "title": "Oh Qué Será?",
+      "artist": "Willie Colón",
+      "album": "Anthology",
+      "durationMs": 304200,
+      "url": "https://music.apple.com/es/album/oh-qu%C3%A9-ser%C3%A1/1464297348?i=1464297562",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/e6/d2/bc/e6d2bc9c-cfa5-98f2-23b5-d96320478178/18CRGIM08518.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2n1MTLCis6qPSDKdr5XSDI"
+    },
+    {
+      "songId": "1724935211",
+      "title": "Neverender",
+      "artist": "Justice",
+      "album": "Hyperdrama",
+      "durationMs": 266493,
+      "url": "https://music.apple.com/es/album/neverender/1724935208?i=1724935211",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/6c/30/d16c300f-c26c-89f1-9207-23b71c5e6584/5056556135845_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0ccoGCaOFCxI6pHixrQpKj"
+    },
+    {
+      "songId": "1556094225",
+      "title": "Éclosion",
+      "artist": "Alcest",
+      "album": "Kodama",
+      "durationMs": 534827,
+      "url": "https://music.apple.com/es/album/%C3%A9closion/1556093973?i=1556094225",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/8c/15/248c15c7-d25c-6ba5-d058-a44ba229834b/541.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4sRWnJytz2RrLZgl1kMlRL"
+    },
+    {
+      "songId": "1443199235",
+      "title": "Goliath",
+      "artist": "The Mars Volta",
+      "album": "The Bedlam In Goliath",
+      "durationMs": 435453,
+      "url": "https://music.apple.com/es/album/goliath/1443198884?i=1443199235",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/16/b2/b3/16b2b33c-1c77-b74a-58fd-a3ac940b1818/00602517582811.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2OIca10vMnqiJyDELHiPJb"
+    },
+    {
+      "songId": "1600457532",
+      "title": "Head Mounted Sideways",
+      "artist": "VOLA",
+      "album": "Witness",
+      "durationMs": 333320,
+      "url": "https://music.apple.com/es/album/head-mounted-sideways/1600457529?i=1600457532",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/5f/a4/de5fa4e6-1667-1a8b-1dcc-c14657b6de2e/810020503562.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6LUEFnKiyb6A7RKO1OA1o3"
+    },
+    {
+      "songId": "1622381250",
+      "title": "Setting Sun",
+      "artist": "George FitzGerald",
+      "album": "Stellar Drifting",
+      "durationMs": 373167,
+      "url": "https://music.apple.com/es/album/setting-sun/1622381242?i=1622381250",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a8/46/3f/a8463f18-6b0b-d110-2a34-065f3ab565c1/887832014265.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2gXJARsjNSFSF2hEbu1Km0"
+    },
+    {
+      "songId": "1770619341",
+      "title": "§3",
+      "artist": "Opeth",
+      "album": "The Last Will And Testament",
+      "durationMs": 310067,
+      "url": "https://music.apple.com/es/album/3/1770619023?i=1770619341",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b4/4d/a8/b44da83b-372f-cbf7-b5b2-b5920d48ef83/4262464731760.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/42dvQfMObPlPPx4aNY2amf"
+    },
+    {
+      "songId": "1622381248",
+      "title": "Cold",
+      "artist": "George FitzGerald",
+      "album": "Stellar Drifting",
+      "durationMs": 282349,
+      "url": "https://music.apple.com/es/album/cold/1622381242?i=1622381248",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a8/46/3f/a8463f18-6b0b-d110-2a34-065f3ab565c1/887832014265.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/7sIPjaEIz3puBvD9eLlSWs"
+    },
+    {
+      "songId": "1750055463",
+      "title": "Hollow Kid",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 281013,
+      "url": "https://music.apple.com/es/album/hollow-kid/1750055081?i=1750055463",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6SCRI7zQiaW50hDjO7mUY5"
+    },
+    {
+      "songId": "1750055464",
+      "title": "Tray",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 303480,
+      "url": "https://music.apple.com/es/album/tray/1750055081?i=1750055464",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/16pZHgvJFtU4eHLpAnywTl"
+    },
+    {
+      "songId": "1600457533",
+      "title": "24 Light - Years",
+      "artist": "VOLA",
+      "album": "Witness",
+      "durationMs": 272613,
+      "url": "https://music.apple.com/es/album/24-light-years/1600457529?i=1600457533",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/5f/a4/de5fa4e6-1667-1a8b-1dcc-c14657b6de2e/810020503562.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4OFF1YlbaIHc2JbMhW9fdv"
+    },
+    {
+      "songId": "1622381246",
+      "title": "Passed Tense (feat. Panda Bear)",
+      "artist": "George FitzGerald",
+      "album": "Stellar Drifting",
+      "durationMs": 241087,
+      "url": "https://music.apple.com/es/album/passed-tense-feat-panda-bear/1622381242?i=1622381246",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a8/46/3f/a8463f18-6b0b-d110-2a34-065f3ab565c1/887832014265.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2uUAW6qgya8keByF9mh3ui"
+    },
+    {
+      "songId": "1440826312",
+      "title": "Elephant",
+      "artist": "Tame Impala",
+      "album": "Lonerism",
+      "durationMs": 211027,
+      "url": "https://music.apple.com/es/album/elephant/1440825369?i=1440826312",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b7/40/9b/b7409bc6-24fa-b956-5613-4be8dc62be06/12UMGIM64219.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6qZjm61s6u8Ead9sWxCDro"
+    },
+    {
+      "songId": "1322646622",
+      "title": "Roll Back (Single Mix)",
+      "artist": "George FitzGerald",
+      "album": "Roll Back (Single Mix) - Single",
+      "durationMs": 184990,
+      "url": "https://music.apple.com/es/album/roll-back-single-mix/1322643951?i=1322646622",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/de/c3/35/dec335c0-fcfb-66ba-c1c7-ee26509930e8/887832013183.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0smkE9zt2Bg7fFk0HlzR4C"
+    },
+    {
+      "songId": "1600457531",
+      "title": "Straight Lines",
+      "artist": "VOLA",
+      "album": "Witness",
+      "durationMs": 262760,
+      "url": "https://music.apple.com/es/album/straight-lines/1600457529?i=1600457531",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/5f/a4/de5fa4e6-1667-1a8b-1dcc-c14657b6de2e/810020503562.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6WTioFyIEiYB5Ge0SJO8Rd"
+    },
+    {
+      "songId": "1725205870",
+      "title": "Reliquary",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 466413,
+      "url": "https://music.apple.com/es/album/reliquary/1725205865?i=1725205870",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5TquFRww5PjbO83wSQdeiQ"
+    },
+    {
+      "songId": "1497231158",
+      "title": "Breathe Deeper",
+      "artist": "Tame Impala",
+      "album": "The Slow Rush",
+      "durationMs": 372653,
+      "url": "https://music.apple.com/es/album/breathe-deeper/1497230760?i=1497231158",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/65/e3/e7/65e3e740-b69f-f5cb-f2e6-7dedb5265ac9/19UMGIM96748.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3LbZIhU0smEU5SUnxod4j4"
+    },
+    {
+      "songId": "867652024",
+      "title": "Silhouette",
+      "artist": "George FitzGerald",
+      "album": "Silhouette - Single",
+      "durationMs": 338781,
+      "url": "https://music.apple.com/es/album/silhouette/867652022?i=867652024",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/a2/0c/20/a20c2096-67c2-39d6-3d1e-f223c7f8247f/0827170387263_1448.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3N7s5XSURCgzc22WMIr4ix"
+    },
+    {
+      "songId": "1600464577",
+      "title": "Owls",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 351907,
+      "url": "https://music.apple.com/es/album/owls/1600464273?i=1600464577",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5bsQ92aNKgoZfRR2X947d8"
+    },
+    {
+      "songId": "968818436",
+      "title": "Full Circle (feat. Boxed In)",
+      "artist": "George FitzGerald",
+      "album": "Fading Love",
+      "durationMs": 292933,
+      "url": "https://music.apple.com/es/album/full-circle-feat-boxed-in/968818429?i=968818436",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/de/9b/8b/de9b8ba5-30bf-7f15-eae6-c51d077b1bca/887832008660.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4XK1a9vdsiDmhvdkFzGCQh"
+    },
+    {
+      "songId": "1580055503",
+      "title": "Ultraviolet",
+      "artist": "George FitzGerald",
+      "album": "Ultraviolet",
+      "durationMs": 284128,
+      "url": "https://music.apple.com/es/album/ultraviolet/1580055502?i=1580055503",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/71/b6/bb/71b6bb24-336a-dae9-c11e-9ce1f306a6d9/887832015200.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4mJAhcdnp1wPhQK7ODF24h"
+    },
+    {
+      "songId": "1750055084",
+      "title": "We Will Not Disband",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 265067,
+      "url": "https://music.apple.com/es/album/we-will-not-disband/1750055081?i=1750055084",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/54f4ILCiEdfu2VuSmrXJ8Z"
+    },
+    {
+      "songId": "1600457537",
+      "title": "Future Bird",
+      "artist": "VOLA",
+      "album": "Witness",
+      "durationMs": 275973,
+      "url": "https://music.apple.com/es/album/future-bird/1600457529?i=1600457537",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/de/5f/a4/de5fa4e6-1667-1a8b-1dcc-c14657b6de2e/810020503562.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1uDfXILU0TR1acFHNMHwK0"
+    },
+    {
+      "songId": "1746762449",
+      "title": "Silently Walking Alone",
+      "artist": "Leprous",
+      "album": "Melodies Of Atonement",
+      "durationMs": 245077,
+      "url": "https://music.apple.com/es/album/silently-walking-alone/1746762447?i=1746762449",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4a/f8/1a/4af81adb-3ea4-db33-54ba-57ef31eaab39/196871857567.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/44HAQ7qknqh7Tk7A4Dt7g6"
+    },
+    {
+      "songId": "1498596846",
+      "title": "Infinite Scroll",
+      "artist": "Thip Trong",
+      "album": "Time Tomb - EP",
+      "durationMs": 185806,
+      "url": "https://music.apple.com/es/album/infinite-scroll/1498596575?i=1498596846",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/71/f7/a3/71f7a37d-8f3b-ed5d-6580-1422be0b0c50/7330178043411.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/141KLN1qpolcqmr9i8ojxl"
+    },
+    {
+      "songId": "912994791",
+      "title": "Shackled",
+      "artist": "George FitzGerald",
+      "album": "Shackled - Single",
+      "durationMs": 430629,
+      "url": "https://music.apple.com/es/album/shackled/912994789?i=912994791",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/c2/67/6a/c2676a1a-a5c5-0cfa-d8f6-f684e2ac5c98/5055317219015_Cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0oi2BgdpoNryQxJ3Znh7Kr"
+    },
+    {
+      "songId": "1748180663",
+      "title": "Charcoal Grace I: Prey",
+      "artist": "Caligula's Horse",
+      "album": "Charcoal Grace (Deluxe Edition)",
+      "durationMs": 467533,
+      "url": "https://music.apple.com/es/album/charcoal-grace-i-prey/1748180367?i=1748180663",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c0/47/7f/c0477fb2-f17a-1d3d-f9dd-88f48afce35e/196872156812.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5fQ53YX1adoTkNWuFeoGVu"
+    },
+    {
+      "songId": "1746762800",
+      "title": "Limbo",
+      "artist": "Leprous",
+      "album": "Melodies Of Atonement",
+      "durationMs": 356842,
+      "url": "https://music.apple.com/es/album/limbo/1746762447?i=1746762800",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4a/f8/1a/4af81adb-3ea4-db33-54ba-57ef31eaab39/196871857567.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/71TaadeHmzdpn9bl9fgyZw"
+    },
+    {
+      "songId": "1440808370",
+      "title": "Seven Devils",
+      "artist": "Florence + the Machine",
+      "album": "Ceremonials (Deluxe Edition)",
+      "durationMs": 303245,
+      "url": "https://music.apple.com/es/album/seven-devils/1440808204?i=1440808370",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/c2/8a/d2/c28ad273-0497-8175-0dbb-ae2e18d06a17/11UMGIM28251.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6NmEbJz0hXsoe5mogu23it"
+    },
+    {
+      "songId": "1481248325",
+      "title": "Chimes",
+      "artist": "OTHERLiiNE",
+      "album": "OTHERLiiNE",
+      "durationMs": 289100,
+      "url": "https://music.apple.com/es/album/chimes/1481248323?i=1481248325",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/04/a0/52/04a0521f-dbab-5b43-ee92-e044b67ae26a/886447893395.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2rPq9OGCLFuK36XIyIB4RY"
+    },
+    {
+      "songId": "1622381247",
+      "title": "Rainbows and Dreams (feat. SOAK)",
+      "artist": "George FitzGerald",
+      "album": "Stellar Drifting",
+      "durationMs": 281061,
+      "url": "https://music.apple.com/es/album/rainbows-and-dreams-feat-soak/1622381242?i=1622381247",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/a8/46/3f/a8463f18-6b0b-d110-2a34-065f3ab565c1/887832014265.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/7skKYebcq4DBnVGJdanIGb"
+    },
+    {
+      "songId": "1725205872",
+      "title": "Sarmatæ",
+      "artist": "Dvne",
+      "album": "Voidkind",
+      "durationMs": 269667,
+      "url": "https://music.apple.com/es/album/sarmat%C3%A6/1725205865?i=1725205872",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/e6/32/46/e632462a-1770-518e-c598-9d859df0e6e2/Dvne_-_Voidkind.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1ay9BTuWlVy6u5GlXzZPzy"
+    },
+    {
+      "songId": "1679025956",
+      "title": "Venera",
+      "artist": "George FitzGerald",
+      "album": "Not As I - EP",
+      "durationMs": 227805,
+      "url": "https://music.apple.com/es/album/venera/1679025953?i=1679025956",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4a/27/b5/4a27b5ca-aee5-7a22-6b77-9f652ae44623/887832017365.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6U9rAS28uOHyf5NZCYyt0J"
+    },
+    {
+      "songId": "1750055086",
+      "title": "Glass Mannequin",
+      "artist": "VOLA",
+      "album": "Friend of a Phantom",
+      "durationMs": 228600,
+      "url": "https://music.apple.com/es/album/glass-mannequin/1750055081?i=1750055086",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/6c/8d/e9/6c8de94c-bc7f-ee1e-9a47-d9dcc76eb5d5/8712725748854.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0CDjBgs0c464Z550EpiQp1"
+    },
+    {
+      "songId": "1600464580",
+      "title": "Gutter Moon",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 235200,
+      "url": "https://music.apple.com/es/album/gutter-moon/1600464273?i=1600464580",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2qOwSE9fvgT68cwJwcZKtb"
+    },
+    {
+      "songId": "1724936130",
+      "title": "Saturnine",
+      "artist": "Justice",
+      "album": "Hyperdrama",
+      "durationMs": 201533,
+      "url": "https://music.apple.com/es/album/saturnine/1724935208?i=1724936130",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/6c/30/d16c300f-c26c-89f1-9207-23b71c5e6584/5056556135845_cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0pKV7fa9uYAEcYmNkk6Pld"
+    },
+    {
+      "songId": "968818865",
+      "title": "Miyajima",
+      "artist": "George FitzGerald",
+      "album": "Fading Love",
+      "durationMs": 98387,
+      "url": "https://music.apple.com/es/album/miyajima/968818429?i=968818865",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/de/9b/8b/de9b8ba5-30bf-7f15-eae6-c51d077b1bca/887832008660.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2KnjMS3KBgv07idhSG8XtC"
+    },
+    {
+      "songId": "1736776071",
+      "title": "Pedro",
+      "artist": "Jaxomy",
+      "album": "Pedro - Single",
+      "durationMs": 144563,
+      "url": "https://music.apple.com/es/album/pedro/1736775759?i=1736776071",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/70/78/d8/7078d812-3ab7-2a74-41b4-44f179be8973/196871959841.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/48lxT5qJF0yYyf2z4wB4xW"
+    },
+    {
+      "songId": "1646532555",
+      "title": "Wheel",
+      "artist": "Wheel",
+      "album": "Moving Backwards",
+      "durationMs": 610570,
+      "url": "https://music.apple.com/es/album/wheel/1646532553?i=1646532555",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/e9/e1/cb/e9e1cbca-6083-5d19-0cd2-65ca56e0400a/4260341642802.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0t0g7dXNxZ49VC3XPKo3Ry"
+    },
+    {
+      "songId": "326274651",
+      "title": "Bittersweet (Jay’s Main Event)",
+      "artist": "Jay 'Sinister' Sealee",
+      "album": "Bittersweet (Part 1 - the Jay Sinister Mixes)",
+      "durationMs": 469681,
+      "url": "https://music.apple.com/es/album/bittersweet-jays-main-event/326274646?i=326274651",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music/72/a8/26/mzi.qinlzinw.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0caof3zWsYZhIt6hfw9stb"
+    },
+    {
+      "songId": "1556094228",
+      "title": "Je Suis D'ailleurs",
+      "artist": "Alcest",
+      "album": "Kodama",
+      "durationMs": 440320,
+      "url": "https://music.apple.com/es/album/je-suis-dailleurs/1556093973?i=1556094228",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/24/8c/15/248c15c7-d25c-6ba5-d058-a44ba229834b/541.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1uWelyRGnWol9EcbEy4Yei"
+    },
+    {
+      "songId": "1600464582",
+      "title": "Feed the Creatures",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 337253,
+      "url": "https://music.apple.com/es/album/feed-the-creatures/1600464273?i=1600464582",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3HUjZIGptE0tAg2D4w5Vfe"
+    },
+    {
+      "songId": "1444132367",
+      "title": "One More Fucking Time",
+      "artist": "Motörhead",
+      "album": "We Are Motörhead",
+      "durationMs": 406827,
+      "url": "https://music.apple.com/es/album/one-more-fucking-time/1444132114?i=1444132367",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/90/16/db/9016db25-bfaf-008a-908d-207a6df1c366/4050538460469.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6SUarxODjZG2Ke0Fwm1Br8"
+    },
+    {
+      "songId": "1600464274",
+      "title": "The Same War",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 310120,
+      "url": "https://music.apple.com/es/album/the-same-war/1600464273?i=1600464274",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2OUJuDgL1zMXDDHvQ9Aj6z"
+    }
+  ]
+}

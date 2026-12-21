@@ -156,6 +156,72 @@
   .services-cloudflare {
     --provider: url("/icons/cloudflare.svg");
   }
+
+  /* PLAYLISTS */
+
+  .playlist-picker {
+    @apply flex flex-wrap gap-1 @max-md:gap-0.5;
+  }
+  .playlist-picker .ui-segment {
+    @apply relative inline-flex shrink-0 items-center no-underline aria-[current=page]:bg-nested aria-[current=page]:text-foreground @max-md:px-1.5;
+  }
+  .playlist-now {
+    @apply flex h-11 shrink-0 items-center gap-3 border-b border-border px-3 text-sm text-muted-foreground;
+  }
+  .playlist-cover {
+    @apply size-11 shrink-0 rounded-md bg-nested object-cover;
+  }
+  .playlist-now .playlist-cover {
+    @apply size-7;
+  }
+  /* A name wider than its place pans to its end and back; one that fits has nowhere to go. */
+  .playlist-now-name {
+    @apply min-w-0 flex-1 overflow-hidden whitespace-nowrap;
+    container-type: inline-size;
+  }
+  .playlist-now-name > * {
+    @apply inline-block align-top text-inherit no-underline;
+    animation: playlist-pan 12s ease-in-out infinite alternate;
+  }
+  .playlist-now-name > a:is(:hover, :focus-visible) {
+    @apply underline;
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .playlist-now-name {
+      @apply overflow-x-auto;
+      scrollbar-width: none;
+    }
+    .playlist-now-name > * {
+      animation: none;
+    }
+  }
+  .playlist-tracks .ui-ledger-heading {
+    @apply sticky top-0 z-10 border-b-0 bg-background shadow-[inset_0_-1px_0_var(--line)];
+  }
+  .playlist-tracks :is(.ui-ledger-heading, .ui-ledger-cell) {
+    @apply first:pl-3 last:pr-3;
+  }
+  .playlist-tracks .ui-ledger-row {
+    @apply hover:bg-surface;
+  }
+  .playlist-tracks .playlist-playing {
+    @apply bg-[#4ade80]/10 hover:bg-[#4ade80]/15;
+  }
+  .playlist-tracks .playlist-wide {
+    @apply w-3/10 max-w-0 truncate text-muted-foreground @max-3xl:hidden;
+  }
+  .playlist-service::before {
+    @apply size-5 bg-current;
+    content: "";
+    mask: var(--service) center / contain no-repeat;
+  }
+  .playlist-apple {
+    --service: url("/icons/apple-music.svg");
+  }
+  .playlist-spotify {
+    --service: url("/icons/spotify.svg");
+  }
 }
 
 @property --shelf-start {
@@ -176,5 +242,15 @@
 @keyframes shelf-end {
   from {
     --shelf-end: 2rem;
+  }
+}
+@keyframes playlist-pan {
+  0%,
+  15% {
+    translate: 0;
+  }
+  85%,
+  100% {
+    translate: min(0px, 100cqw - 100%);
   }
 }

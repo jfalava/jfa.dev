@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { Route } from "effect/ui";
 
+import { PlaylistId } from "./playlists/catalog.ts";
 import { ServiceProvider } from "./services/catalog.ts";
 
 /**
@@ -16,6 +17,7 @@ export const SiteRoute = Route.union({
   Services: Route.make("/hyperscaler-services", {
     search: { q: Text, provider: Schema.optional(ServiceProvider), category: Text },
   }),
+  Playlists: Route.make("/playlists", { search: { list: Schema.optional(PlaylistId) } }),
   NotFound: Route.make("/*"),
 });
 export type SiteRoute = typeof SiteRoute.Type;

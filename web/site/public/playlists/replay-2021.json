@@ -1,0 +1,365 @@
+{
+  "fetchedAt": "2026-08-30T14:18:24.180Z",
+  "tracks": [
+    {
+      "songId": "1296938988",
+      "title": "Sea Tides (Energetic Mix)",
+      "artist": "Andy Blueman",
+      "album": "Sea Tides - EP",
+      "durationMs": 526957,
+      "url": "https://music.apple.com/es/album/sea-tides-energetic-mix/1296938985?i=1296938988",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/27/3b/7a/273b7a3c-fb52-efa8-3b9e-2858dfefe4f2/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/78RifPofivahDctLwGxh7v"
+    },
+    {
+      "songId": "1676014227",
+      "title": "Reminder",
+      "artist": "Moderat",
+      "album": "III (Deluxe Edition)",
+      "durationMs": 234073,
+      "url": "https://music.apple.com/es/album/reminder/1676013750?i=1676014227",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c1/ae/41/c1ae419f-4876-6de5-8f28-af007a6c54c1/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2DP2UCTKZpI2YTgUTm2ESs"
+    },
+    {
+      "songId": "1491508470",
+      "title": "Imposter",
+      "artist": "Kmac2021",
+      "album": "Imposter (Imposter) - EP",
+      "durationMs": 347368,
+      "url": "https://music.apple.com/es/album/imposter/1491508463?i=1491508470",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/cd/2e/08cd2ed0-d475-9086-3f3a-346c9d9948ce/65195.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/23Mx0hz11iXIbI8y3w8MdN"
+    },
+    {
+      "songId": "1600472681",
+      "title": "Ghosts",
+      "artist": "VOLA",
+      "album": "Applause of a Distant Crowd",
+      "durationMs": 238017,
+      "url": "https://music.apple.com/es/album/ghosts/1600472677?i=1600472681",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b7/cf/c5/b7cfc574-6f10-77c1-b290-dd59ac90104d/819873017240.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6AmXbtG5FY0wp6Xq4iklH3"
+    },
+    {
+      "songId": "1462072499",
+      "title": "How Soon Is Now (Dirty South)",
+      "artist": "David Guetta",
+      "album": "One More Love",
+      "durationMs": 250440,
+      "url": "https://music.apple.com/es/album/how-soon-is-now-dirty-south/1462072338?i=1462072499",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8d/b5/8c/8db58c39-5f2f-cb85-b905-a566d492af1c/5099967883356.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5NThOInQkmb3j4CiOuFqdJ"
+    },
+    {
+      "songId": "281811771",
+      "title": "White Rabbit",
+      "artist": "Jefferson Airplane",
+      "album": "Surrealistic Pillow (2003 Bonus Track Edition)",
+      "durationMs": 150640,
+      "url": "https://music.apple.com/es/album/white-rabbit/281811707?i=281811771",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5c/bd/17/5cbd17d6-ceea-e185-e889-ee494cc650da/828765035125.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4vpeKl0vMGdAXpZiQB2Dtd"
+    },
+    {
+      "songId": "1676014555",
+      "title": "Intruder",
+      "artist": "Moderat",
+      "album": "III (Deluxe Edition)",
+      "durationMs": 277988,
+      "url": "https://music.apple.com/es/album/intruder/1676013750?i=1676014555",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c1/ae/41/c1ae419f-4876-6de5-8f28-af007a6c54c1/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1N2KByLW7Qx3ZI7VjIISWp"
+    },
+    {
+      "songId": "1600464581",
+      "title": "A Stare Without Eyes",
+      "artist": "VOLA",
+      "album": "Inmazes (Deluxe Edition)",
+      "durationMs": 298120,
+      "url": "https://music.apple.com/es/album/a-stare-without-eyes/1600464273?i=1600464581",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/79/83/dd/7983dd8c-bc6b-880f-deaa-4b6639f6a6af/819873014140.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/4OfBM5k4MkZBpn6i4SUF7F"
+    },
+    {
+      "songId": "948801133",
+      "title": "螺旋",
+      "artist": "Masayoshi Soken",
+      "album": "A REALM REBORN: FINAL FANTASY XIV Original Soundtrack",
+      "durationMs": 414840,
+      "url": "https://music.apple.com/es/album/%E8%9E%BA%E6%97%8B/948786026?i=948801133",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/9a/da/4e/9ada4eaf-e938-379a-20d0-6568c46af4e7/FF_ARR.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6yap7TU0MTrZB753DAmFAp"
+    },
+    {
+      "songId": "1591235575",
+      "title": "Interstellar Main Theme",
+      "artist": "Volkor X",
+      "album": "Interstellar Main Theme - Single",
+      "durationMs": 329215,
+      "url": "https://music.apple.com/es/album/interstellar-main-theme/1591235572?i=1591235575",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/23/b8/86/23b886fd-3c09-f945-a3eb-7aad1920c55b/d2912734-8dfc-43ae-b2a1-fe93e030f235.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/75rAdeWwLvB1Q1cCIgYneP"
+    },
+    {
+      "songId": "1296938990",
+      "title": "Sea Tides (Energetic Radio Edit)",
+      "artist": "Andy Blueman",
+      "album": "Sea Tides - EP",
+      "durationMs": 320018,
+      "url": "https://music.apple.com/es/album/sea-tides-energetic-radio-edit/1296938985?i=1296938990",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/27/3b/7a/273b7a3c-fb52-efa8-3b9e-2858dfefe4f2/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/78RifPofivahDctLwGxh7v"
+    },
+    {
+      "songId": "873395058",
+      "title": "Mark the Graves",
+      "artist": "LINKIN PARK",
+      "album": "The Hunting Party",
+      "durationMs": 305013,
+      "url": "https://music.apple.com/es/album/mark-the-graves/873395041?i=873395058",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/2e/d4/0c/2ed40c04-6385-5dec-21bc-37eda2e09cff/093624936602.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/16AFbRYIdpesOleGTKClHs"
+    },
+    {
+      "songId": "1618021690",
+      "title": "Future Bird",
+      "artist": "VOLA",
+      "album": "Witness (Deluxe Edition)",
+      "durationMs": 275973,
+      "url": "https://music.apple.com/es/album/future-bird/1618021620?i=1618021690",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/82/6b/a7/826ba71c-d5bf-de87-c3ec-dcc8dfc4a2b5/810020508307.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1uDfXILU0TR1acFHNMHwK0"
+    },
+    {
+      "songId": "1541410991",
+      "title": "Court of the Matriarch",
+      "artist": "Dvne",
+      "album": "Etemen Ænka",
+      "durationMs": 433920,
+      "url": "https://music.apple.com/es/album/court-of-the-matriarch/1541410988?i=1541410991",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0d/98/57/0d985775-e80d-2b6e-cf4f-46d34fb5c788/Dvne_-_Etemen_nka.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1UmtBziJHs9MpYBIu7hjMT"
+    },
+    {
+      "songId": "1618021686",
+      "title": "These Black Claws (feat. Shahmen)",
+      "artist": "VOLA",
+      "album": "Witness (Deluxe Edition)",
+      "durationMs": 352840,
+      "url": "https://music.apple.com/es/album/these-black-claws-feat-shahmen/1618021620?i=1618021686",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/82/6b/a7/826ba71c-d5bf-de87-c3ec-dcc8dfc4a2b5/810020508307.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1B6IX35JvAukAVTue8RYOb"
+    },
+    {
+      "songId": "1260662186",
+      "title": "The Crimson Path",
+      "artist": "Dvne",
+      "album": "Asheran",
+      "durationMs": 503250,
+      "url": "https://music.apple.com/es/album/the-crimson-path/1260662028?i=1260662186",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/d3/9d/d5/d39dd5be-f204-3211-5c75-7f1d9cf03225/5024545783513.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/54ZKhiJiC1dmfVNyCGZZWf"
+    },
+    {
+      "songId": "1440808362",
+      "title": "What the Water Gave Me",
+      "artist": "Florence + the Machine",
+      "album": "Ceremonials (Deluxe Edition)",
+      "durationMs": 333509,
+      "url": "https://music.apple.com/es/album/what-the-water-gave-me/1440808204?i=1440808362",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/c2/8a/d2/c28ad273-0497-8175-0dbb-ae2e18d06a17/11UMGIM28251.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/10H6mvk1cPPTzs3IHsHSHi"
+    },
+    {
+      "songId": "1491508471",
+      "title": "Butterfly",
+      "artist": "Kmac2021",
+      "album": "Imposter (Imposter) - EP",
+      "durationMs": 356571,
+      "url": "https://music.apple.com/es/album/butterfly/1491508463?i=1491508471",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/08/cd/2e/08cd2ed0-d475-9086-3f3a-346c9d9948ce/65195.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0lR3Z76b3UrAVBWFsLuthm"
+    },
+    {
+      "songId": "1831724272",
+      "title": "Conqueror (feat. Telle & Tre Watson)",
+      "artist": "Pentakill",
+      "album": "III: Lost Chapter",
+      "durationMs": 250067,
+      "url": "https://music.apple.com/es/album/conqueror-feat-telle-tre-watson/1831724048?i=1831724272",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/6f/be/666fbef2-3b5a-006e-c185-ec39a0f9035c/811395036167_Cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5JLZNQhboBuJq3h3cuw0Pi"
+    },
+    {
+      "songId": "1453073705",
+      "title": "The Fragile Serene",
+      "artist": "Voyager",
+      "album": "Ghost Mile",
+      "durationMs": 295920,
+      "url": "https://music.apple.com/es/album/the-fragile-serene/1453073153?i=1453073705",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/78/20/ad/7820ad97-1ca3-0298-e375-d5aa55a4592a/822603149722.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2jzuq4T3bUww4QRYyyk7Gu"
+    },
+    {
+      "songId": "1296938989",
+      "title": "Sea Tides (Radio Edit)",
+      "artist": "Andy Blueman",
+      "album": "Sea Tides - EP",
+      "durationMs": 234801,
+      "url": "https://music.apple.com/es/album/sea-tides-radio-edit/1296938985?i=1296938989",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/27/3b/7a/273b7a3c-fb52-efa8-3b9e-2858dfefe4f2/cover.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/78RifPofivahDctLwGxh7v"
+    },
+    {
+      "songId": "968818444",
+      "title": "Crystallise (feat. Lawrence Hart)",
+      "artist": "George FitzGerald",
+      "album": "Fading Love",
+      "durationMs": 293120,
+      "url": "https://music.apple.com/es/album/crystallise-feat-lawrence-hart/968818429?i=968818444",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/de/9b/8b/de9b8ba5-30bf-7f15-eae6-c51d077b1bca/887832008660.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6dVSpd19agcNiTiw5iN33s"
+    },
+    {
+      "songId": "1618021691",
+      "title": "Stone Leader Falling Down",
+      "artist": "VOLA",
+      "album": "Witness (Deluxe Edition)",
+      "durationMs": 263827,
+      "url": "https://music.apple.com/es/album/stone-leader-falling-down/1618021620?i=1618021691",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/82/6b/a7/826ba71c-d5bf-de87-c3ec-dcc8dfc4a2b5/810020508307.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6TSbhi1sDbzS3lVuiJElzF"
+    },
+    {
+      "songId": "1225587108",
+      "title": "Land Animal",
+      "artist": "Bent Knee",
+      "album": "Land Animal",
+      "durationMs": 313621,
+      "url": "https://music.apple.com/es/album/land-animal/1225586747?i=1225587108",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/55/83/fe/5583fe8a-53f6-bf10-10aa-6dad4fae6cdc/886446348254.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5AtCFLGZKrv4FAf5L95EZr"
+    },
+    {
+      "songId": "1618021689",
+      "title": "Napalm",
+      "artist": "VOLA",
+      "album": "Witness (Deluxe Edition)",
+      "durationMs": 298160,
+      "url": "https://music.apple.com/es/album/napalm/1618021620?i=1618021689",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/82/6b/a7/826ba71c-d5bf-de87-c3ec-dcc8dfc4a2b5/810020508307.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5dLzLhJIeHknajBbRHaZOR"
+    },
+    {
+      "songId": "1417160619",
+      "title": "Out of My Head (feat. WEDNESDAY CAMPANELLA)",
+      "artist": "CHVRCHES",
+      "album": "Out of My Head (feat. WEDNESDAY CAMPANELLA) - Single",
+      "durationMs": 198364,
+      "url": "https://music.apple.com/es/album/out-of-my-head-feat-wednesday-campanella/1417160606?i=1417160619",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/c9/a9/9e/c9a99e5a-1196-cef2-c234-29f65856b55c/00602567901778.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/2S3JAFbpHWx0GTsPNiXlvg"
+    },
+    {
+      "songId": "948800995",
+      "title": "真実を求めて",
+      "artist": "Masayoshi Soken",
+      "album": "A REALM REBORN: FINAL FANTASY XIV Original Soundtrack",
+      "durationMs": 391541,
+      "url": "https://music.apple.com/es/album/%E7%9C%9F%E5%AE%9F%E3%82%92%E6%B1%82%E3%82%81%E3%81%A6/948786026?i=948800995",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/9a/da/4e/9ada4eaf-e938-379a-20d0-6568c46af4e7/FF_ARR.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6eSwRJj4jGtYWBoPKLzMxM"
+    },
+    {
+      "songId": "1503491316",
+      "title": "Carousel",
+      "artist": "Haken",
+      "album": "Virus (Deluxe Edition)",
+      "durationMs": 629547,
+      "url": "https://music.apple.com/es/album/carousel/1503491133?i=1503491316",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/ea/5b/46/ea5b46f8-f54a-9e94-7fa5-7e0d0994b0ae/886448276579.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/6515qoZhQzmuf1PYORT7TQ"
+    },
+    {
+      "songId": "590434071",
+      "title": "When They Come for Me",
+      "artist": "LINKIN PARK",
+      "album": "A Thousand Suns (Deluxe Edition)",
+      "durationMs": 293469,
+      "url": "https://music.apple.com/es/album/when-they-come-for-me/590434066?i=590434071",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c8/48/6b/c8486bda-1628-6fd9-68f4-27a256a4bf3b/093624948940.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/1uaIJkuGvwSu7qWHOwCYbV"
+    },
+    {
+      "songId": "968818438",
+      "title": "Call It Love (if You Want To) [feat. Lawrence Hart]",
+      "artist": "George FitzGerald",
+      "album": "Fading Love",
+      "durationMs": 267427,
+      "url": "https://music.apple.com/es/album/call-it-love-if-you-want-to-feat-lawrence-hart/968818429?i=968818438",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/de/9b/8b/de9b8ba5-30bf-7f15-eae6-c51d077b1bca/887832008660.png/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0Dbp2nqMHeSLHuuSWLAPDb"
+    },
+    {
+      "songId": "528969710",
+      "title": "Burning In the Skies",
+      "artist": "LINKIN PARK",
+      "album": "A Thousand Suns",
+      "durationMs": 253179,
+      "url": "https://music.apple.com/es/album/burning-in-the-skies/528969611?i=528969710",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/3c/07/96/3c07965d-a7f1-3c31-02e6-1abc9861c30d/093624961680.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/5dhnFKVNR2x9BYqQ6FPpQh"
+    },
+    {
+      "songId": "1422924590",
+      "title": "Weight of the World",
+      "artist": "Saliva",
+      "album": "Back Into Your System",
+      "durationMs": 268067,
+      "url": "https://music.apple.com/es/album/weight-of-the-world/1422924587?i=1422924590",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/f8/e0/01/f8e001bd-c4e1-5fce-7db1-af45568607b1/06UMGIM26381.rgb.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3ALGqol28VTy7uYe281s16"
+    },
+    {
+      "songId": "1570656183",
+      "title": "Have You Ever?",
+      "artist": "Leprous",
+      "album": "Aphelion",
+      "durationMs": 281579,
+      "url": "https://music.apple.com/es/album/have-you-ever/1570655864?i=1570656183",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f9/07/12/f90712db-0880-2ace-b391-4261b694d741/886449238286.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/0GLUAWejn6Bf7Cd9KNV722"
+    },
+    {
+      "songId": "948801187",
+      "title": "試練を超える力",
+      "artist": "Masayoshi Soken",
+      "album": "A REALM REBORN: FINAL FANTASY XIV Original Soundtrack",
+      "durationMs": 488695,
+      "url": "https://music.apple.com/es/album/%E8%A9%A6%E7%B7%B4%E3%82%92%E8%B6%85%E3%81%88%E3%82%8B%E5%8A%9B/948786026?i=948801187",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/9a/da/4e/9ada4eaf-e938-379a-20d0-6568c46af4e7/FF_ARR.jpg/132x132bb.jpg",
+      "spotifyUrl": null
+    },
+    {
+      "songId": "1084339631",
+      "title": "未解読法則 ~魔大陸アジス・ラー~",
+      "artist": "Masayoshi Soken",
+      "album": "Heavensward: FINAL FANTASY XIV (Original Soundtrack)",
+      "durationMs": 662408,
+      "url": "https://music.apple.com/es/album/%E6%9C%AA%E8%A7%A3%E8%AA%AD%E6%B3%95%E5%89%87-%E9%AD%94%E5%A4%A7%E9%99%B8%E3%82%A2%E3%82%B8%E3%82%B9-%E3%83%A9%E3%83%BC/1084334929?i=1084339631",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/d5/65/05/d565055d-ec9b-30a5-3ad2-eb7d9501127e/FFXIV_HW_h1_r4.jpg/132x132bb.jpg",
+      "spotifyUrl": null
+    },
+    {
+      "songId": "518869938",
+      "title": "LIES GREED MISERY",
+      "artist": "LINKIN PARK",
+      "album": "LIVING THINGS",
+      "durationMs": 146487,
+      "url": "https://music.apple.com/es/album/lies-greed-misery/518869932?i=518869938",
+      "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/ae/96/55/ae965544-a29d-5355-910a-1cc14dab7542/contsched.ltemslzy.jpg/132x132bb.jpg",
+      "spotifyUrl": "https://open.spotify.com/track/3aZQQWGNShP6IzzaprPlFX"
+    }
+  ]
+}

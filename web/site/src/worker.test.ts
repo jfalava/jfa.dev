@@ -9,7 +9,14 @@ const template = `<!doctype html><html><head></head><body><div id="app"><!--app-
 const get = (path: string, headers: Record<string, string> = {}) =>
   worker.fetch(new Request(`https://jfa.dev${path}`, { headers }), {
     ASSETS: {
-      fetch: () => Promise.resolve(new Response(template)),
+      fetch: (input) => {
+        const { pathname } = new URL(input instanceof Request ? input.url : input);
+        return Promise.resolve(
+          new Response(
+            pathname === "/" ? template : Bun.file(`${import.meta.dir}/../public${pathname}`),
+          ),
+        );
+      },
       connect: () => {
         throw new Error("unused");
       },
@@ -32,6 +39,16 @@ describe("the site's Worker", () => {
     expect(rowsIn(html)).toBe(1);
     expect(html.includes(">Lightsail</a>")).toBe(true);
     expect(html.includes("services-azure")).toBe(false);
+  });
+
+  test("renders the playlist the address names", async () => {
+    const html = await (await get("/playlists?list=replay-2021")).text();
+    expect(rowsIn(html)).toBe(36);
+    expect(html.includes('<h1 class="sr-only">Playlists: Replay 2021</h1>')).toBe(true);
+    expect(rowsIn(await (await get("/playlists")).text())).toBe(20);
+
+    const unknown = await get("/playlists?list=replay-1999");
+    expect([unknown.status, unknown.headers.get("location")]).toEqual([302, "/playlists"]);
   });
 
   test("renders the landing page, with the sidebar as the visitor left it", async () => {

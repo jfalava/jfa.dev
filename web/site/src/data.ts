@@ -1,7 +1,14 @@
-import { Effect, Layer, Schema } from "effect";
+import { Effect, Layer, Option, Schema } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import { Query } from "effect/ui";
 
-/** What the sections read from the Worker, which answers each query at `/api/<name>`. */
+import { PlaylistId, PlaylistTracks, playlistPath } from "./playlists/catalog.ts";
+import { NowPlaying, hold } from "./playlists/now-playing.ts";
+
+/** What the sections read, from the Worker at `/api/<name>` or from a file of the build. */
+
+/** The Worker could not be reached, or did not answer with what the page can read. */
+const Unavailable = Schema.Literal("unavailable");
 
 export const RepositoryLink = Schema.Struct({ name: Schema.String, url: Schema.String });
 export type RepositoryLink = typeof RepositoryLink.Type;
@@ -14,23 +21,71 @@ export const REPOSITORIES_PATH = "/api/repositories";
 export class GetRepositories extends Query.Service<GetRepositories>()("site/GetRepositories", {
   args: {},
   success: RepositoryLinks,
-  /** The Worker could not be reached. It answers a failure of GitHub's itself. */
-  error: Schema.Literal("unavailable"),
+  /** The Worker answers a failure of GitHub's itself. */
+  error: Unavailable,
   staleTime: "15 minutes",
 }) {}
 
+/** One playlist's tracks. */
+export class GetPlaylist extends Query.Service<GetPlaylist>()("site/GetPlaylist", {
+  args: { id: PlaylistId },
+  success: PlaylistTracks,
+  error: Unavailable,
+  staleTime: "1 hour",
+}) {}
+
+export const NOW_PLAYING_PATH = "/api/now-playing";
+
+/**
+ * What the owner is playing. Every tab reads this one entry, so they share one request, and it
+ * stops while no page that shows it is on screen. ListenBrainz can take most of a second, so
+ * the server's page does not wait for it.
+ */
+export class GetNowPlaying extends Query.Service<GetNowPlaying>()("site/GetNowPlaying", {
+  args: {},
+  success: NowPlaying,
+  staleTime: "5 seconds",
+  refetchInterval: "10 seconds",
+  server: false,
+}) {}
+
+type Get = (path: string, signal: AbortSignal) => Promise<Response>;
+
+const read = <A, I>(path: string, schema: Schema.Codec<A, I>, get: Get) =>
+  Effect.tryPromise({
+    try: async (signal) => {
+      const response = await get(path, signal);
+      if (!response.ok) {
+        throw new Error(`${path} answered ${response.status}`);
+      }
+      return Schema.decodeUnknownPromise(schema)(await response.json());
+    },
+    catch: () => "unavailable" as const,
+  });
+
+/** A playlist's file, which the browser fetches and the Worker reads from its assets. */
+export const readPlaylist = (id: PlaylistId, get: Get) =>
+  read(playlistPath(id), PlaylistTracks, get);
+
+const fromWorker: Get = (path, signal) => fetch(path, { signal });
+
 /** The browser asks the Worker; the server reads in-process (worker.ts). */
 export const clientData = Layer.mergeAll(
-  GetRepositories.toLayer(() =>
-    Effect.tryPromise({
-      try: async (signal) => {
-        const response = await fetch(REPOSITORIES_PATH, { signal });
-        if (!response.ok) {
-          throw new Error(`${REPOSITORIES_PATH} answered ${response.status}`);
-        }
-        return Schema.decodeUnknownPromise(RepositoryLinks)(await response.json());
-      },
-      catch: () => "unavailable" as const,
+  GetRepositories.toLayer(() => read(REPOSITORIES_PATH, RepositoryLinks, fromWorker)),
+  GetPlaylist.toLayer(({ id }) => readPlaylist(id, fromWorker)),
+  GetNowPlaying.toLayer(() =>
+    Effect.gen(function* () {
+      const next = yield* read(NOW_PLAYING_PATH, NowPlaying, fromWorker).pipe(
+        Effect.catch(() =>
+          Effect.sync((): NowPlaying => ({
+            status: "unavailable",
+            track: null,
+            readAt: Date.now(),
+          })),
+        ),
+      );
+      const previous = AsyncResult.value(yield* GetNowPlaying.peek({}));
+      return hold(Option.getOrUndefined(previous), next);
     }),
   ),
 );

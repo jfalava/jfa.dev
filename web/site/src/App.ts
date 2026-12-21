@@ -41,7 +41,7 @@ import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
 import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
 import { SiteRoute } from "./routes.ts";
-import { apps, labelOf, sectionOf, sectionResults, sections } from "./sections.ts";
+import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
 import type { TabCommand } from "./shortcuts.ts";
 import { TabPanel } from "./TabPanel.ts";
@@ -330,7 +330,7 @@ const paletteLists = (model: SiteModel) => {
     ),
   );
   return {
-    index: [...sectionResults, ...commands, ...tabs],
+    index: [...sectionResults, ...playlistResults, ...commands, ...tabs],
     suggestions: [
       { label: "Open tabs", items: tabs },
       { label: "Apps", items: sectionResults },
@@ -682,6 +682,7 @@ const Shell = Html.component({
   children: ($) => {
     const tabs = $.model.set.groups.flatMap(tabsOf);
     const focused = activeTab($.model.set).id;
+    const shown = new Set(tabsOf(activeGroup($.model.set)).map((tab) => tab.id));
     return {
       panels: Component.childMany(TabPanel, {
         keys: $.model.seen,
@@ -693,6 +694,7 @@ const Shell = Html.component({
           return {
             tab: id,
             route: current(tab),
+            isShown: shown.has(id),
             focusRequest: id === focused ? $.model.focusRequest : 0,
           };
         },
