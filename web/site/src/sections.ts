@@ -2,6 +2,7 @@ import CloudServerIcon from "@hugeicons/core-free-icons/CloudServerIcon";
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
 import CanvasIcon from "@hugeicons/core-free-icons/ImageCompositionIcon";
 import Playlist01Icon from "@hugeicons/core-free-icons/Playlist01Icon";
+import ShoppingBasket01Icon from "@hugeicons/core-free-icons/ShoppingBasket01Icon";
 import { webPackages } from "@jfa.dev/common/web-packages";
 import type { IconData } from "@jfalava/ui-effect-ui/icon";
 import type { Result } from "@jfalava/ui-effect-ui/omnibar";
@@ -19,7 +20,7 @@ const taglineOf = (path: string) => {
   return found.tagline;
 };
 
-type SectionTag = Exclude<SiteRoute["_tag"], "Canvas" | "NotFound">;
+type SectionTag = Exclude<SiteRoute["_tag"], "Canvas" | "KewekeList" | "KewekeUser" | "NotFound">;
 
 export type Section = Readonly<{
   tag: SectionTag;
@@ -66,26 +67,49 @@ export const apps: ReadonlyArray<Section> = [
     description: taglineOf("/opengraph"),
     icon: CanvasIcon,
   },
+  {
+    tag: "KewekeLists",
+    href: hrefOf(SiteRoute.KewekeLists()),
+    label: "KEWEKE",
+    title: "KEWEKE by JFA",
+    description: taglineOf("/keweke"),
+    icon: ShoppingBasket01Icon,
+  },
 ];
 
 export const sections: ReadonlyArray<Section> = [home, ...apps];
 
+const parents: Partial<Record<SiteRoute["_tag"], SectionTag>> = {
+  Canvas: "Canvases",
+  KewekeList: "KewekeLists",
+  KewekeUser: "KewekeLists",
+};
+
 /** The section a route belongs to: a canvas is in OpenGraph's. */
 export const sectionOf = (route: SiteRoute): Section | undefined => {
-  const tag = route._tag === "Canvas" ? "Canvases" : route._tag;
+  const tag = parents[route._tag] ?? route._tag;
   return sections.find((section) => section.tag === tag);
 };
 
-/** The names of this browser's canvases by id, once they are read. */
-export type CanvasNames = ReadonlyMap<string, string>;
+/** What this browser calls its own canvases, by id, and lists, by address, once they are read. */
+export type Names = Readonly<{
+  canvases: ReadonlyMap<string, string>;
+  lists: ReadonlyMap<string, string>;
+}>;
 
 /**
- * What a tab is called in the strip: a search names it by its text, a playlist or a canvas by its
- * name.
+ * What a tab is called in the strip: a search names it by its text; a playlist, a canvas or a
+ * list by its name.
  */
-export const labelOf = (route: SiteRoute, canvases: CanvasNames): string => {
+export const labelOf = (route: SiteRoute, names: Names): string => {
   if (route._tag === "Canvas") {
-    return canvases.get(route.params.id) ?? "Canvas";
+    return names.canvases.get(route.params.id) ?? "Canvas";
+  }
+  if (route._tag === "KewekeList") {
+    return names.lists.get(route.params.address) ?? "List";
+  }
+  if (route._tag === "KewekeUser") {
+    return "KEWEKE user";
   }
   if (route._tag === "Playlists" && route.search.list !== undefined) {
     return playlists[route.search.list].label;

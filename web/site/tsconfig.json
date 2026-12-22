@@ -3,7 +3,13 @@
   "compilerOptions": {
     // Effect UI's HTML builders are typed against the DOM's element and event maps.
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["@cloudflare/workers-types", "bun-types", "node", "vite/client"]
+    "types": [
+      "@cloudflare/workers-types",
+      "@cloudflare/vitest-plugin/types",
+      "bun-types",
+      "node",
+      "vite/client"
+    ]
   },
-  "include": ["*.ts", "scripts/**/*.ts", "src/**/*.ts"]
+  "include": ["*.ts", "scripts/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
 }

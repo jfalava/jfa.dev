@@ -41,8 +41,9 @@ import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
 import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
-import { GetCanvases } from "./data.ts";
-import { SiteRoute } from "./routes.ts";
+import { GetCanvases, ListName, watchListNames } from "./data.ts";
+import { Locale } from "./keweke/text/locale.ts";
+import { SiteRoute, hrefOf } from "./routes.ts";
 import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
 import type { TabCommand } from "./shortcuts.ts";
@@ -181,6 +182,7 @@ const SiteMessage = UiSchema.TaggedEnum({
   ClosedMenu: {},
   PickedTheme: { mode: ThemeMode },
   ChangedSystemTheme: {},
+  ReadLists: { lists: Schema.Array(ListName) },
   PressedPalette: {},
   ClosedPalette: {},
   PickedFromPalette: { href: Schema.String, isNewTab: Schema.Boolean },
@@ -199,6 +201,8 @@ const SiteModel = Schema.Struct({
    */
   isRestored: Schema.Boolean,
   theme: ThemeMode,
+  /** Keweke's lists, read once a tab or the palette names them. */
+  lists: Schema.Array(ListName),
   isRailCollapsed: Schema.Boolean,
   /** Just collapsed under the pointer: the rail stays shut until the pointer leaves. */
   isRailSettling: Schema.Boolean,
@@ -278,12 +282,23 @@ const planDrop = (
   return fitsSplit(activeGroup(next.set), space) ? next : "space";
 };
 
-/** What the strip calls a tab. A canvas's name comes from the list of them. */
+/** What the strip calls a tab. A canvas's or a list's name comes from the ones in this browser. */
 type NameTab = (tab: Tab) => string;
 
-const namerOf = (result: AsyncResult.AsyncResult<typeof GetCanvases.success.Type, unknown>) => {
+const namerOf = (
+  result: AsyncResult.AsyncResult<typeof GetCanvases.success.Type, unknown>,
+  lists: ReadonlyArray<ListName>,
+) => {
   const canvases = Option.getOrUndefined(AsyncResult.value(result))?.canvases ?? [];
-  const names = new Map(canvases.map(({ id, name }) => [id, name]));
+  const names = {
+    canvases: new Map(canvases.map(({ id, name }) => [id, name])),
+    lists: new Map(
+      lists.flatMap(({ id, alias, title }) => [
+        [id, title] as const,
+        [alias ?? id, title] as const,
+      ]),
+    ),
+  };
   return (tab: Tab) => labelOf(current(tab), names);
 };
 
@@ -329,6 +344,14 @@ const paletteLists = (model: SiteModel, nameTab: NameTab) => {
   const tabs = model.set.groups
     .flatMap(tabsOf)
     .map((tab) => row("page", TAB_HREF + tab.id, nameTab(tab), "Open tab"));
+  const lists = model.lists.map(({ id, alias, title }) =>
+    row(
+      "page",
+      hrefOf(SiteRoute.KewekeList({ params: { address: alias ?? id }, search: {} })),
+      title,
+      "KEWEKE list",
+    ),
+  );
   const commands = actions.map(({ action, title, command }) =>
     row(
       "action",
@@ -338,10 +361,11 @@ const paletteLists = (model: SiteModel, nameTab: NameTab) => {
     ),
   );
   return {
-    index: [...sectionResults, ...playlistResults, ...commands, ...tabs],
+    index: [...sectionResults, ...playlistResults, ...lists, ...commands, ...tabs],
     suggestions: [
       { label: "Open tabs", items: tabs },
       { label: "Apps", items: sectionResults },
+      { label: "Lists", items: lists.slice(0, 5) },
       { label: "Actions", items: commands },
     ],
   };
@@ -688,7 +712,12 @@ const tabsView = <R>(
   });
 };
 
-const SiteProps = Schema.Struct({ route: SiteRoute, isRailCollapsed: Schema.Boolean });
+const SiteProps = Schema.Struct({
+  route: SiteRoute,
+  isRailCollapsed: Schema.Boolean,
+  /** Keweke's language, which the server alone can work out from the request. */
+  locale: Locale,
+});
 
 const Shell = Html.component({
   name: "Shell",
@@ -719,8 +748,9 @@ const Shell = Html.component({
           return {
             tab: id,
             route: current(tab),
+            locale: $.props.locale,
             isShown: shown.has(id),
-            isFocused: id === focused,
+            isFocused: id === focused && !$.model.isPaletteOpen,
             focusRequest: id === focused ? $.model.focusRequest : 0,
           };
         },
@@ -740,6 +770,7 @@ const Shell = Html.component({
       focusRequest: 0,
       isRestored: false,
       theme: "system",
+      lists: [],
       isRailCollapsed: $.props.isRailCollapsed,
       isRailSettling: false,
       isDrawerOpen: false,
@@ -1008,6 +1039,7 @@ const Shell = Html.component({
     PickedTheme: ($, { mode }) =>
       $.evolve({ theme: mode }).run(SaveTheme.make({ mode }).pipe(Command.asNoop)),
     ChangedSystemTheme: ($) => $.run(RepaintSystemTheme.make({})),
+    ReadLists: ($, { lists }) => $.evolve({ lists }),
     PressedPalette: ($) => $.evolve({ isPaletteOpen: !$.model.isPaletteOpen, isDrawerOpen: false }),
     ClosedPalette: ($) => $.evolve({ isPaletteOpen: false }),
     PickedFromPalette: ($, { href, isNewTab }) => {
@@ -1041,6 +1073,13 @@ const Shell = Html.component({
       Subscription.make(
         "system-theme",
         systemThemeChanges.pipe(Stream.map(() => SiteMessage.ChangedSystemTheme())),
+      ),
+    model.isRestored &&
+      (model.isPaletteOpen ||
+        model.set.groups.flatMap(tabsOf).some((tab) => current(tab)._tag === "KewekeList")) &&
+      Subscription.make(
+        "lists",
+        watchListNames.pipe(Stream.map((lists) => SiteMessage.ReadLists({ lists }))),
       ),
     Subscription.make(
       "tab-shortcuts",
@@ -1076,6 +1115,11 @@ const Shell = Html.component({
     const route = current(activeTab($.model.set));
     const section = sectionOf(route);
     const title = section?.title ?? "Page not found";
+    // Keweke installs as an app of its own (keweke/installed.ts).
+    const manifest = HtmlHead.link({
+      rel: "manifest",
+      href: section?.tag === "KewekeLists" ? "/keweke/manifest.json" : "/manifest.json",
+    });
     if (section === undefined) {
       return [
         HtmlHead.lang("en"),
@@ -1083,12 +1127,15 @@ const Shell = Html.component({
         HtmlHead.meta({ name: "robots", content: "noindex" }),
       ];
     }
-    if (route._tag === "Canvas") {
+    if (route._tag === "Canvas" || route._tag === "KewekeList" || route._tag === "KewekeUser") {
       return [
         HtmlHead.lang("en"),
-        Head.title(`${namerOf($.queries.canvases)(activeTab($.model.set))} · ${title}`),
-        // Only the browser that made a canvas has it.
+        Head.title(
+          `${namerOf($.queries.canvases, $.model.lists)(activeTab($.model.set))} · ${title}`,
+        ),
+        // These are the visitor's own.
         HtmlHead.meta({ name: "robots", content: "noindex" }),
+        manifest,
       ];
     }
     // A search is the same page to a search engine.
@@ -1103,10 +1150,11 @@ const Shell = Html.component({
       HtmlHead.meta({ property: "og:title", content: title }),
       HtmlHead.meta({ property: "og:description", content: section.description }),
       HtmlHead.meta({ property: "og:url", content: url }),
+      manifest,
     ];
   },
   view: (h, model) => {
-    const nameTab = namerOf(h.queries.canvases);
+    const nameTab = namerOf(h.queries.canvases, model.lists);
     return h.div
       .class("site")
       .attr(

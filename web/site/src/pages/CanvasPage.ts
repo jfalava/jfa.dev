@@ -37,7 +37,7 @@ import type { Opened } from "../opengraph/commands.ts";
 import { Edit, layerOf } from "../opengraph/editor.ts";
 import type { Editor } from "../opengraph/editor.ts";
 import type { Project } from "../opengraph/model.ts";
-import { BoxSize, Measure, Stage, StageEvent, Tool } from "../opengraph/stage.ts";
+import { Stage, StageEvent, Tool } from "../opengraph/stage.ts";
 import { SiteRoute, hrefOf } from "../routes.ts";
 
 import { DraftField, MenuButton, iconButton } from "./canvas/controls.ts";
@@ -51,6 +51,7 @@ import {
   labelOf,
   shortcutGroups,
 } from "./canvas/shortcuts.ts";
+import { BoxSize, Measure } from "./measure.ts";
 
 /**
  * One OpenGraph canvas in its editor. The canvas itself is shared by every tab that shows it

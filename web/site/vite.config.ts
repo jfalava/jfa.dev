@@ -5,11 +5,17 @@ import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite-plus";
 
-/** Paints the stored colour mode before first paint, under the key src/commands.ts saves. */
-const themeMode = (): Plugin => ({
-  name: "site:theme-mode",
+import { installedScript } from "./src/keweke/installed.ts";
+
+/**
+ * What the page must know before its first paint: the stored colour mode, under the key
+ * src/commands.ts saves, and whether this is Keweke's installed app.
+ */
+const firstPaint = (): Plugin => ({
+  name: "site:first-paint",
   transformIndexHtml: () => [
     { tag: "script", children: themeModeScript(), injectTo: "head-prepend" },
+    { tag: "script", children: installedScript, injectTo: "head-prepend" },
   ],
 });
 
@@ -18,7 +24,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     sharedFonts(),
-    themeMode(),
+    firstPaint(),
     pwaManifest({
       name: "Jorge Fernando Álava",
       shortName: "JFA",

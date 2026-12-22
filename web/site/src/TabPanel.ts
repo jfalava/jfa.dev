@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute } from "./routes.ts";
 
 /** Each section's code loads when a tab first shows it. */
@@ -22,6 +23,16 @@ const CanvasPage = Component.lazy("CanvasPage", () =>
   import("./pages/CanvasPage.ts").then((module) => module.CanvasPage),
 );
 
+const KewekeListsPage = Component.lazy("KewekeListsPage", () =>
+  import("./pages/KewekeListsPage.ts").then((module) => module.KewekeListsPage),
+);
+const KewekeListPage = Component.lazy("KewekeListPage", () =>
+  import("./pages/KewekeListPage.ts").then((module) => module.KewekeListPage),
+);
+const KewekeUserPage = Component.lazy("KewekeUserPage", () =>
+  import("./pages/KewekeUserPage.ts").then((module) => module.KewekeUserPage),
+);
+
 /** What a page asks of the shell, which receives these as its own Messages. */
 export const PageEvents = UiSchema.TaggedEnum({
   /** The page changed its own route in `tab`, such as its search. */
@@ -35,8 +46,10 @@ export const TabPanel = Html.component({
   props: Schema.Struct({
     tab: Schema.String,
     route: SiteRoute,
+    /** Keweke's language. The other pages are in English. */
+    locale: Locale,
     isShown: Schema.Boolean,
-    /** Whether this is the focused tab, which alone takes a page's shortcuts. */
+    /** Whether this tab takes its page's shortcuts: it is focused and the palette is closed. */
     isFocused: Schema.Boolean,
     /** Changes to another non-zero value when the page's search should take the focus. */
     focusRequest: Schema.Finite,
@@ -51,7 +64,7 @@ export const TabPanel = Html.component({
     FollowedLink: ($, link) => $.emit(PageEvents.FollowedLink(link)),
   },
   view: (h) => {
-    const { tab, route, isShown, isFocused, focusRequest } = h.props;
+    const { tab, route, locale, isShown, isFocused, focusRequest } = h.props;
     // A new path mounts a fresh page; a change to the search alone updates it in place.
     const key = SiteRoute.printPath(route);
     const fallback = (result: { readonly _tag: string }) =>
@@ -79,6 +92,27 @@ export const TabPanel = Html.component({
       Canvases: () => CanvasesPage(h, { key, props: { isShown }, onEmit, fallback }),
       Canvas: ({ params: { id } }) =>
         CanvasPage(h, { key, props: { scope: tab, id, isFocused }, onEmit, fallback }),
+      KewekeLists: () =>
+        KewekeListsPage(h, {
+          key,
+          props: { scope: tab, locale, isShown, isFocused },
+          onEmit,
+          fallback,
+        }),
+      KewekeUser: () => KewekeUserPage(h, { key, props: { scope: tab, locale }, fallback }),
+      KewekeList: ({ params: { address }, search }) =>
+        KewekeListPage(h, {
+          key,
+          props: {
+            scope: tab,
+            address,
+            isInventory: search.tab === "inventory",
+            locale,
+            isFocused,
+          },
+          onEmit: { Rewrote: ({ route: next }) => PageEvents.RewroteRoute({ tab, route: next }) },
+          fallback,
+        }),
       NotFound: () =>
         h.div
           .class("grid h-full place-content-center justify-items-center gap-4 p-6 text-center")

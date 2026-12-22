@@ -20,6 +20,13 @@ export const SiteRoute = Route.union({
   Playlists: Route.make("/playlists", { search: { list: Schema.optional(PlaylistId) } }),
   Canvases: Route.make("/opengraph"),
   Canvas: Route.make("/opengraph/:id", { params: { id: Schema.String } }),
+  KewekeLists: Route.make("/keweke"),
+  KewekeUser: Route.make("/keweke/user"),
+  /** A shopping list by its id or its alias, on the items to buy or the ones already bought. */
+  KewekeList: Route.make("/keweke/:address", {
+    params: { address: Schema.String },
+    search: { tab: Schema.optional(Schema.Literal("inventory")) },
+  }),
   NotFound: Route.make("/*"),
 });
 export type SiteRoute = typeof SiteRoute.Type;

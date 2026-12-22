@@ -266,24 +266,3 @@ export const Stage = Mount.makeStream(
       }),
     ),
 );
-
-export const BoxSize = Schema.Struct({ width: Schema.Finite, height: Schema.Finite });
-
-/** Reports an element's size as it changes, but not while it is hidden with its tab. */
-export const Measure = Mount.makeStream("opengraph/Measure", {}, (node: HTMLElement) =>
-  Stream.callback<typeof BoxSize.Type>((queue) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const observer = new ResizeObserver(() => {
-          const { clientWidth: width, clientHeight: height } = node;
-          if (width > 0 && height > 0) {
-            Queue.offerUnsafe(queue, { width, height });
-          }
-        });
-        observer.observe(node);
-        return observer;
-      }),
-      (observer) => Effect.sync(() => observer.disconnect()),
-    ),
-  ),
-);

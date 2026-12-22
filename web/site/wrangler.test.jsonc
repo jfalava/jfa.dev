@@ -1,0 +1,27 @@
+{
+  "name": "site-tests",
+  "main": "test/worker.ts",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "KEWEKE_LISTS", "class_name": "KewekeList" },
+      { "name": "KEWEKE_ALIASES", "class_name": "KewekeAliasDirectory" },
+      { "name": "KEWEKE_PAIRING", "class_name": "KewekePairingSession" },
+      { "name": "KEWEKE_PASSKEY_SESSIONS", "class_name": "KewekePasskeySession" },
+      { "name": "KEWEKE_USERS", "class_name": "KewekeUserDirectory" },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "KewekeList",
+        "KewekeAliasDirectory",
+        "KewekePairingSession",
+        "KewekePasskeySession",
+        "KewekeUserDirectory",
+      ],
+    },
+  ],
+}

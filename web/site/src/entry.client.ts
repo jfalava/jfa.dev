@@ -1,11 +1,9 @@
 import { Effect, Layer, Schema } from "effect";
-import { Router } from "effect/ui";
 import { BrowserRouter, HtmlHydrate } from "effect/ui/html";
 
 import { SiteApp } from "./App.ts";
 import { clientCommands } from "./commands.ts";
 import { clientData } from "./data.ts";
-import { readRail } from "./rail.ts";
 import { SiteRoute } from "./routes.ts";
 
 /** The state HtmlServer.document embedded, as Renderer.State types it. */
@@ -36,13 +34,13 @@ const pageElement = (id: string) => {
 // opened yet. The reload brings the new page.
 window.addEventListener("vite:preloadError", () => window.location.reload());
 
-const isRailCollapsed = readRail(document.cookie);
+const state = Schema.decodeSync(HydrationState)(pageElement("state").textContent);
 
 const Main = HtmlHydrate.hydrate(
   SiteApp,
-  Router.props(SiteRoute).pipe(Effect.map(({ route }) => ({ route, isRailCollapsed }))),
+  HtmlHydrate.decodeProps(SiteApp, state),
   pageElement("app"),
-  Schema.decodeSync(HydrationState)(pageElement("state").textContent),
+  state,
 ).pipe(
   Layer.provide([clientData, clientCommands]),
   // RestoreTabs reads the Router's history index, so the Router sits below the commands.

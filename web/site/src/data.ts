@@ -1,4 +1,4 @@
-import { Effect, Layer, Option, Schema } from "effect";
+import { Effect, Layer, Option, Schema, Stream } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Query } from "effect/ui";
 
@@ -72,6 +72,22 @@ export class GetCanvases extends Query.Service<GetCanvases>()("site/GetCanvases"
   server: false,
 }) {}
 
+export const ListName = Schema.Struct({
+  id: Schema.String,
+  alias: Schema.NullOr(Schema.String),
+  title: Schema.String,
+});
+export type ListName = typeof ListName.Type;
+
+/** Keweke's lists in this browser as they are named, last changed first. */
+export const watchListNames: Stream.Stream<ReadonlyArray<ListName>> = Stream.unwrap(
+  Effect.promise(async () => (await import("./keweke/client/storage.ts")).savedLists),
+).pipe(
+  Stream.map((lists = []) =>
+    lists.map(({ id, snapshot: { alias, title } }) => ({ id, alias, title })),
+  ),
+);
+
 type Get = (path: string, signal: AbortSignal) => Promise<Response>;
 
 const read = <A, I>(path: string, schema: Schema.Codec<A, I>, get: Get) =>
@@ -92,7 +108,7 @@ export const readPlaylist = (id: PlaylistId, get: Get) =>
 
 const fromWorker: Get = (path, signal) => fetch(path, { signal });
 
-/** The browser asks the Worker; the server reads in-process (worker.ts). */
+/** The browser asks the Worker; the server reads in-process (site.server.ts). */
 export const clientData = Layer.mergeAll(
   GetRepositories.toLayer(() => read(REPOSITORIES_PATH, RepositoryLinks, fromWorker)),
   GetPlaylist.toLayer(({ id }) => readPlaylist(id, fromWorker)),

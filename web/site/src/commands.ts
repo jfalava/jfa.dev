@@ -3,6 +3,7 @@ import { SavedTabs, decodeSaved, encodeSaved } from "@jfalava/ui-effect-ui/tab-h
 import { Effect, Layer, Option, Schema } from "effect";
 import { Command, Router } from "effect/ui";
 
+import { isInstalled } from "./keweke/installed.ts";
 import { railCookie } from "./rail.ts";
 
 /**
@@ -37,7 +38,11 @@ export class SaveRail extends Command.Service<SaveRail>()("site/SaveRail", {
   success: Schema.Void,
 }) {}
 
+/** Keweke's installed app shows one tab, and leaves the browser's saved ones as they are. */
 const readTabs = (): SavedTabs | null => {
+  if (isInstalled()) {
+    return null;
+  }
   try {
     const text = localStorage.getItem(TABS_KEY);
     return text === null ? null : Option.getOrNull(decodeSaved(text));
@@ -61,6 +66,9 @@ export const clientCommands = Layer.mergeAll(
   ),
   SaveTabs.toLayer(({ saved }) =>
     Effect.sync(() => {
+      if (isInstalled()) {
+        return;
+      }
       try {
         localStorage.setItem(TABS_KEY, encodeSaved(saved));
       } catch {

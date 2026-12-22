@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { services } from "./services/services.ts";
-import worker from "./worker.ts";
+import { answerSite } from "./site.server.ts";
 
 const template = `<!doctype html><html><head></head><body><div id="app"><!--app-html--></div></body></html>`;
 
 // Bun has no `caches`, so the repositories are always the fallback here.
 const get = (path: string, headers: Record<string, string> = {}) =>
-  worker.fetch(new Request(`https://jfa.dev${path}`, { headers }), {
+  answerSite(new Request(`https://jfa.dev${path}`, { headers }), {
     ASSETS: {
       fetch: (input) => {
         const { pathname } = new URL(input instanceof Request ? input.url : input);

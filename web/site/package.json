@@ -11,7 +11,7 @@
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error",
     "lint:fix": "oxlint --type-aware --type-check --report-unused-disable-directives-severity=error --fix",
-    "test": "bun test",
+    "test": "bun test src && vitest run --config vitest.workers.config.ts",
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
@@ -19,23 +19,31 @@
     "@jfa.dev/common": "workspace:*",
     "@jfalava/ui-effect-ui": "0.18.0",
     "@jfalava/ui-look": "0.2.1",
+    "@passwordless-id/webauthn": "2.5.0",
+    "blobatar": "catalog:ui",
     "dexie": "4.4.7",
     "effect": "catalog:iac",
     "fabric": "7.4.0",
+    "fastest-levenshtein": "catalog:backend",
     "fflate": "0.8.3",
-    "fuse.js": "catalog:backend"
+    "fuse.js": "catalog:backend",
+    "pluralize": "catalog:backend",
+    "uuidv7": "1.2.1"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "catalog:cloudflare",
     "@cloudflare/workers-types": "catalog:types",
     "@oxlint/plugins": "catalog:build",
     "@tailwindcss/vite": "catalog:styling",
     "@types/node": "catalog:types",
     "bun-types": "catalog:types",
+    "fake-indexeddb": "6.2.8",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",
     "tailwindcss": "catalog:styling",
     "tsrs": "catalog:build",
     "vite": "catalog:build",
-    "vite-plus": "catalog:build"
+    "vite-plus": "catalog:build",
+    "vitest": "catalog:build"
   }
 }
