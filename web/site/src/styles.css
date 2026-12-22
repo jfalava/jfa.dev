@@ -111,7 +111,7 @@
     @apply flex flex-wrap gap-1 @max-md:gap-0.5;
   }
   .playlist-picker .ui-segment {
-    @apply relative inline-flex shrink-0 items-center no-underline aria-[current=page]:bg-nested aria-[current=page]:text-foreground @max-md:px-1.5;
+    @apply relative inline-flex shrink-0 items-center no-underline @max-md:px-1.5;
   }
   .playlist-now {
     @apply flex h-11 shrink-0 items-center gap-3 border-b border-border px-3 text-sm text-muted-foreground;
@@ -361,7 +361,7 @@
     @apply flex shrink-0 gap-0.5;
   }
   .keweke-views .ui-segment {
-    @apply inline-flex items-center no-underline aria-[current=page]:bg-nested aria-[current=page]:text-foreground;
+    @apply inline-flex items-center no-underline;
   }
   .keweke-scroller {
     @apply min-h-0 flex-1 overflow-auto pb-6;
