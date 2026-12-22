@@ -12,6 +12,18 @@ const answer = (path: string, country?: string, blocklist: string | null = null)
   });
 };
 
+test("keeps a listed crawler out, before the old addresses", async () => {
+  const crawl = (path: string, userAgent: string) =>
+    answerAtEdge(new Request(`https://jfa.dev${path}`, { headers: { "user-agent": userAgent } }), {
+      COUNTRY_BLOCKLIST: {
+        get: (key) => Promise.resolve(key === "blocked-crawlers" ? '["GPTBot"]' : null),
+      },
+    });
+  expect((await crawl("/", "Mozilla/5.0 (compatible; GPTBot/1.2)"))?.status).toBe(403);
+  expect((await crawl("/docs", "GPTBot"))?.status).toBe(403);
+  expect(await crawl("/", "Mozilla/5.0 (compatible; Googlebot/2.1)")).toBeUndefined();
+});
+
 describe("country blocklist", () => {
   test("keeps a listed country out of every address", async () => {
     expect((await answer("/", "CN", '["RU"," cn "]'))?.status).toBe(403);

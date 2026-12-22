@@ -1,35 +1,14 @@
-import { Schema } from "effect";
+import { checkVisitor } from "@jfalava/router";
+import type { BlocklistBinding } from "@jfalava/router";
 
 /** What the site's Worker does before and besides its pages: who may enter, old addresses, the daily rebuild. */
 
 export type EdgeEnv = Readonly<{
   /** Production alone has the blocklist and the hook. */
-  COUNTRY_BLOCKLIST?: { get(key: string): Promise<string | null> };
+  COUNTRY_BLOCKLIST?: BlocklistBinding;
   /** Secrets Store binding with the URL of the Workers Builds Deploy Hook. */
   PLAYLISTS_DEPLOY_HOOK?: { get(): Promise<string> };
 }>;
-
-const BLOCKLIST_KEY = "blocked-countries";
-/** ISO 3166 codes, and `T1`, which Cloudflare gives Tor. */
-const isCountryCode = Schema.is(Schema.String.check(Schema.isPattern(/^(?:[A-Z]{2}|T1)$/)));
-const decodeBlocklist = Schema.decodeUnknownSync(
-  Schema.fromJsonString(Schema.Array(Schema.String)),
-);
-
-/** Throws on a blocklist it can't read in full, so that a typo never lets a country in. */
-const isBlocked = async (request: Request, env: EdgeEnv): Promise<boolean> => {
-  const country = request.cf?.country;
-  if (!isCountryCode(country) || env.COUNTRY_BLOCKLIST === undefined) {
-    return false;
-  }
-  const value = await env.COUNTRY_BLOCKLIST.get(BLOCKLIST_KEY);
-  const blocked = value === null ? [] : decodeBlocklist(value);
-  const codes = blocked.map((code) => code.trim().toUpperCase());
-  if (!codes.every(isCountryCode)) {
-    throw new Error(`${BLOCKLIST_KEY} holds an invalid country code`);
-  }
-  return codes.includes(country);
-};
 
 const isUnder = (pathname: string, mount: string): boolean =>
   pathname === mount || pathname.startsWith(`${mount}/`);
@@ -55,16 +34,9 @@ export const answerAtEdge = async (
   request: Request,
   env: EdgeEnv,
 ): Promise<Response | undefined> => {
-  try {
-    if (await isBlocked(request, env)) {
-      return new Response("Access denied", { status: 403 });
-    }
-  } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this says why every visitor gets a 503.
-    console.error("The country blocklist could not be read", error);
-    return new Response("Country access policy unavailable", { status: 503 });
-  }
-  return answerOldAddress(new URL(request.url));
+  // checkVisitor refuses everyone when it has no list, and only production has one.
+  const refusal = env.COUNTRY_BLOCKLIST && (await checkVisitor(request, env.COUNTRY_BLOCKLIST));
+  return refusal ?? answerOldAddress(new URL(request.url));
 };
 
 /** Rebuilds the site, whose build fetches the playlists that still change. */

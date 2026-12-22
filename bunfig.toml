@@ -3,7 +3,8 @@ minimumReleaseAge = 86400
 minimumReleaseAgeExcludes = [
   # A ts-standard release would otherwise wait a day before it installs.
   "@jfalava/ts-standard",
-  # jfalava's own UI packages: their releases are consumed the day they ship.
+  # jfalava's own packages: their releases are consumed the day they ship.
+  "@jfalava/router",
   "@jfalava/ui-brand",
   "@jfalava/ui-effect-cli",
   "@jfalava/ui-effect-ui",
