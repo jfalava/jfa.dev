@@ -76,9 +76,16 @@ describe("the site's Worker", () => {
 
   test("renders the landing page, with the sidebar as the visitor left it", async () => {
     const html = await (await get("/", { cookie: "a=b; site-rail=collapsed" })).text();
-    expect(html.includes("Open jfa.dev on GitHub")).toBe(true);
+    expect(html).toContain("Under construction");
     expect(html.includes("data-rail")).toBe(true);
     expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
+  });
+
+  test("includes GitHub repositories in the sidebar even outside Home", async () => {
+    const html = await (await get("/playlists")).text();
+    const group = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
+    expect(group).toContain('href="https://github.com/jfalava/jfa.dev" target="_blank"');
+    expect(group).toContain("jfa.dev (opens in a new tab)");
   });
 
   test("gives a playlist its own title, card and canonical address", async () => {

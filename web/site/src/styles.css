@@ -3,7 +3,7 @@
 @import "@jfalava/ui-effect-ui/layout.css";
 @import "tailwindcss";
 @import "@jfalava/ui-look";
-/* The landing page's name. */
+/* OpenGraph's default canvas font. */
 @import "@jfa.dev/common/pretendard.css";
 
 @layer base {
@@ -22,7 +22,21 @@
   /* SHELL */
 
   .site {
-    @apply grid h-dvh grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground;
+    @apply isolate grid h-dvh grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground;
+    --muted-foreground: color-mix(in oklab, var(--jfa-muted-foreground) 80%, var(--foreground));
+    --faint: var(--jfa-muted-foreground);
+  }
+  /* Let the theme's ground tint the grain once, behind all tabs and panes. */
+  .site-ground {
+    @apply pointer-events-none fixed inset-0 -z-10 size-full;
+    background: linear-gradient(135deg, var(--primary), var(--background));
+    opacity: 0.26;
+  }
+  :root[data-mode="dark"] .site-ground {
+    opacity: 0.32;
+  }
+  .ui-pane[data-split] .ui-pane-frame {
+    background: transparent;
   }
   .site-main {
     @apply flex min-h-0 min-w-0 flex-col;
@@ -44,72 +58,6 @@
 
   a.ui-button {
     @apply no-underline;
-  }
-
-  /* HOME */
-
-  .hero {
-    --hero-light: #6d5cff;
-    --hero-middle: #2b2f8f;
-    --hero-dark: #0e1116;
-    @apply relative isolate grid h-full min-h-72 grid-rows-[minmax(0,1fr)_auto] overflow-hidden px-4 pb-4 text-white;
-    background: var(--hero-dark);
-  }
-  .hero-ground {
-    @apply pointer-events-none absolute inset-0 -z-10 size-full;
-    background: linear-gradient(
-      135deg,
-      var(--hero-light) 0%,
-      var(--hero-middle) 55%,
-      var(--hero-dark) 100%
-    );
-  }
-  /* A tenth of the pane's width per em sets the name on two lines at any size. */
-  .hero-name {
-    @apply m-auto max-w-5xl cursor-default text-center uppercase select-none;
-    font-family: Pretendard, var(--font-sans);
-    font-size: clamp(1.875rem, 10cqw, 6.4rem);
-    line-height: 1;
-    letter-spacing: -0.025em;
-  }
-  .hero-name span {
-    @apply inline-block whitespace-nowrap;
-  }
-  .hero-shelf {
-    @apply mx-auto flex min-h-12 w-full max-w-5xl min-w-0 items-center gap-3 rounded-lg border border-white/15 px-3 backdrop-blur-md;
-    background: color-mix(in oklab, var(--hero-dark) 60%, transparent);
-  }
-  .hero-shelf h2 {
-    @apply shrink-0 border-r border-white/15 pr-3 text-sm text-white/65;
-  }
-  .hero-shelf ul {
-    @apply flex min-w-0 gap-2 overflow-x-auto;
-    scrollbar-width: none;
-  }
-  .hero-shelf .ui-button {
-    @apply bg-white/10 text-white/85 hover:bg-white/20 hover:text-white;
-  }
-  .hero-shelf :focus-visible {
-    @apply outline-2 -outline-offset-2 outline-white;
-  }
-  /* The shelf's edges fade while repositories scroll past them. */
-  @supports (animation-timeline: scroll()) {
-    .hero-shelf ul {
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000 var(--shelf-start),
-        #000 calc(100% - var(--shelf-end)),
-        transparent
-      );
-      animation:
-        shelf-start linear both,
-        shelf-end linear both;
-      animation-timeline: scroll(self inline), scroll(self inline);
-      animation-range:
-        0 2rem,
-        calc(100% - 2rem) 100%;
-    }
   }
 
   /* HYPERSCALER SERVICES */
@@ -615,26 +563,6 @@
   }
 }
 
-@property --shelf-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --shelf-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes shelf-start {
-  to {
-    --shelf-start: 2rem;
-  }
-}
-@keyframes shelf-end {
-  from {
-    --shelf-end: 2rem;
-  }
-}
 @keyframes playlist-pan {
   0%,
   15% {

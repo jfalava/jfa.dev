@@ -1,12 +1,7 @@
-import { Mount } from "effect/ui";
+import { Effect } from "effect";
+import { Component, Mount } from "effect/ui";
 
-import { animate } from "./animate.ts";
-
-/**
- * The landing page's moving gradient, a fragment shader over the whole canvas. Its colours are
- * dark enough for white display type (4.5:1 or more on the lightest); `.hero-ground` paints
- * them as a still gradient until the shader draws, and where WebGL is unavailable.
- */
+/** One canvas behind the whole workspace. CSS tints both the shader and its still fallback. */
 
 const vertexShader = `#version 300 es
 in vec2 position;
@@ -17,11 +12,9 @@ const fragmentShader = `#version 300 es
 precision highp float;
 uniform vec2 resolution;
 uniform float time;
+uniform vec3 primary;
+uniform vec3 background;
 out vec4 color;
-
-const vec3 LIGHT = vec3(${[0x6d, 0x5c, 0xff].map((channel) => (channel / 255).toFixed(4)).join()});
-const vec3 MIDDLE = vec3(${[0x2b, 0x2f, 0x8f].map((channel) => (channel / 255).toFixed(4)).join()});
-const vec3 DARK = vec3(${[0x0e, 0x11, 0x16].map((channel) => (channel / 255).toFixed(4)).join()});
 
 mat2 rotate(float a) { float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
 vec2 hash(vec2 p) {
@@ -51,9 +44,10 @@ void main() {
   p.y += sin(p.x * 7.5 + t * 2.0) / 25.0;
 
   float across = smoothstep(-0.35, 0.25, p.x);
-  vec3 c = mix(mix(DARK, MIDDLE, across), mix(MIDDLE, LIGHT, across), smoothstep(0.55, -0.35, p.y));
-  c += (fract(sin(dot(uv * 2.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.1;
-  color = vec4(clamp((c - 0.5) * 1.5 + 0.5, 0.0, 1.0), 1.0);
+  float along = 1.0 - smoothstep(-0.35, 0.55, p.y);
+  float grain = fract(sin(dot(uv * 2.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  float weight = clamp((across + along) * 0.5 + grain * 0.24, 0.0, 1.0);
+  color = vec4(mix(background, primary, weight), 1.0);
 }
 `;
 
@@ -90,27 +84,65 @@ const start = (canvas: HTMLCanvasElement) => {
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   const resolution = gl.getUniformLocation(program, "resolution");
   const time = gl.getUniformLocation(program, "time");
+  // Let the browser convert the brand's OKLCH tokens to the shader's sRGB channels.
+  const sample = new OffscreenCanvas(1, 1).getContext("2d");
+  if (!sample) {
+    return undefined;
+  }
+  const palette = () => {
+    const style = getComputedStyle(canvas);
+    for (const name of ["primary", "background"]) {
+      sample.fillStyle = style.getPropertyValue(`--${name}`);
+      sample.fillRect(0, 0, 1, 1);
+      const rgb = sample.getImageData(0, 0, 1, 1).data;
+      gl.uniform3fv(
+        gl.getUniformLocation(program, name),
+        Float32Array.from(rgb.subarray(0, 3), (channel) => channel / 255),
+      );
+    }
+  };
   const started = performance.now();
-  return {
-    frame: (now: number) => {
-      const scale = Math.min(window.devicePixelRatio, 2);
-      const width = Math.max(1, Math.round(canvas.clientWidth * scale));
-      const height = Math.max(1, Math.round(canvas.clientHeight * scale));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
-        gl.uniform2f(resolution, width, height);
-      }
-      gl.uniform1f(time, (now - started) / 1000);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      return true;
-    },
-    // Browsers cap the live contexts on a page, and free one late without this.
-    stop: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let request = 0;
+  const draw = (now: number) => {
+    gl.uniform1f(time, (now - started) / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduced.matches) {
+      request = requestAnimationFrame(draw);
+    }
+  };
+  const resize = () => {
+    cancelAnimationFrame(request);
+    const scale = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
+    canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(resolution, canvas.width, canvas.height);
+    draw(performance.now());
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  palette();
+  const theme = new MutationObserver(() => {
+    palette();
+    if (reduced.matches) {
+      draw(performance.now());
+    }
+  });
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
+  reduced.addEventListener("change", resize);
+  return () => {
+    theme.disconnect();
+    observer.disconnect();
+    reduced.removeEventListener("change", resize);
+    cancelAnimationFrame(request);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
   };
 };
 
 export const Grainient = Mount.make("Grainient", {}, (canvas: HTMLCanvasElement) =>
-  animate(canvas, () => start(canvas)),
+  Effect.acquireRelease(
+    Effect.sync(() => start(canvas)),
+    (stop) => Effect.sync(() => stop?.()),
+  ).pipe(Effect.as(Component.noop)),
 );

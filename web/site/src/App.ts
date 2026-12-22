@@ -1,5 +1,6 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import GithubIcon from "@hugeicons/core-free-icons/GithubIcon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
@@ -41,7 +42,9 @@ import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
 import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
-import { GetCanvases, ListName, watchListNames } from "./data.ts";
+import { GetCanvases, GetRepositories, ListName, watchListNames } from "./data.ts";
+import type { RepositoryLink } from "./data.ts";
+import { Grainient } from "./grainient.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute, hrefOf } from "./routes.ts";
 import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
@@ -401,7 +404,11 @@ const RepaintSystemTheme = Command.make("site/RepaintSystemTheme", {}, () =>
 
 // VIEW
 
-const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
+const sidebarView = (
+  h: Html.H<SiteMessage>,
+  model: SiteModel,
+  repositories: ReadonlyArray<RepositoryLink>,
+) => {
   const shown = sectionOf(current(activeTab(model.set)))?.href;
   // The Router follows a plain click in the focused tab. Dragged, the entry opens in a tab of
   // its own or beside a page.
@@ -418,16 +425,36 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
       .children(SidebarLabel(h, icon, label));
   const external = (href: string, icon: IconData, label: string) =>
     h.a
-      .attrs({ href, target: "_blank", rel: "noopener noreferrer" })
-      .children(SidebarLabel(h, icon, label));
+      .attrs({
+        href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "aria-label": `${label} (opens in a new tab)`,
+      })
+      .children(
+        h.span
+          .class("ui-side-label")
+          .children(
+            Icon(h, icon),
+            h.span.children(label),
+            h.span.class("ml-auto shrink-0 text-faint").children(Icon(h, ArrowUpRight01Icon)),
+          ),
+      );
   return Sidebar(h, {
     brand: h.a
       .attrs({ href: "/", "aria-label": "jfa.dev" })
       .class("font-sans text-lg font-bold tracking-tight")
       .children(h.span.children("jfa.dev")),
-    navLabel: "Apps",
+    navLabel: "Navigation",
     home: sections.slice(0, 1).map(link),
-    groups: [{ label: "Apps", items: apps.map(link) }],
+    groups: [
+      { label: "Apps", items: apps.map(link) },
+      {
+        label: "Projects",
+        href: "https://github.com/jfalava?tab=repositories",
+        items: repositories.map(({ url, name }) => external(url, GithubIcon, name)),
+      },
+    ],
     footer: [
       external("https://ui.jfa.dev/", PaintBoardIcon, "Branding"),
       external("https://github.com/jfalava/jfa.dev", GithubIcon, "Source"),
@@ -454,7 +481,7 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
     onLeaveRail: SiteMessage.LeftRail(),
     drawer: {
       open: model.isDrawerOpen,
-      title: "Apps",
+      title: "Navigation",
       closeLabel: "Close navigation",
       onOpen: SiteMessage.OpenedDrawer(),
       onClose: SiteMessage.ClosedDrawer(),
@@ -730,6 +757,7 @@ const Shell = Html.component({
   model: SiteModel,
   message: SiteMessage,
   queries: {
+    repositories: { query: GetRepositories, args: () => ({}) },
     canvases: {
       query: GetCanvases,
       args: ({ model }) =>
@@ -1165,7 +1193,12 @@ const Shell = Html.component({
           : undefined,
       )
       .children(
-        sidebarView(h, model),
+        h.canvas.class("site-ground").attr("aria-hidden", "true").onMount(Grainient()),
+        sidebarView(
+          h,
+          model,
+          Option.getOrElse(AsyncResult.value(h.queries.repositories), () => []),
+        ),
         h.div
           .class("site-main")
           .children(tabsView(h, model, nameTab, (tab) => h.children.panels(tab))),

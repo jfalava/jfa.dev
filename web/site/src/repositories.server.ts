@@ -11,7 +11,7 @@ const SOURCE =
 const CACHE_NAME = "github-repositories";
 const CACHE_SECONDS = 15 * 60;
 
-/** What the shelf shows while GitHub can't be read. */
+/** What the sidebar shows while GitHub can't be read. */
 const fallback: ReadonlyArray<RepositoryLink> = [
   { name: "jfa.dev", url: "https://github.com/jfalava/jfa.dev" },
 ];
@@ -72,7 +72,7 @@ export const readRepositories = async (
     );
     return repositories;
   } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this records why the shelf shows its fallback.
+    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this records why the sidebar shows its fallback.
     console.warn("The GitHub repositories could not be read", error);
     return fallback;
   }

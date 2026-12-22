@@ -6,9 +6,6 @@ import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute } from "./routes.ts";
 
 /** Each section's code loads when a tab first shows it. */
-const HomePage = Component.lazy("HomePage", () =>
-  import("./pages/HomePage.ts").then((module) => module.HomePage),
-);
 const ServicesPage = Component.lazy("ServicesPage", () =>
   import("./pages/ServicesPage.ts").then((module) => module.ServicesPage),
 );
@@ -76,7 +73,8 @@ export const TabPanel = Html.component({
         PageEvents.FollowedLink(navigation),
     };
     return SiteRoute.match(route, {
-      Home: () => HomePage(h, { key, props: {}, fallback }),
+      Home: () =>
+        h.h1.class("grid h-full place-items-center text-sm").children("Under construction"),
       Services: (services) =>
         ServicesPage(h, {
           key,
