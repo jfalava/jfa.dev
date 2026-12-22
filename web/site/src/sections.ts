@@ -3,7 +3,7 @@ import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
 import CanvasIcon from "@hugeicons/core-free-icons/ImageCompositionIcon";
 import Playlist01Icon from "@hugeicons/core-free-icons/Playlist01Icon";
 import ShoppingBasket01Icon from "@hugeicons/core-free-icons/ShoppingBasket01Icon";
-import { webPackages } from "@jfa.dev/common/web-packages";
+import { packageTagline } from "@jfa.dev/common/web-packages";
 import type { IconData } from "@jfalava/ui-effect-ui/icon";
 import type { Result } from "@jfalava/ui-effect-ui/omnibar";
 
@@ -11,14 +11,6 @@ import { DEFAULT_PLAYLIST, PlaylistId, playlists } from "./playlists/catalog.ts"
 import { SiteRoute, hrefOf } from "./routes.ts";
 
 /** The apps on this page, as the sidebar, the tabs, the palette and the share cards name them. */
-
-const taglineOf = (path: string) => {
-  const found = webPackages.find((webPackage) => webPackage.path === path);
-  if (found === undefined) {
-    throw new Error(`web-packages.ts lists no app at ${path}`);
-  }
-  return found.tagline;
-};
 
 type SectionTag = Exclude<SiteRoute["_tag"], "Canvas" | "KewekeList" | "KewekeUser" | "NotFound">;
 
@@ -48,7 +40,7 @@ export const apps: ReadonlyArray<Section> = [
     href: hrefOf(SiteRoute.Services({ search: {} })),
     label: "Hyperscaler services",
     title: "Hyperscaler Services by JFA",
-    description: taglineOf("/hyperscaler-services"),
+    description: packageTagline("/hyperscaler-services"),
     icon: CloudServerIcon,
   },
   {
@@ -56,7 +48,7 @@ export const apps: ReadonlyArray<Section> = [
     href: hrefOf(SiteRoute.Playlists({ search: {} })),
     label: "Playlists",
     title: "Playlists by JFA",
-    description: taglineOf("/playlists"),
+    description: packageTagline("/playlists"),
     icon: Playlist01Icon,
   },
   {
@@ -64,7 +56,7 @@ export const apps: ReadonlyArray<Section> = [
     href: hrefOf(SiteRoute.Canvases()),
     label: "OpenGraph",
     title: "OpenGraph by JFA",
-    description: taglineOf("/opengraph"),
+    description: packageTagline("/opengraph"),
     icon: CanvasIcon,
   },
   {
@@ -72,7 +64,7 @@ export const apps: ReadonlyArray<Section> = [
     href: hrefOf(SiteRoute.KewekeLists()),
     label: "KEWEKE",
     title: "KEWEKE by JFA",
-    description: taglineOf("/keweke"),
+    description: packageTagline("/keweke"),
     icon: ShoppingBasket01Icon,
   },
 ];

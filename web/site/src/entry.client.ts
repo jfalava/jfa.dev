@@ -5,6 +5,7 @@ import { SiteApp } from "./App.ts";
 import { clientCommands } from "./commands.ts";
 import { clientData } from "./data.ts";
 import { SiteRoute } from "./routes.ts";
+import { startThemeColor } from "./theme-color.ts";
 
 /** The state HtmlServer.document embedded, as Renderer.State types it. */
 const HydrationState = Schema.fromJsonString(
@@ -33,6 +34,8 @@ const pageElement = (id: string) => {
 // A deploy replaces the hashed files, so a page from before it can't load a section it hasn't
 // opened yet. The reload brings the new page.
 window.addEventListener("vite:preloadError", () => window.location.reload());
+
+startThemeColor();
 
 const state = Schema.decodeSync(HydrationState)(pageElement("state").textContent);
 

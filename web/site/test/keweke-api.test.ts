@@ -10,11 +10,12 @@ import {
 } from "@jfa.dev/common/crypto";
 import { createStarterListSnapshot } from "@jfa.dev/common/lists";
 import type { ListMutation, ListSnapshot } from "@jfa.dev/common/lists";
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 
 import * as Api from "../src/keweke/api.ts";
+import { readSharedList } from "../src/keweke/server/remote-list.ts";
 
 /** Keweke's API over HTTP, with real signatures, as the browser calls it. */
 
@@ -142,6 +143,25 @@ describe("Keweke's API", () => {
       await second.publish(listWith("019c5f7e-7b7b-7000-8000-000000000063", "taken-abcde")),
     ).toEqual({ status: "alias-conflict" });
     expect((await call(Api.ReadList, { address: "taken-abcde" }))?.id).toBe(list.id);
+  });
+
+  it("describes a published list, by its id or alias, in the reader's language", async () => {
+    const owner = await createUser("Ana");
+    const list = listWith("019c5f7e-7b7b-7000-8000-000000000064", "shared-abcde");
+    await owner.publish(list);
+    // The starter list has three items, one of them ticked.
+    expect(await readSharedList(env, "SHARED-abcde", "en-US")).toEqual({
+      address: "SHARED-abcde",
+      title: list.title,
+      description: "3 items · 1 done",
+    });
+    expect((await readSharedList(env, list.id, "es-ES"))?.description).toBe(
+      "3 artículos · 1 hecho",
+    );
+    const missing = ["019c5f7e-7b7b-7000-8000-0000000000ff", "nobody-abcde", "user agent"];
+    expect(
+      await Promise.all(missing.map((address) => readSharedList(env, address, "en-US"))),
+    ).toEqual([null, null, null]);
   });
 
   it("refuses a form post, an unreadable body and an unknown call", async () => {

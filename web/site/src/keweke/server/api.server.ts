@@ -1,4 +1,3 @@
-import { isListAlias } from "@jfa.dev/common/aliases";
 import {
   aliasSigningPayload,
   deviceForgetSigningPayload,
@@ -20,7 +19,7 @@ import { Result, Schema } from "effect";
 import * as Api from "../api.ts";
 
 import { finishAdoption, finishPasskey, startAdoption, startPasskey } from "./passkeys.server.ts";
-import { directoryOf, readList, withHistoryNames, withNames } from "./remote-list.ts";
+import { directoryOf, listIdOf, readList, withHistoryNames, withNames } from "./remote-list.ts";
 
 /** Answers the browser's calls (../api.ts) from Keweke's Durable Objects. */
 
@@ -64,8 +63,8 @@ const signerOf = ({
 // LISTS
 
 answer(Api.ReadList, async ({ address }, env) => {
-  const id = isListAlias(address) ? await directoryOf(env).getListId(address) : address;
-  return id !== null && Schema.is(listIdSchema)(id) ? readList(env, id) : null;
+  const id = await listIdOf(env, address);
+  return id === null ? null : readList(env, id);
 });
 
 answer(Api.ChangeList, async ({ listId, mutation }, env) => {

@@ -2,26 +2,49 @@ import { describe, expect, test } from "bun:test";
 
 import { services } from "./services/services.ts";
 import { answerSite } from "./site.server.ts";
+import type { ReadSharedList } from "./site.server.ts";
 
 const template = `<!doctype html><html><head></head><body><div id="app"><!--app-html--></div></body></html>`;
 
 // Bun has no `caches`, so the repositories are always the fallback here.
-const get = (path: string, headers: Record<string, string> = {}) =>
-  answerSite(new Request(`https://jfa.dev${path}`, { headers }), {
-    ASSETS: {
-      fetch: (input) => {
-        const { pathname } = new URL(input instanceof Request ? input.url : input);
-        return Promise.resolve(
-          new Response(
-            pathname === "/" ? template : Bun.file(`${import.meta.dir}/../public${pathname}`),
-          ),
-        );
-      },
-      connect: () => {
-        throw new Error("unused");
+const get = (
+  path: string,
+  headers: Record<string, string> = {},
+  readSharedList: ReadSharedList = () => Promise.resolve(null),
+) =>
+  answerSite(
+    new Request(`https://jfa.dev${path}`, { headers }),
+    {
+      ASSETS: {
+        fetch: (input) => {
+          const { pathname } = new URL(input instanceof Request ? input.url : input);
+          return Promise.resolve(
+            new Response(
+              pathname === "/" ? template : Bun.file(`${import.meta.dir}/../public${pathname}`),
+            ),
+          );
+        },
+        connect: () => {
+          throw new Error("unused");
+        },
       },
     },
-  });
+    readSharedList,
+  );
+
+/** A page's title and the tags that link previews and search engines read. */
+const headOf = async (response: Response) => {
+  const html = await response.text();
+  const tag = (pattern: RegExp) => pattern.exec(html)?.[1];
+  return {
+    title: tag(/<title[^>]*>([^<]*)</),
+    canonical: tag(/rel="canonical" href="([^"]*)"/),
+    robots: tag(/name="robots" content="([^"]*)"/),
+    ogTitle: tag(/property="og:title" content="([^"]*)"/),
+    description: tag(/property="og:description" content="([^"]*)"/),
+    image: tag(/property="og:image" content="([^"]*)"/),
+  };
+};
 
 const rowsIn = (html: string) => html.split('class="ui-ledger-row').length - 1;
 
@@ -56,6 +79,37 @@ describe("the site's Worker", () => {
     expect(html.includes("Open jfa.dev on GitHub")).toBe(true);
     expect(html.includes("data-rail")).toBe(true);
     expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
+  });
+
+  test("gives a playlist its own title, card and canonical address", async () => {
+    expect(await headOf(await get("/playlists?list=replay-2021"))).toMatchObject({
+      title: "Replay 2021 · Playlists by JFA",
+      canonical: "https://jfa.dev/playlists?list=replay-2021",
+      image: "https://jfa.dev/og/playlists/replay-2021.png",
+    });
+    // The default playlist's own address is a second one for the section's page.
+    expect(await headOf(await get("/playlists?list=20tracks"))).toMatchObject({
+      canonical: "https://jfa.dev/playlists",
+      image: "https://jfa.dev/og/playlists.png",
+    });
+  });
+
+  test("names a published list in its link's preview and keeps it out of search", async () => {
+    const list = "/keweke/weekend-abcde";
+    const read: ReadSharedList = (address, locale) =>
+      Promise.resolve({ address, title: "Weekend <3", description: `3 items in ${locale}` });
+    expect(await headOf(await get(list, { "accept-language": "es" }, read))).toEqual({
+      title: "Weekend &lt;3 · KEWEKE by JFA",
+      canonical: undefined,
+      robots: "noindex",
+      ogTitle: "Weekend &lt;3 · KEWEKE by JFA",
+      description: "3 items in es-ES",
+      image: "https://jfa.dev/og/keweke/list.png",
+    });
+
+    const failed = await get(list, {}, () => Promise.reject(new Error("no storage")));
+    expect(failed.status).toBe(200);
+    expect((await headOf(failed)).ogTitle).toBe("KEWEKE by JFA");
   });
 
   test("answers other addresses with a 404 page or the canonical address", async () => {

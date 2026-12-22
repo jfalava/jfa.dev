@@ -19,6 +19,7 @@
     "@jfa.dev/common": "workspace:*",
     "@jfalava/ui-effect-ui": "0.18.0",
     "@jfalava/ui-look": "0.2.1",
+    "@jfalava/ui-og": "catalog:ui",
     "@passwordless-id/webauthn": "2.5.0",
     "blobatar": "catalog:ui",
     "dexie": "4.4.7",

@@ -21,6 +21,7 @@
         "shadcn": "4.24.1",
         "sonner": "2.0.8",
         "blobatar": "2.7.0",
+        "@jfalava/ui-og": "0.3.2",
         "react-colorful": "5.9.0"
       },
       "build": {

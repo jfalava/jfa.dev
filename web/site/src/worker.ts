@@ -1,6 +1,7 @@
 import { ADMIN_PATH, answerAdmin } from "./keweke/admin.server.ts";
 import { API_PATH } from "./keweke/api.ts";
 import { answerKeweke } from "./keweke/server/api.server.ts";
+import { readSharedList } from "./keweke/server/remote-list.ts";
 import { answerSite } from "./site.server.ts";
 import type { SiteEnv } from "./site.server.ts";
 
@@ -16,6 +17,6 @@ export default {
     }
     return pathname.startsWith(API_PATH)
       ? answerKeweke(request, env, pathname)
-      : answerSite(request, env);
+      : answerSite(request, env, (address, locale) => readSharedList(env, address, locale));
   },
 } satisfies ExportedHandler<Cloudflare.Env & SiteEnv>;

@@ -14,10 +14,12 @@ import {
   readPlaylist,
 } from "./data.ts";
 import { negotiateLocale } from "./keweke/text/locale.ts";
+import type { Locale } from "./keweke/text/locale.ts";
 import { readNowPlaying } from "./playlists/now-playing.server.ts";
 import { readRail } from "./rail.ts";
 import { readRepositories } from "./repositories.server.ts";
 import { SiteRoute } from "./routes.ts";
+import type { SharedList } from "./share.ts";
 
 /**
  * The site's server: it renders the address's tab and answers the browser's queries. Cloudflare serves the built files before this runs, except the root, whose
@@ -42,7 +44,15 @@ const template = async (env: SiteEnv, url: URL): Promise<string> => {
   return response.text();
 };
 
-const page = async (request: Request, env: SiteEnv, url: URL): Promise<Response> => {
+/** Reads a published list for its link's preview: null when no published list has the address. */
+export type ReadSharedList = (address: string, locale: Locale) => Promise<SharedList | null>;
+
+const page = async (
+  request: Request,
+  env: SiteEnv,
+  url: URL,
+  readSharedList: ReadSharedList,
+): Promise<Response> => {
   const path = url.pathname + url.search;
   const resolved = SiteRoute.resolve(path);
   if (Option.isNone(resolved)) {
@@ -59,10 +69,18 @@ const page = async (request: Request, env: SiteEnv, url: URL): Promise<Response>
   const cookies = request.headers.get("cookie") ?? "";
   const isRailCollapsed = readRail(cookies);
   const locale = negotiateLocale(cookies, request.headers.get("accept-language") ?? "");
+  const sharedList =
+    route._tag === "KewekeList"
+      ? await readSharedList(route.params.address, locale).catch((error: unknown) => {
+          // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; the page goes out without the list's name.
+          console.error("The shared list could not be read", error);
+          return null;
+        })
+      : null;
   const rendered = await HtmlServer.renderToHtml(
     SiteApp,
     Router.props(SiteRoute).pipe(
-      Effect.map((props) => ({ route: props.route, isRailCollapsed, locale })),
+      Effect.map((props) => ({ route: props.route, isRailCollapsed, locale, sharedList })),
     ),
     // The browser can't see the languages it asked for, so the props go with the page.
     { budget: QUERY_BUDGET, includeProps: true },
@@ -97,7 +115,11 @@ const page = async (request: Request, env: SiteEnv, url: URL): Promise<Response>
 };
 
 /** Answers any request but those for Keweke's API. */
-export const answerSite = async (request: Request, env: SiteEnv): Promise<Response> => {
+export const answerSite = async (
+  request: Request,
+  env: SiteEnv,
+  readSharedList: ReadSharedList,
+): Promise<Response> => {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
@@ -110,5 +132,5 @@ export const answerSite = async (request: Request, env: SiteEnv): Promise<Respon
       headers: { "cache-control": "no-store" },
     });
   }
-  return page(request, env, url);
+  return page(request, env, url, readSharedList);
 };

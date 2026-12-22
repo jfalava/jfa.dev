@@ -45,6 +45,7 @@ import { GetCanvases, ListName, watchListNames } from "./data.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute, hrefOf } from "./routes.ts";
 import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
+import { SharedList, previewOf } from "./share.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
 import type { TabCommand } from "./shortcuts.ts";
 import { TabPanel } from "./TabPanel.ts";
@@ -89,7 +90,6 @@ import type { Group, Step, Tab } from "./tabs.ts";
  * the address is always the focused tab's.
  */
 
-const ORIGIN = "https://jfa.dev";
 const { maxPanes, maxColumns, maxRows, maxName } = Workspace.defaults;
 
 const dragTypes = {
@@ -288,16 +288,19 @@ type NameTab = (tab: Tab) => string;
 const namerOf = (
   result: AsyncResult.AsyncResult<typeof GetCanvases.success.Type, unknown>,
   lists: ReadonlyArray<ListName>,
+  shared: SharedList | null,
 ) => {
   const canvases = Option.getOrUndefined(AsyncResult.value(result))?.canvases ?? [];
   const names = {
     canvases: new Map(canvases.map(({ id, name }) => [id, name])),
-    lists: new Map(
-      lists.flatMap(({ id, alias, title }) => [
+    lists: new Map([
+      // The name in this browser wins: it follows a list that is renamed.
+      ...(shared === null ? [] : [[shared.address, shared.title] as const]),
+      ...lists.flatMap(({ id, alias, title }) => [
         [id, title] as const,
         [alias ?? id, title] as const,
       ]),
-    ),
+    ]),
   };
   return (tab: Tab) => labelOf(current(tab), names);
 };
@@ -717,6 +720,8 @@ const SiteProps = Schema.Struct({
   isRailCollapsed: Schema.Boolean,
   /** Keweke's language, which the server alone can work out from the request. */
   locale: Locale,
+  /** The published list the address names, read by the server so that its preview can name it. */
+  sharedList: Schema.NullOr(SharedList),
 });
 
 const Shell = Html.component({
@@ -1112,49 +1117,45 @@ const Shell = Html.component({
     ]),
   ],
   head: ($) => {
-    const route = current(activeTab($.model.set));
-    const section = sectionOf(route);
-    const title = section?.title ?? "Page not found";
-    // Keweke installs as an app of its own (keweke/installed.ts).
-    const manifest = HtmlHead.link({
-      rel: "manifest",
-      href: section?.tag === "KewekeLists" ? "/keweke/manifest.json" : "/manifest.json",
-    });
-    if (section === undefined) {
+    const tab = activeTab($.model.set);
+    const route = current(tab);
+    const page = previewOf(route, $.props.sharedList);
+    if (page === undefined) {
       return [
         HtmlHead.lang("en"),
-        Head.title(title),
+        Head.title("Page not found"),
         HtmlHead.meta({ name: "robots", content: "noindex" }),
       ];
     }
-    if (route._tag === "Canvas" || route._tag === "KewekeList" || route._tag === "KewekeUser") {
-      return [
-        HtmlHead.lang("en"),
-        Head.title(
-          `${namerOf($.queries.canvases, $.model.lists)(activeTab($.model.set))} · ${title}`,
-        ),
-        // These are the visitor's own.
-        HtmlHead.meta({ name: "robots", content: "noindex" }),
-        manifest,
-      ];
-    }
-    // A search is the same page to a search engine.
-    const url = ORIGIN + section.href;
+    const { title, description, url, image, isIndexed } = page;
+    const nameTab = namerOf($.queries.canvases, $.model.lists, $.props.sharedList);
     return [
       HtmlHead.lang("en"),
-      Head.title(title),
-      HtmlHead.meta({ name: "description", content: section.description }),
-      HtmlHead.link({ rel: "canonical", href: url }),
+      // The tab of a page that is the visitor's own goes by what this browser calls it.
+      Head.title(isIndexed ? title : `${nameTab(tab)} · ${sectionOf(route)?.title ?? ""}`),
+      HtmlHead.meta({ name: "description", content: description }),
+      isIndexed
+        ? HtmlHead.link({ rel: "canonical", href: url })
+        : HtmlHead.meta({ name: "robots", content: "noindex" }),
       HtmlHead.meta({ property: "og:type", content: "website" }),
       HtmlHead.meta({ property: "og:site_name", content: "jfa.dev" }),
       HtmlHead.meta({ property: "og:title", content: title }),
-      HtmlHead.meta({ property: "og:description", content: section.description }),
+      HtmlHead.meta({ property: "og:description", content: description }),
       HtmlHead.meta({ property: "og:url", content: url }),
-      manifest,
+      HtmlHead.meta({ property: "og:image", content: image }),
+      HtmlHead.meta({ property: "og:image:width", content: "1200" }),
+      HtmlHead.meta({ property: "og:image:height", content: "630" }),
+      // X takes the rest from the og: tags.
+      HtmlHead.meta({ name: "twitter:card", content: "summary_large_image" }),
+      // Keweke installs as an app of its own (keweke/installed.ts).
+      HtmlHead.link({
+        rel: "manifest",
+        href: sectionOf(route)?.tag === "KewekeLists" ? "/keweke/manifest.json" : "/manifest.json",
+      }),
     ];
   },
   view: (h, model) => {
-    const nameTab = namerOf(h.queries.canvases, model.lists);
+    const nameTab = namerOf(h.queries.canvases, model.lists, h.props.sharedList);
     return h.div
       .class("site")
       .attr(
