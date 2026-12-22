@@ -1,4 +1,5 @@
 import { Effect, Layer, Option } from "effect";
+import { AtomRegistry } from "effect/reactivity";
 import { Router } from "effect/ui";
 import { HtmlServer } from "effect/ui/html";
 
@@ -96,6 +97,7 @@ const page = async (
         GetNowPlaying.toLayer(() => Effect.never),
         GetCanvases.toLayer(() => Effect.never),
         serverCommands,
+        AtomRegistry.layer,
       ),
     ),
     Effect.runPromise,

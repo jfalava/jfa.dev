@@ -1,4 +1,5 @@
 import { Effect, Layer, Schema } from "effect";
+import { AtomRegistry } from "effect/reactivity";
 import { BrowserRouter, HtmlHydrate } from "effect/ui/html";
 
 import { SiteApp } from "./App.ts";
@@ -45,7 +46,7 @@ const Main = HtmlHydrate.hydrate(
   pageElement("app"),
   state,
 ).pipe(
-  Layer.provide([clientData, clientCommands]),
+  Layer.provide([clientData, clientCommands, AtomRegistry.layer]),
   // RestoreTabs reads the Router's history index, so the Router sits below the commands.
   Layer.provideMerge(BrowserRouter.layer({ routes: SiteRoute })),
 );

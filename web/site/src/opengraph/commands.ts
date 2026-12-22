@@ -14,6 +14,9 @@ import { Font, Project } from "./model.ts";
  * same editor, so they share its layers, selection and undo steps, and every edit is saved as
  * it happens. The editor stays when its last tab closes, with its undo steps.
  *
+ * The app's root provides the AtomRegistry that holds the editors. A page whose own Layer
+ * provided it would fail whenever it rendered before that Layer was built.
+ *
  * The storage and Fabric load on first use, in the browser alone.
  */
 
@@ -29,17 +32,19 @@ const openedCanvas = Atom.family((_id: string) =>
 
 export const OpenedCanvas = UiAtom.family(openedCanvas, { name: "OpenedCanvas" });
 
-const registry = AtomRegistry.make();
-
-const editorOf = (id: string): Editor | undefined => {
+const editorOf = (registry: AtomRegistry.AtomRegistry, id: string): Editor | undefined => {
   const opened = registry.get(openedCanvas(id));
   return opened._tag === "Open" ? opened.editor : undefined;
 };
 
 /** Applies an edit to an open canvas and saves what it changed. */
-const edit = async (id: string, change: Edit): Promise<void> => {
+const edit = async (
+  registry: AtomRegistry.AtomRegistry,
+  id: string,
+  change: Edit,
+): Promise<void> => {
   const { createId, saveCanvas } = await storage();
-  const before = editorOf(id);
+  const before = editorOf(registry, id);
   if (before === undefined) {
     return;
   }
@@ -156,70 +161,79 @@ const exportFile = async (project: Project, format: ExportFormat): Promise<File>
   return new File([pack(await readContents(project))], name, { type: "application/zip" });
 };
 
-export const openGraphLayer = Layer.mergeAll(
-  Layer.succeed(AtomRegistry.AtomRegistry, registry),
-  OpenCanvas.toLayer(({ id }) =>
-    Effect.promise(async () => {
-      if (editorOf(id) !== undefined) {
-        return;
-      }
-      const opened = await storage()
-        .then(({ readCanvas }) => readCanvas(id))
-        .then(
-          (project): Opened =>
-            project === undefined
-              ? { _tag: "Missing" }
-              : { _tag: "Open", editor: openEditor(project) },
-          (): Opened => ({ _tag: "Failed" }),
-        );
-      // Another tab may have opened it, and edited it, meanwhile.
-      if (editorOf(id) === undefined) {
-        registry.set(openedCanvas(id), opened);
-      }
-    }),
-  ),
-  EditCanvas.toLayer(({ id, edit: change }) => attempt(() => edit(id, change))),
-  CreateCanvas.toLayer(() => attempt(async () => (await storage()).createCanvas())),
-  DuplicateCanvas.toLayer(({ id }) => attempt(async () => (await storage()).duplicateCanvas(id))),
-  ImportCanvas.toLayer(({ file }) =>
-    attempt(async () => {
-      const [{ unpack }, { importCanvas }] = await Promise.all([import("./archive.ts"), storage()]);
-      return importCanvas(unpack(new Uint8Array(await file.arrayBuffer())));
-    }),
-  ),
-  DeleteCanvas.toLayer(({ id }) =>
-    attempt(async () => {
-      await (await storage()).deleteCanvas(id);
-      // A tab that still shows it must not save it back.
-      registry.set(openedCanvas(id), { _tag: "Missing" });
-    }),
-  ),
-  AddImages.toLayer(({ id, files }) =>
-    attempt(async () => {
-      const { saveImage } = await storage();
-      let skipped = 0;
-      for (const file of files) {
-        const asset = await saveImage(file).catch(() => undefined);
-        if (asset === undefined) {
-          skipped += 1;
-        } else {
-          await edit(id, Edit.AddedImage({ asset }));
-        }
-      }
-      return { skipped };
-    }),
-  ),
-  AddFont.toLayer(({ id, layer, file, options }) =>
-    attempt(async () => {
-      const font = await (await storage()).saveFont(file, options);
-      await edit(id, Edit.AddedFont({ font }));
-      await edit(
-        id,
-        Edit.Patched({ id: layer, patch: { fontFamily: font.family }, isRunning: false }),
-      );
-    }),
-  ),
-  ExportCanvas.toLayer(({ project, format }) =>
-    attempt(() => exportFile(project, format)).pipe(Effect.flatMap(HtmlFiles.download)),
+export const openGraphLayer = Layer.unwrap(
+  Effect.map(AtomRegistry.AtomRegistry, (registry) =>
+    Layer.mergeAll(
+      OpenCanvas.toLayer(({ id }) =>
+        Effect.promise(async () => {
+          if (editorOf(registry, id) !== undefined) {
+            return;
+          }
+          const opened = await storage()
+            .then(({ readCanvas }) => readCanvas(id))
+            .then(
+              (project): Opened =>
+                project === undefined
+                  ? { _tag: "Missing" }
+                  : { _tag: "Open", editor: openEditor(project) },
+              (): Opened => ({ _tag: "Failed" }),
+            );
+          // Another tab may have opened it, and edited it, meanwhile.
+          if (editorOf(registry, id) === undefined) {
+            registry.set(openedCanvas(id), opened);
+          }
+        }),
+      ),
+      EditCanvas.toLayer(({ id, edit: change }) => attempt(() => edit(registry, id, change))),
+      CreateCanvas.toLayer(() => attempt(async () => (await storage()).createCanvas())),
+      DuplicateCanvas.toLayer(({ id }) =>
+        attempt(async () => (await storage()).duplicateCanvas(id)),
+      ),
+      ImportCanvas.toLayer(({ file }) =>
+        attempt(async () => {
+          const [{ unpack }, { importCanvas }] = await Promise.all([
+            import("./archive.ts"),
+            storage(),
+          ]);
+          return importCanvas(unpack(new Uint8Array(await file.arrayBuffer())));
+        }),
+      ),
+      DeleteCanvas.toLayer(({ id }) =>
+        attempt(async () => {
+          await (await storage()).deleteCanvas(id);
+          // A tab that still shows it must not save it back.
+          registry.set(openedCanvas(id), { _tag: "Missing" });
+        }),
+      ),
+      AddImages.toLayer(({ id, files }) =>
+        attempt(async () => {
+          const { saveImage } = await storage();
+          let skipped = 0;
+          for (const file of files) {
+            const asset = await saveImage(file).catch(() => undefined);
+            if (asset === undefined) {
+              skipped += 1;
+            } else {
+              await edit(registry, id, Edit.AddedImage({ asset }));
+            }
+          }
+          return { skipped };
+        }),
+      ),
+      AddFont.toLayer(({ id, layer, file, options }) =>
+        attempt(async () => {
+          const font = await (await storage()).saveFont(file, options);
+          await edit(registry, id, Edit.AddedFont({ font }));
+          await edit(
+            registry,
+            id,
+            Edit.Patched({ id: layer, patch: { fontFamily: font.family }, isRunning: false }),
+          );
+        }),
+      ),
+      ExportCanvas.toLayer(({ project, format }) =>
+        attempt(() => exportFile(project, format)).pipe(Effect.flatMap(HtmlFiles.download)),
+      ),
+    ),
   ),
 );
