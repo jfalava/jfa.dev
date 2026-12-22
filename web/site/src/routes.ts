@@ -18,6 +18,8 @@ export const SiteRoute = Route.union({
     search: { q: Text, provider: Schema.optional(ServiceProvider), category: Text },
   }),
   Playlists: Route.make("/playlists", { search: { list: Schema.optional(PlaylistId) } }),
+  Canvases: Route.make("/opengraph"),
+  Canvas: Route.make("/opengraph/:id", { params: { id: Schema.String } }),
   NotFound: Route.make("/*"),
 });
 export type SiteRoute = typeof SiteRoute.Type;

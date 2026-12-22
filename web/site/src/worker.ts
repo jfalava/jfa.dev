@@ -5,6 +5,7 @@ import { HtmlServer } from "effect/ui/html";
 import { SiteApp } from "./App.ts";
 import { serverCommands } from "./commands.ts";
 import {
+  GetCanvases,
   GetNowPlaying,
   GetPlaylist,
   GetRepositories,
@@ -68,8 +69,9 @@ const page = async (request: Request, env: SiteEnv, url: URL): Promise<Response>
         GetPlaylist.toLayer(({ id }) =>
           readPlaylist(id, (file) => env.ASSETS.fetch(new URL(file, url))),
         ),
-        // The page asks for what is playing from the browser alone (data.ts).
+        // The browser alone asks for these (data.ts).
         GetNowPlaying.toLayer(() => Effect.never),
+        GetCanvases.toLayer(() => Effect.never),
         serverCommands,
       ),
     ),

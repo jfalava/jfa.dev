@@ -222,6 +222,195 @@
   .playlist-spotify {
     --service: url("/icons/spotify.svg");
   }
+
+  /* OPENGRAPH */
+
+  .canvas-list :is(.ui-ledger-heading, .ui-ledger-cell) {
+    @apply first:pl-3 last:pr-3;
+  }
+  .canvas-list .ui-ledger-row {
+    @apply hover:bg-surface;
+  }
+
+  .canvas-page {
+    @apply h-full overflow-hidden;
+  }
+  .canvas-notice {
+    @apply mx-auto grid h-full max-w-md place-content-center justify-items-center gap-3 p-6 text-center text-sm text-muted-foreground;
+  }
+  .canvas-notice h1 {
+    @apply text-lg font-semibold tracking-tight text-foreground;
+  }
+  .canvas-editor {
+    @apply grid h-full grid-cols-[auto_minmax(0,1fr)_18rem] grid-rows-[auto_minmax(0,1fr)];
+  }
+  .canvas-head {
+    @apply col-span-full flex items-center gap-2 border-b border-border px-2 py-1.5;
+  }
+  .canvas-name {
+    @apply h-control-sm min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 [font-family:inherit] text-sm font-medium hover:bg-surface focus:bg-surface focus:outline-none;
+  }
+  .canvas-tools {
+    @apply flex flex-col gap-1 overflow-y-auto border-r border-border p-1.5;
+    scrollbar-width: none;
+  }
+  .canvas-tools hr {
+    @apply my-1 w-full border-border;
+  }
+  :is(.canvas-tools, .canvas-zoom) .ui-icon-button {
+    @apply shrink-0;
+  }
+  .canvas-tools .ui-icon-button[aria-pressed="true"] {
+    @apply bg-nested text-foreground;
+  }
+
+  /* The sheet stays centered while it fits, and scrolls from its own corner once it doesn't. */
+  .canvas-stage {
+    @apply relative min-h-0 min-w-0 bg-surface;
+  }
+  .canvas-scroller {
+    @apply grid size-full overflow-auto p-6;
+  }
+  .canvas-sheet {
+    @apply m-auto shadow-overlay;
+  }
+  .canvas-drop {
+    @apply pointer-events-none absolute inset-2 grid place-items-center rounded-xl border-2 border-dashed border-primary bg-background/80 text-sm font-medium;
+  }
+  .canvas-zoom {
+    @apply absolute right-3 bottom-3 flex items-center rounded-lg bg-raised p-0.5 shadow-overlay inset-shadow-lit;
+  }
+  .canvas-zoom .ui-segment {
+    @apply min-w-14 px-1 text-center tabular-nums;
+  }
+
+  .canvas-dock {
+    @apply grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,3fr)_minmax(0,2fr)] border-l border-border;
+  }
+  .canvas-panel {
+    @apply flex min-h-0 flex-col;
+  }
+  .canvas-panel + .canvas-panel {
+    @apply border-t border-border;
+  }
+  .canvas-panel-head {
+    @apply flex items-center gap-1 py-1.5 pr-1.5 pl-3;
+  }
+  .canvas-panel-head h2,
+  .canvas-group legend {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+  .canvas-search {
+    @apply ml-2 h-control-sm min-w-0 flex-1 rounded-md border-0 bg-surface px-2 [font-family:inherit] text-xs focus:inset-ring focus:inset-ring-ring focus:outline-none;
+  }
+  .canvas-note {
+    @apply px-3 py-2 text-xs text-muted-foreground;
+  }
+
+  .canvas-properties {
+    @apply relative overflow-y-auto pb-3;
+  }
+  .canvas-group {
+    @apply m-0 grid min-w-0 grid-cols-2 gap-2 border-0 px-3 pt-3 pb-1;
+  }
+  .canvas-group legend {
+    @apply col-span-full float-left p-0;
+  }
+  .canvas-presets {
+    @apply col-span-full grid grid-cols-3 gap-1;
+  }
+  .canvas-preset {
+    @apply grid rounded-md bg-surface px-1.5 py-1 text-left text-xs font-medium hover:bg-raised aria-pressed:bg-nested;
+  }
+  .canvas-preset small {
+    @apply text-[0.6875rem] font-normal text-muted-foreground tabular-nums;
+  }
+  .canvas-field {
+    @apply min-w-0 content-start gap-1 text-xs;
+  }
+  .canvas-field :is(input, select):not([type="color"]) {
+    @apply h-control-sm rounded-md px-2 text-[0.8125rem];
+  }
+  .canvas-color {
+    @apply flex gap-1;
+  }
+  .canvas-color input[type="color"] {
+    @apply h-control-sm w-9 shrink-0 cursor-pointer rounded-md p-1;
+  }
+  .canvas-file {
+    @apply w-full cursor-pointer justify-center focus-within:ring-2 focus-within:ring-ring;
+  }
+  .canvas-new-font {
+    @apply grid gap-2 p-3;
+  }
+  .canvas-menu {
+    @apply w-52;
+  }
+
+  .canvas-layers {
+    @apply relative min-h-0 flex-1 overflow-y-auto px-1.5 pb-1.5;
+  }
+  .canvas-layer {
+    @apply flex h-control items-center rounded-md pr-0.5 outline-none hover:bg-surface data-drop-position:ring-2 data-drop-position:ring-ring/50 data-moving:opacity-50;
+  }
+  .canvas-layer[data-selected] {
+    @apply bg-nested;
+  }
+  .canvas-layer[data-hidden] .canvas-layer-name {
+    @apply opacity-50;
+  }
+  .canvas-layer-handle {
+    @apply grid h-full w-6 shrink-0 cursor-grab touch-none place-items-center text-muted-foreground;
+  }
+  span.canvas-layer-handle {
+    @apply cursor-default;
+  }
+  .canvas-layer-name {
+    @apply flex h-full min-w-0 flex-1 items-center gap-2 text-left text-[0.8125rem];
+  }
+  .canvas-layer-name span {
+    @apply truncate;
+  }
+  .canvas-layer-rename {
+    @apply h-control-sm min-w-0 flex-1 rounded-md border-0 bg-background px-2 [font-family:inherit] text-[0.8125rem] inset-ring inset-ring-ring focus:outline-none;
+  }
+
+  .canvas-help {
+    @apply max-w-2xl;
+  }
+  .canvas-help-groups {
+    @apply grid gap-x-8 gap-y-4 text-[0.8125rem] sm:grid-cols-2;
+  }
+  .canvas-help h3 {
+    @apply mb-1 text-xs font-medium text-muted-foreground;
+  }
+  .canvas-help dl > div {
+    @apply flex h-control-sm items-center justify-between gap-4;
+  }
+
+  /* DIALOGS */
+
+  .site-dialog-backdrop {
+    @apply fixed inset-0 bg-background/60 backdrop-blur-xs;
+  }
+  .site-dialog-viewport {
+    @apply fixed inset-0 grid place-items-center p-4;
+  }
+  .site-dialog {
+    @apply relative max-h-[90vh] w-full max-w-lg space-y-dialog overflow-y-auto rounded-xl bg-raised p-dialog shadow-overlay inset-shadow-lit outline-none;
+  }
+  .site-dialog h2 {
+    @apply text-lg font-semibold;
+  }
+  .site-dialog > p {
+    @apply text-sm text-muted-foreground;
+  }
+  .site-dialog-actions {
+    @apply flex justify-end gap-2;
+  }
+  .site-dialog .ui-button:not([data-variant]) {
+    @apply bg-nested hover:bg-surface;
+  }
 }
 
 @property --shelf-start {

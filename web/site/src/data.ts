@@ -49,6 +49,29 @@ export class GetNowPlaying extends Query.Service<GetNowPlaying>()("site/GetNowPl
   server: false,
 }) {}
 
+/** The canvases saved in this browser, last edited first. The server has none to show. */
+export class GetCanvases extends Query.Service<GetCanvases>()("site/GetCanvases", {
+  args: {},
+  success: Schema.Struct({
+    canvases: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        name: Schema.String,
+        width: Schema.Finite,
+        height: Schema.Finite,
+        layers: Schema.Int,
+        updatedAt: Schema.Finite,
+      }),
+    ),
+    /** Saved records this version can't read, which stay as they are. */
+    unreadable: Schema.Int,
+  }),
+  error: Unavailable,
+  // Another window may have changed them.
+  staleTime: 0,
+  server: false,
+}) {}
+
 type Get = (path: string, signal: AbortSignal) => Promise<Response>;
 
 const read = <A, I>(path: string, schema: Schema.Codec<A, I>, get: Get) =>
@@ -73,6 +96,12 @@ const fromWorker: Get = (path, signal) => fetch(path, { signal });
 export const clientData = Layer.mergeAll(
   GetRepositories.toLayer(() => read(REPOSITORIES_PATH, RepositoryLinks, fromWorker)),
   GetPlaylist.toLayer(({ id }) => readPlaylist(id, fromWorker)),
+  GetCanvases.toLayer(() =>
+    Effect.tryPromise({
+      try: async () => (await import("./opengraph/storage.ts")).listCanvases(),
+      catch: () => "unavailable" as const,
+    }),
+  ),
   GetNowPlaying.toLayer(() =>
     Effect.gen(function* () {
       const next = yield* read(NOW_PLAYING_PATH, NowPlaying, fromWorker).pipe(

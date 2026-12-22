@@ -15,6 +15,13 @@ const PlaylistsPage = Component.lazy("PlaylistsPage", () =>
   import("./pages/PlaylistsPage.ts").then((module) => module.PlaylistsPage),
 );
 
+const CanvasesPage = Component.lazy("CanvasesPage", () =>
+  import("./pages/CanvasesPage.ts").then((module) => module.CanvasesPage),
+);
+const CanvasPage = Component.lazy("CanvasPage", () =>
+  import("./pages/CanvasPage.ts").then((module) => module.CanvasPage),
+);
+
 /** What a page asks of the shell, which receives these as its own Messages. */
 export const PageEvents = UiSchema.TaggedEnum({
   /** The page changed its own route in `tab`, such as its search. */
@@ -29,6 +36,8 @@ export const TabPanel = Html.component({
     tab: Schema.String,
     route: SiteRoute,
     isShown: Schema.Boolean,
+    /** Whether this is the focused tab, which alone takes a page's shortcuts. */
+    isFocused: Schema.Boolean,
     /** Changes to another non-zero value when the page's search should take the focus. */
     focusRequest: Schema.Finite,
   }),
@@ -42,13 +51,17 @@ export const TabPanel = Html.component({
     FollowedLink: ($, link) => $.emit(PageEvents.FollowedLink(link)),
   },
   view: (h) => {
-    const { tab, route, isShown, focusRequest } = h.props;
+    const { tab, route, isShown, isFocused, focusRequest } = h.props;
     // A new path mounts a fresh page; a change to the search alone updates it in place.
     const key = SiteRoute.printPath(route);
     const fallback = (result: { readonly _tag: string }) =>
       h.p
         .class("p-6 text-sm text-muted-foreground")
         .children(result._tag === "Failure" ? "This page didn’t load. Reload to try again." : "");
+    const onEmit = {
+      Navigated: (navigation: { readonly href: string; readonly isNewTab: boolean }) =>
+        PageEvents.FollowedLink(navigation),
+    };
     return SiteRoute.match(route, {
       Home: () => HomePage(h, { key, props: {}, fallback }),
       Services: (services) =>
@@ -57,12 +70,15 @@ export const TabPanel = Html.component({
           props: { route: services, scope: tab, focusRequest },
           onEmit: {
             Searched: ({ route: next }) => PageEvents.RewroteRoute({ tab, route: next }),
-            Navigated: (navigation) => PageEvents.FollowedLink(navigation),
+            ...onEmit,
           },
           fallback,
         }),
       Playlists: ({ search }) =>
         PlaylistsPage(h, { key, props: { list: search.list, isShown }, fallback }),
+      Canvases: () => CanvasesPage(h, { key, props: { isShown }, onEmit, fallback }),
+      Canvas: ({ params: { id } }) =>
+        CanvasPage(h, { key, props: { scope: tab, id, isFocused }, onEmit, fallback }),
       NotFound: () =>
         h.div
           .class("grid h-full place-content-center justify-items-center gap-4 p-6 text-center")

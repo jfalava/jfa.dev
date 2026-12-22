@@ -325,7 +325,10 @@
         "@jfa.dev/common": "workspace:*",
         "@jfalava/ui-effect-ui": "0.18.0",
         "@jfalava/ui-look": "0.2.1",
+        "dexie": "4.4.7",
         "effect": "catalog:iac",
+        "fabric": "7.4.0",
+        "fflate": "0.8.3",
         "fuse.js": "catalog:backend",
       },
       "devDependencies": {

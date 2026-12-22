@@ -1,5 +1,6 @@
 import CloudServerIcon from "@hugeicons/core-free-icons/CloudServerIcon";
 import Home01Icon from "@hugeicons/core-free-icons/Home01Icon";
+import CanvasIcon from "@hugeicons/core-free-icons/ImageCompositionIcon";
 import Playlist01Icon from "@hugeicons/core-free-icons/Playlist01Icon";
 import { webPackages } from "@jfa.dev/common/web-packages";
 import type { IconData } from "@jfalava/ui-effect-ui/icon";
@@ -18,7 +19,7 @@ const taglineOf = (path: string) => {
   return found.tagline;
 };
 
-type SectionTag = Exclude<SiteRoute["_tag"], "NotFound">;
+type SectionTag = Exclude<SiteRoute["_tag"], "Canvas" | "NotFound">;
 
 export type Section = Readonly<{
   tag: SectionTag;
@@ -57,15 +58,35 @@ export const apps: ReadonlyArray<Section> = [
     description: taglineOf("/playlists"),
     icon: Playlist01Icon,
   },
+  {
+    tag: "Canvases",
+    href: hrefOf(SiteRoute.Canvases()),
+    label: "OpenGraph",
+    title: "OpenGraph by JFA",
+    description: taglineOf("/opengraph"),
+    icon: CanvasIcon,
+  },
 ];
 
 export const sections: ReadonlyArray<Section> = [home, ...apps];
 
-export const sectionOf = (route: SiteRoute): Section | undefined =>
-  sections.find((section) => section.tag === route._tag);
+/** The section a route belongs to: a canvas is in OpenGraph's. */
+export const sectionOf = (route: SiteRoute): Section | undefined => {
+  const tag = route._tag === "Canvas" ? "Canvases" : route._tag;
+  return sections.find((section) => section.tag === tag);
+};
 
-/** What a tab is called in the strip: a search names it by its text, a playlist by its name. */
-export const labelOf = (route: SiteRoute): string => {
+/** The names of this browser's canvases by id, once they are read. */
+export type CanvasNames = ReadonlyMap<string, string>;
+
+/**
+ * What a tab is called in the strip: a search names it by its text, a playlist or a canvas by its
+ * name.
+ */
+export const labelOf = (route: SiteRoute, canvases: CanvasNames): string => {
+  if (route._tag === "Canvas") {
+    return canvases.get(route.params.id) ?? "Canvas";
+  }
   if (route._tag === "Playlists" && route.search.list !== undefined) {
     return playlists[route.search.list].label;
   }

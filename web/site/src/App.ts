@@ -34,12 +34,14 @@ import { Toast, Toasts } from "@jfalava/ui-effect-ui/toast";
 import * as Workspace from "@jfalava/ui-effect-ui/workspace";
 import { Divider, Side } from "@jfalava/ui-effect-ui/workspace";
 import { Array as Arr, Effect, Option, Schema, Stream } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import { Command, Component, Head, Mount, Router, Subscription, UiSchema } from "effect/ui";
 import type { View } from "effect/ui";
 import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
 import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
+import { GetCanvases } from "./data.ts";
 import { SiteRoute } from "./routes.ts";
 import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
@@ -276,8 +278,14 @@ const planDrop = (
   return fitsSplit(activeGroup(next.set), space) ? next : "space";
 };
 
-const labelOfTab = (tab: Tab) => labelOf(current(tab));
-const labelOfGroup = (group: Group) => tabsOf(group).map(labelOfTab).join(" · ");
+/** What the strip calls a tab. A canvas's name comes from the list of them. */
+type NameTab = (tab: Tab) => string;
+
+const namerOf = (result: AsyncResult.AsyncResult<typeof GetCanvases.success.Type, unknown>) => {
+  const canvases = Option.getOrUndefined(AsyncResult.value(result))?.canvases ?? [];
+  const names = new Map(canvases.map(({ id, name }) => [id, name]));
+  return (tab: Tab) => labelOf(current(tab), names);
+};
 
 // PALETTE
 
@@ -308,7 +316,7 @@ const actions: ReadonlyArray<{
 const hinted = (model: SiteModel, label: string, command: TabCommand) =>
   model.isRestored ? `${label} (${Hotkeys.labelOf(chordOf(command))})` : label;
 
-const paletteLists = (model: SiteModel) => {
+const paletteLists = (model: SiteModel, nameTab: NameTab) => {
   const row = (kind: "page" | "action", href: string, title: string, meta: string): Result => ({
     key: href,
     kind,
@@ -320,7 +328,7 @@ const paletteLists = (model: SiteModel) => {
   });
   const tabs = model.set.groups
     .flatMap(tabsOf)
-    .map((tab) => row("page", TAB_HREF + tab.id, labelOfTab(tab), "Open tab"));
+    .map((tab) => row("page", TAB_HREF + tab.id, nameTab(tab), "Open tab"));
   const commands = actions.map(({ action, title, command }) =>
     row(
       "action",
@@ -427,14 +435,14 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
   });
 };
 
-const paletteView = (h: Html.H<SiteMessage>, model: SiteModel) =>
+const paletteView = (h: Html.H<SiteMessage>, model: SiteModel, nameTab: NameTab) =>
   CommandPalette(h, {
     key: "palette",
     props: {
       id: "palette",
       open: model.isPaletteOpen,
       placeholder: "Go to an app or a tab, or run a command",
-      ...paletteLists(model),
+      ...paletteLists(model, nameTab),
       results: [],
       searching: false,
       records: false,
@@ -469,7 +477,11 @@ const splitLabels = {
 } as const;
 
 /** One strip entry's right-click menu, which acts on the whole entry. */
-const tabMenuItems = (model: SiteModel, closeOf: (group: Group) => SiteMessage) => {
+const tabMenuItems = (
+  model: SiteModel,
+  nameTab: NameTab,
+  closeOf: (group: Group) => SiteMessage,
+) => {
   const group = model.set.groups.find((each) => each.id === model.tabMenu?.group);
   if (group === undefined) {
     return [];
@@ -480,7 +492,10 @@ const tabMenuItems = (model: SiteModel, closeOf: (group: Group) => SiteMessage) 
       value: "rename",
       label: "Rename",
       disabled: false,
-      message: SiteMessage.ClickedRename({ group: group.id, label: labelOfGroup(group) }),
+      message: SiteMessage.ClickedRename({
+        group: group.id,
+        label: tabsOf(group).map(nameTab).join(" · "),
+      }),
     },
     {
       value: "duplicate",
@@ -516,6 +531,7 @@ const tabMenuItems = (model: SiteModel, closeOf: (group: Group) => SiteMessage) 
 const tabsView = <R>(
   h: Html.H<SiteMessage>,
   model: SiteModel,
+  nameTab: NameTab,
   content: (tab: string) => View.Child<SiteMessage, R> | null,
 ) => {
   const { set, space, dragging, paneHint } = model;
@@ -548,7 +564,7 @@ const tabsView = <R>(
       projecting: group.id === set.active && isProjecting,
       preview,
       labels: splitLabels,
-      label: labelOfTab,
+      label: nameTab,
       content: (tab) => content(tab.id),
       tabType: dragTypes.tab,
       externalTypes: [dragTypes.section],
@@ -594,7 +610,7 @@ const tabsView = <R>(
         id: group.id,
         name: group.name,
         focus: group.focus,
-        pages: tabsOf(group).map((tab) => ({ id: tab.id, label: labelOfTab(tab) })),
+        pages: tabsOf(group).map((tab) => ({ id: tab.id, label: nameTab(tab) })),
         mark: !Workspace.isSplit(group) && icon !== undefined && Icon(h, icon, "ui-icon-sm"),
         panel: () => groupView(group),
         onClose: closeOf(group),
@@ -630,7 +646,7 @@ const tabsView = <R>(
     ],
     menu: {
       target: model.tabMenu,
-      items: tabMenuItems(model, closeOf),
+      items: tabMenuItems(model, nameTab, closeOf),
       showKeys: false,
       onOpen: (group, fromKeyboard) => SiteMessage.OpenedTabMenu({ group, fromKeyboard }),
       onClose: SiteMessage.ClosedTabMenu(),
@@ -679,6 +695,15 @@ const Shell = Html.component({
   props: SiteProps,
   model: SiteModel,
   message: SiteMessage,
+  queries: {
+    canvases: {
+      query: GetCanvases,
+      args: ({ model }) =>
+        model.set.groups.flatMap(tabsOf).some((tab) => current(tab)._tag === "Canvas")
+          ? {}
+          : undefined,
+    },
+  },
   children: ($) => {
     const tabs = $.model.set.groups.flatMap(tabsOf);
     const focused = activeTab($.model.set).id;
@@ -695,6 +720,7 @@ const Shell = Html.component({
             tab: id,
             route: current(tab),
             isShown: shown.has(id),
+            isFocused: id === focused,
             focusRequest: id === focused ? $.model.focusRequest : 0,
           };
         },
@@ -1057,6 +1083,14 @@ const Shell = Html.component({
         HtmlHead.meta({ name: "robots", content: "noindex" }),
       ];
     }
+    if (route._tag === "Canvas") {
+      return [
+        HtmlHead.lang("en"),
+        Head.title(`${namerOf($.queries.canvases)(activeTab($.model.set))} · ${title}`),
+        // Only the browser that made a canvas has it.
+        HtmlHead.meta({ name: "robots", content: "noindex" }),
+      ];
+    }
     // A search is the same page to a search engine.
     const url = ORIGIN + section.href;
     return [
@@ -1071,8 +1105,9 @@ const Shell = Html.component({
       HtmlHead.meta({ property: "og:url", content: url }),
     ];
   },
-  view: (h, model) =>
-    h.div
+  view: (h, model) => {
+    const nameTab = namerOf(h.queries.canvases);
+    return h.div
       .class("site")
       .attr(
         "data-resizing",
@@ -1082,9 +1117,12 @@ const Shell = Html.component({
       )
       .children(
         sidebarView(h, model),
-        h.div.class("site-main").children(tabsView(h, model, (tab) => h.children.panels(tab))),
-        paletteView(h, model),
-      ),
+        h.div
+          .class("site-main")
+          .children(tabsView(h, model, nameTab, (tab) => h.children.panels(tab))),
+        paletteView(h, model, nameTab),
+      );
+  },
 });
 
 /** The shell under its notices, which it sends to the ToastProvider above it. */
