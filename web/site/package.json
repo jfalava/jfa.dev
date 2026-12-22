@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp build",
+    "build": "bun run fetch:playlists && vp build",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test",
     "fetch:playlists": "bun run scripts/fetch-playlists.ts",
     "fix": "bun run lint:fix && bun run format",
@@ -34,6 +34,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:cloudflare",
     "@cloudflare/workers-types": "catalog:types",
+    "@jfalava/ui-brand": "0.4.2",
     "@oxlint/plugins": "catalog:build",
     "@tailwindcss/vite": "catalog:styling",
     "@types/node": "catalog:types",

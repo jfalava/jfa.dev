@@ -3,60 +3,22 @@
  * Keep this list synchronized with src/config.ts and the production runbook.
  */
 export const infrastructureInventory = {
-  router: {
+  site: {
     worker: "jfa-dev-router",
     domains: ["jfa.dev"],
-    publicRoutes: [
-      "/",
-      "/opengraph/*",
-      "/hyperscaler-services/*",
-      "/keweke/*",
-      "/docs/*",
-      "/playlists/*",
-    ],
     bindings: [
-      "LANDING",
-      "OPENGRAPH",
-      "HYPERSCALER_SERVICES",
-      "KEWEKE",
-      "DOCS",
-      "PLAYLISTS",
+      "KEWEKE_LISTS",
+      "KEWEKE_ALIASES",
+      "KEWEKE_PAIRING",
+      "KEWEKE_PASSKEY_SESSIONS",
+      "KEWEKE_USERS",
+      "KEWEKE_ACCESS_TEAM_DOMAIN",
+      "KEWEKE_ACCESS_ADMIN_AUD",
       "COUNTRY_BLOCKLIST",
+      "GITHUB_TOKEN",
+      "LISTENBRAINZ_TOKEN",
+      "PLAYLISTS_DEPLOY_HOOK",
     ],
-  },
-  landing: {
-    worker: "jfa-dev-landing",
-    domains: [],
-    publicRoutes: ["/"],
-  },
-  opengraph: {
-    worker: "jfa-dev-opengraph",
-    domains: [],
-    publicRoutes: ["/opengraph/*"],
-  },
-  hyperscalerMounted: {
-    worker: "jfa-dev-hyperscaler-services",
-    domains: [],
-    publicRoutes: ["/hyperscaler-services/*"],
-    basePath: "/hyperscaler-services",
-  },
-  kewekeMounted: {
-    worker: "jfa-dev-keweke",
-    domains: [],
-    publicRoutes: ["/keweke/*"],
-    basePath: "/keweke",
-  },
-  docsMounted: {
-    worker: "jfa-dev-docs",
-    domains: [],
-    publicRoutes: ["/docs/*"],
-    basePath: "/docs",
-  },
-  playlistsMounted: {
-    worker: "jfa-dev-playlists",
-    domains: [],
-    publicRoutes: ["/playlists/*"],
-    basePath: "/playlists",
   },
   kewekeAdminAccess: {
     application: "Keweke Admin",

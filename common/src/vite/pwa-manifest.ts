@@ -6,7 +6,7 @@ import * as Schema from "effect/Schema";
 import type { Plugin } from "vite";
 
 /**
- * Shared PWA web app manifest and icon set generator for mounted workers.
+ * Shared PWA web app manifest and icon set generator for the site.
  *
  * Derives `start_url`, `scope`, and icon paths from the Vite `base` (mount
  * path), so a manifest is always consistent with the app's deployment path.
@@ -162,6 +162,8 @@ export function pwaManifest(options: PwaManifestOptions): Plugin {
 
   return {
     name: "jfa-dev:pwa-manifest",
+    // The Worker's own build has no use for the files.
+    applyToEnvironment: (environment) => environment.name === "client",
     configResolved(config) {
       mountPath = toMountPath(config.base);
       assetsDir = resolveIconsDir(config.root, iconsDir);

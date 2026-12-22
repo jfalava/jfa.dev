@@ -1,7 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["@cloudflare/workers-types", "bun-types", "node"]
-  },
-  "include": ["src/**/*.ts", "oxfmt.config.ts"]
-}

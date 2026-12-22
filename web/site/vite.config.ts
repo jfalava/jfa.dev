@@ -23,6 +23,7 @@ const firstPaint = (): Plugin => ({
 
 const sitemap = (): Plugin => ({
   name: "site:sitemap",
+  applyToEnvironment: (environment) => environment.name === "client",
   generateBundle() {
     this.emitFile({
       type: "asset",

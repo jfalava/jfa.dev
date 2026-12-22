@@ -25,11 +25,7 @@ export default Alchemy.Stack(
     return {
       stage: config.stage,
       workers: {
-        router: workers.router.workerName,
-        landing: workers.landing.workerName,
-        opengraph: workers.opengraph.workerName,
-        hyperscalerMounted: workers.hyperscalerMounted.workerName,
-        kewekeMounted: workers.kewekeMounted.workerName,
+        site: workers.site.workerName,
         redirects: workers.redirects.workerName,
       },
     };

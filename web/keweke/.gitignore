@@ -1,5 +1,0 @@
-# fbtee: collected source strings and compiled runtime catalogs, rebuilt by vite.config.ts
-/source_strings.json
-/.enum_manifest.json
-/src/translations/
-/.i18n-check/

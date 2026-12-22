@@ -50,31 +50,14 @@ const compile = async (
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({}))),
     ),
   );
-  const workerBindings = (
-    logicalId: string,
-  ): Array<Cloudflare.Workers.WorkerBinding> => {
-    const entries = stack.bindings[logicalId];
-    if (entries === undefined) {
-      throw new Error(`${logicalId} registered no bindings`);
-    }
-    return entries.flatMap(
-      (
-        entry: ResourceBinding<{
-          bindings?: Array<Cloudflare.Workers.WorkerBinding>;
-        }>,
-      ) => entry.data.bindings ?? [],
-    );
-  };
+  const entries: Array<
+    ResourceBinding<{ bindings?: Array<Cloudflare.Workers.WorkerBinding> }>
+  > = stack.bindings.RouterWorker ?? [];
   const bindings = await Effect.runPromise(
     evaluate(
-      [
-        ...workerBindings("LandingWorker"),
-        ...workerBindings("PlaylistsMountedWorker"),
-        // The router's service bindings reference other workers; keep its secrets.
-        ...workerBindings("RouterWorker").filter(
-          (binding) => binding.type === "secrets_store_secret",
-        ),
-      ],
+      entries
+        .flatMap((entry) => entry.data.bindings ?? [])
+        .filter((binding) => binding.type === "secrets_store_secret"),
       { SharedSecretsStore: { storeId: "discovered-account-store" } },
     ).pipe(Effect.provide(state)),
   );

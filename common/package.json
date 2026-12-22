@@ -3,13 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "workerd": "./src/index.ts",
-      "worker": "./src/index.ts",
-      "browser": "./src/index.ts",
-      "import": "./src/index.ts",
-      "default": "./src/index.ts"
-    },
     "./aliases": {
       "workerd": "./src/aliases.ts",
       "worker": "./src/aliases.ts",
@@ -38,13 +31,6 @@
       "import": "./src/secrets.ts",
       "default": "./src/secrets.ts"
     },
-    "./site-head": {
-      "workerd": "./src/site-head.ts",
-      "worker": "./src/site-head.ts",
-      "browser": "./src/site-head.ts",
-      "import": "./src/site-head.ts",
-      "default": "./src/site-head.ts"
-    },
     "./preferences": {
       "workerd": "./src/preferences.ts",
       "worker": "./src/preferences.ts",
@@ -53,20 +39,12 @@
       "default": "./src/preferences.ts"
     },
     "./pretendard.css": "./src/pretendard.css",
-    "./styles.css": "./src/styles.css",
     "./vite/pwa-manifest": {
       "workerd": "./src/vite/pwa-manifest.ts",
       "worker": "./src/vite/pwa-manifest.ts",
       "browser": "./src/vite/pwa-manifest.ts",
       "import": "./src/vite/pwa-manifest.ts",
       "default": "./src/vite/pwa-manifest.ts"
-    },
-    "./vite/site-meta": {
-      "workerd": "./src/vite/site-meta.ts",
-      "worker": "./src/vite/site-meta.ts",
-      "browser": "./src/vite/site-meta.ts",
-      "import": "./src/vite/site-meta.ts",
-      "default": "./src/vite/site-meta.ts"
     },
     "./vite/shared-fonts": {
       "workerd": "./src/vite/shared-fonts.ts",
@@ -75,47 +53,12 @@
       "import": "./src/vite/shared-fonts.ts",
       "default": "./src/vite/shared-fonts.ts"
     },
-    "./vite/sitemap": {
-      "workerd": "./src/vite/sitemap.ts",
-      "worker": "./src/vite/sitemap.ts",
-      "browser": "./src/vite/sitemap.ts",
-      "import": "./src/vite/sitemap.ts",
-      "default": "./src/vite/sitemap.ts"
-    },
-    "./vite/content-cards": {
-      "workerd": "./src/vite/content-cards.ts",
-      "worker": "./src/vite/content-cards.ts",
-      "browser": "./src/vite/content-cards.ts",
-      "import": "./src/vite/content-cards.ts",
-      "default": "./src/vite/content-cards.ts"
-    },
-    "./hooks/use-theme": {
-      "workerd": "./src/hooks/use-theme.tsx",
-      "worker": "./src/hooks/use-theme.tsx",
-      "browser": "./src/hooks/use-theme.tsx",
-      "import": "./src/hooks/use-theme.tsx",
-      "default": "./src/hooks/use-theme.tsx"
-    },
-    "./ui": {
-      "workerd": "./src/components/ui/index.ts",
-      "worker": "./src/components/ui/index.ts",
-      "browser": "./src/components/ui/index.ts",
-      "import": "./src/components/ui/index.ts",
-      "default": "./src/components/ui/index.ts"
-    },
     "./lists": {
       "workerd": "./src/lists.ts",
       "worker": "./src/lists.ts",
       "browser": "./src/lists.ts",
       "import": "./src/lists.ts",
       "default": "./src/lists.ts"
-    },
-    "./validator": {
-      "workerd": "./src/validator.ts",
-      "worker": "./src/validator.ts",
-      "browser": "./src/validator.ts",
-      "import": "./src/validator.ts",
-      "default": "./src/validator.ts"
     },
     "./web-packages": {
       "workerd": "./src/web-packages.ts",
@@ -136,25 +79,12 @@
     "typecheck": "effect-tsgo tsrs --noEmit"
   },
   "dependencies": {
-    "@jfalava/ui-brand": "0.4.2",
-    "@jfalava/ui-og": "catalog:ui",
-    "class-variance-authority": "catalog:styling",
-    "cn": "catalog:styling",
     "effect": "catalog:iac",
-    "js-cookie": "3.0.8",
-    "lucide-react": "catalog:ui",
-    "react": "catalog:react",
-    "react-aria-components": "catalog:react",
-    "react-colorful": "catalog:ui",
-    "react-dom": "catalog:react",
-    "react-resizable-panels": "catalog:ui",
-    "sonner": "catalog:ui"
+    "js-cookie": "3.0.8"
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:build",
     "@types/js-cookie": "3.0.6",
-    "@types/react": "catalog:types",
-    "@types/react-dom": "catalog:types",
     "bun-types": "catalog:types",
     "oxfmt": "catalog:build",
     "oxlint": "catalog:build",

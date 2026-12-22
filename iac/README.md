@@ -1,7 +1,18 @@
+# Workers
+
+`src/workers.ts` deploys two Workers: `jfa-dev-router`, which is the whole site
+(`web/site`), and `jfa-redirects`, which answers the old domains.
+
+**Never change the site's logical ID (`RouterWorker`) or its name.** Alchemy would
+delete the Worker and create another. The `jfa.dev` domain, the Workers Builds
+trigger, the Deploy Hook and KEWEKE's stored lists and users all belong to it, and
+Alchemy manages neither the trigger nor the hook. A `bun run plan` that shows
+`[RouterWorker] replace` or `delete` must not be deployed.
+
 # Secrets Store bindings
 
-Playlists reads its ListenBrainz token and landing reads its GitHub API token
-exclusively through Secrets Store bindings.
+The site's Worker, `jfa-dev-router`, reads its ListenBrainz and GitHub tokens only
+through Secrets Store bindings.
 Alchemy discovers and adopts the account Secrets Store as `SharedSecretsStore`
 and deploys references to existing secrets, never their values. No store-ID
 environment variable is needed. The Store provider creates the account store
@@ -15,13 +26,13 @@ on teardown. The store must contain active secrets with the Workers scope:
 | `PLAYLISTS_DEPLOY_HOOK` (production) | `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` |
 
 `JFA_DEV_GITHUB_TOKEN` is a fine-grained personal access token with public
-repository read access and no extra permissions; landing uses it to list
+repository read access and no extra permissions; the home page uses it to list
 recently pushed repositories without hitting GitHub's anonymous rate limit.
 `JFA_DEV_LISTENBRAINZ_TOKEN` is the ListenBrainz user token for the account that
-playlists reads (`jfalava`); listens are public, so it only buys the account's
+Playlists shows (`jfalava`); listens are public, so it only buys the account's
 own rate limit instead of the per-IP anonymous one shared by Workers egress.
 `JFA_DEV_PLAYLISTS_DEPLOY_HOOK` is the URL of the `jfa-dev-router` Workers Builds
-Deploy Hook for `main`; the production router's daily cron posts to it so the
+Deploy Hook for `main`; the site's daily production cron posts to it so the
 build refreshes the live playlists. Only production binds it.
 
 Create and rotate values in Cloudflare Secrets Store outside this deployment.
@@ -80,7 +91,7 @@ read locally. Alchemy does not create or seed secrets in this mode.
 
 `.dev.vars`, plaintext Worker secrets and `process.env.*` are not fallback
 sources. Plain Vite/Node preview without Worker bindings reads ListenBrainz
-anonymously and lists landing repositories without a GitHub token.
+anonymously and lists repositories without a GitHub token.
 
 ## Cloudflare CI
 

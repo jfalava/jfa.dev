@@ -1,9 +1,0 @@
-/*
- * Every jfa.dev app's brand comes from @jfalava/ui-brand: colours, radius, fonts, element
- * defaults, type roles (type-page-title ...), layout classes (app-frame, page-gutters ...) and
- * the ui-input and ui-button defaults. Change them in jfalava/ui, not here. Its fonts are served
- * once for every app at /shared/fonts/ (see vite/shared-fonts.ts).
- */
-@import "@jfalava/ui-brand/tailwind.css";
-
-@source "./components";

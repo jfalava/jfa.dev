@@ -11,87 +11,16 @@ export type WorkerConfig = {
   workersDev: boolean;
   observability: boolean;
   domain?: string | WorkerDomain;
-  basePath?: string;
-  assetBasePath?: string;
 };
 
 export type StageConfig = {
   stage: InfrastructureStage;
-  router: {
-    routesJson: string;
-    assetPrefixesJson: string;
-    countryBlocklistName?: string;
-  };
+  countryBlocklistName?: string;
   workers: {
-    router: WorkerConfig;
-    landing: WorkerConfig;
-    opengraph: WorkerConfig;
-    hyperscalerMounted: WorkerConfig;
-    kewekeMounted: WorkerConfig;
-    docsMounted: WorkerConfig;
-    playlistsMounted: WorkerConfig;
+    site: WorkerConfig;
     redirects: WorkerConfig;
   };
 };
-
-const routeDefinitions = {
-  smoothTransitions: true,
-  routes: [
-    { binding: "LANDING", path: "/", preload: true },
-    {
-      binding: "OPENGRAPH",
-      path: "/opengraph",
-      preload: true,
-      // OpenGraph is built and served under the public mount, including in local dev.
-      preserveMount: true,
-    },
-    {
-      binding: "HYPERSCALER_SERVICES",
-      path: "/hyperscaler-services",
-      preload: true,
-      preserveMount: true,
-    },
-    {
-      binding: "KEWEKE",
-      path: "/keweke",
-      preload: true,
-      // Lists open a live WebSocket and /admin sits behind Access: prerender only the home.
-      preloadExclude: ["/keweke/:path+"],
-      preserveMount: true,
-    },
-    {
-      binding: "DOCS",
-      path: "/docs",
-      preload: true,
-      preserveMount: true,
-    },
-    {
-      binding: "PLAYLISTS",
-      path: "/playlists",
-      preload: true,
-      preserveMount: true,
-    },
-  ],
-};
-
-const assetPrefixes = [
-  "/assets/",
-  // TanStack Start server-function RPC endpoint. Root-relative for the root
-  // app ("/_serverFn/...") but scoped under each mounted app's basePath
-  // ("/<mount>/_serverFn/..."), so it must follow the mounted-asset rules.
-  "/_serverFn/",
-  "/icons/",
-  // Share cards drawn at build time (@jfalava/ui-og), such as the landing's /og/index.jpg.
-  "/og/",
-  "/github.svg",
-  "/manifest.json",
-  "/sitemap.xml",
-  "/theme-init.js",
-  "/android-chrome-192x192.png",
-  "/android-chrome-512x512.png",
-  "/apple-touch-icon.png",
-  "/favicon.ico",
-];
 
 const redirectAliases = [
   "jfalava.com",
@@ -119,13 +48,6 @@ function stageName(baseName: string, stage: InfrastructureStage): string {
   return stage === "production" ? baseName : `${baseName}-${stage}`;
 }
 
-function compatibilityDate(
-  stage: InfrastructureStage,
-  productionDate: string,
-): string {
-  return stage === "local" ? "2026-07-11" : productionDate;
-}
-
 function domainFor(
   stage: InfrastructureStage,
   domain: string | WorkerDomain,
@@ -138,25 +60,17 @@ function worker(
   stage: InfrastructureStage,
   options: Omit<WorkerConfig, "name" | "domain" | "workersDev"> & {
     domain?: string | WorkerDomain;
-    workersDev?: boolean;
-    baseName?: string;
   },
 ): WorkerConfig {
   const result: WorkerConfig = {
-    name: stageName(options.baseName ?? baseName, stage),
+    name: stageName(baseName, stage),
     compatibilityDate: options.compatibilityDate,
-    workersDev: options.workersDev ?? stage !== "production",
+    workersDev: stage !== "production",
     observability: options.observability,
   };
 
   if (options.domain !== undefined) {
     result.domain = domainFor(stage, options.domain);
-  }
-  if (options.basePath !== undefined) {
-    result.basePath = options.basePath;
-  }
-  if (options.assetBasePath !== undefined) {
-    result.assetBasePath = options.assetBasePath;
   }
 
   return result;
@@ -171,64 +85,15 @@ export function getStageConfig(stage: string | undefined): StageConfig {
     aliases: redirectAliases,
   };
 
-  const router: StageConfig["router"] = {
-    routesJson: JSON.stringify(routeDefinitions),
-    assetPrefixesJson: JSON.stringify(assetPrefixes),
-  };
-  if (normalizedStage === "production") {
-    router.countryBlocklistName = "jfa-router-country-blocklist-prod";
-  }
-
-  return {
+  const config: StageConfig = {
     stage: normalizedStage,
-    router,
     workers: {
-      router: worker("jfa-dev-router", normalizedStage, {
-        compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
+      // The router's old name: the jfa.dev domain, the Workers Builds trigger and its
+      // Deploy Hook belong to this Worker, so renaming it would lose them.
+      site: worker("jfa-dev-router", normalizedStage, {
+        compatibilityDate: "2026-08-14",
         observability: true,
         domain: "jfa.dev",
-      }),
-      landing: worker("jfa-dev-landing", normalizedStage, {
-        compatibilityDate: "2026-01-01",
-        observability: true,
-        workersDev: true,
-      }),
-      opengraph: worker("jfa-dev-opengraph", normalizedStage, {
-        compatibilityDate: "2026-01-01",
-        observability: true,
-        workersDev: true,
-      }),
-      hyperscalerMounted: worker(
-        "jfa-dev-hyperscaler-services",
-        normalizedStage,
-        {
-          compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
-          observability: true,
-          workersDev: normalizedStage !== "production",
-          basePath: "/hyperscaler-services",
-          assetBasePath: "/hyperscaler-services",
-        },
-      ),
-      kewekeMounted: worker("jfa-dev-keweke", normalizedStage, {
-        compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
-        observability: true,
-        workersDev: normalizedStage !== "production",
-        basePath: "/keweke",
-        assetBasePath: "/keweke",
-      }),
-      docsMounted: worker("jfa-dev-docs", normalizedStage, {
-        compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
-        observability: true,
-        workersDev: normalizedStage !== "production",
-        basePath: "/docs",
-        assetBasePath: "/docs",
-      }),
-      playlistsMounted: worker("jfa-dev-playlists", normalizedStage, {
-        compatibilityDate: compatibilityDate(normalizedStage, "2026-08-13"),
-        observability: true,
-        workersDev: normalizedStage !== "production",
-        basePath: "/playlists",
-        assetBasePath: "/playlists",
       }),
       redirects: worker("jfa-redirects", normalizedStage, {
         compatibilityDate: "2026-01-01",
@@ -237,4 +102,8 @@ export function getStageConfig(stage: string | undefined): StageConfig {
       }),
     },
   };
+  if (normalizedStage === "production") {
+    config.countryBlocklistName = "jfa-router-country-blocklist-prod";
+  }
+  return config;
 }

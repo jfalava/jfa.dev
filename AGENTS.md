@@ -2,17 +2,9 @@
 
 `bun run check` is the read-only gate (lint, format check, typecheck, tests and every `*:check`, then `bun run standard:check`); it never rewrites files. `bun run fix` applies lint and format fixes. Each package has the same verbs; the repo follows `@jfalava/ts-standard`, so add scripts and lint disables the way it requires (see the root README).
 
-Taglines live in `common/src/web-packages.ts`; keep this list in sync with it.
+Taglines live in `common/src/web-packages.ts`; keep the root README's list in sync with it.
 
-## For TanStack projects
-
-Use the CLI for queries; utilize JSON output for deterministic parsing:
-
-```sh
-tanstack libraries --json
-tanstack search-docs "loaders" --library router --framework react --json
-tanstack ecosystem --category auth --json
-```
+`web/docs` is the old docs' source. It is outside the workspace and is not built or served; leave it as it is.
 
 <!-- machine-memory:start -->
 <!-- machine-memory:version 7 remote -->
