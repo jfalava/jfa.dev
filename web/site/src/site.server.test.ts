@@ -85,12 +85,12 @@ describe("the site's Worker", () => {
     expect(await headOf(await get("/playlists?list=replay-2021"))).toMatchObject({
       title: "Replay 2021 · Playlists by JFA",
       canonical: "https://jfa.dev/playlists?list=replay-2021",
-      image: "https://jfa.dev/og/playlists/replay-2021.png",
+      image: "https://jfa.dev/og/playlists/replay-2021.jpg",
     });
     // The default playlist's own address is a second one for the section's page.
     expect(await headOf(await get("/playlists?list=20tracks"))).toMatchObject({
       canonical: "https://jfa.dev/playlists",
-      image: "https://jfa.dev/og/playlists.png",
+      image: "https://jfa.dev/og/playlists.jpg",
     });
   });
 
@@ -104,7 +104,7 @@ describe("the site's Worker", () => {
       robots: "noindex",
       ogTitle: "Weekend &lt;3 · KEWEKE by JFA",
       description: "3 items in es-ES",
-      image: "https://jfa.dev/og/keweke/list.png",
+      image: "https://jfa.dev/og/keweke/list.jpg",
     });
 
     const failed = await get(list, {}, () => Promise.reject(new Error("no storage")));

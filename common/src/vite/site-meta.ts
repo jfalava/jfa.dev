@@ -157,7 +157,7 @@ function buildHead(
  * share cards at build time.
  *
  * @param options - Per-app site metadata (title, description, origin, pwa, extra meta/links) and the pages with their own cards.
- * @returns Vite plugins defining `__JFA_SITE_HEAD__` and `__JFA_SITE_URL__` for `@jfa.dev/common/site-head`, and emitting `og/*.png`.
+ * @returns Vite plugins defining `__JFA_SITE_HEAD__` and `__JFA_SITE_URL__` for `@jfa.dev/common/site-head`, and emitting `og/*.jpg`.
  */
 export function siteMeta({ cards, ...options }: SiteMetaOptions): Array<Plugin> {
   const parsed = Schema.decodeSync(siteMetaOptionsSchema)(options);
