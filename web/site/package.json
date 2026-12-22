@@ -17,8 +17,8 @@
   "dependencies": {
     "@hugeicons/core-free-icons": "4.4.0",
     "@jfa.dev/common": "workspace:*",
-    "@jfalava/ui-effect-ui": "0.18.0",
-    "@jfalava/ui-look": "0.2.1",
+    "@jfalava/ui-effect-ui": "0.19.0",
+    "@jfalava/ui-look": "0.2.2",
     "@jfalava/ui-og": "catalog:ui",
     "@passwordless-id/webauthn": "2.5.0",
     "blobatar": "catalog:ui",

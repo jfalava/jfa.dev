@@ -166,7 +166,7 @@ const SiteMessage = UiSchema.TaggedEnum({
   PressedDivider: { group: Schema.String, divider: Divider, at: Schema.Finite },
   MovedDivider: { at: Schema.Finite },
   ReleasedDivider: {},
-  ResetSizes: { group: Schema.String, divider: Divider },
+  ResizedPanes: { group: Schema.String, divider: Divider, share: Schema.Finite },
   PressedTabList: {},
   PressedClose: {},
   PressedHome: {},
@@ -488,7 +488,7 @@ const paletteView = (h: Html.H<SiteMessage>, model: SiteModel, nameTab: NameTab)
 const splitLabels = {
   resizeColumns: "Resize columns",
   resizePages: "Resize pages",
-  resizeHint: "Drag to resize, double-click to even out",
+  resizeHint: "Drag or use the arrow keys to resize, double-click to even out",
   minimum: { column: "minimum width", row: "minimum height" },
   dock: {
     left: (label: string) => `Dock ${label} on the left`,
@@ -612,7 +612,7 @@ const tabsView = <R>(
       onPress: (event) => SiteMessage.PressedDivider(event),
       onMove: (position) => SiteMessage.MovedDivider({ at: position }),
       onRelease: SiteMessage.ReleasedDivider(),
-      onReset: (event) => SiteMessage.ResetSizes(event),
+      onResize: (event) => SiteMessage.ResizedPanes(event),
     });
 
   const iconButton = (
@@ -991,9 +991,9 @@ const Shell = Html.component({
       $.model.resizing === null
         ? $.model
         : $.evolve({ resizing: null }).run(...effects(stay($.model.set))),
-    ResetSizes: ($, { group, divider }) => {
+    ResizedPanes: ($, { group, divider, share }) => {
       const sizes = splitSizes(activeGroup($.model.set), $.model.space);
-      const set = resize($.model.set, group, divider, 0.5, sizes);
+      const set = resize($.model.set, group, divider, share, sizes);
       return $.evolve({ set }).run(...effects(stay(set)));
     },
     PressedClose: ($) => {
