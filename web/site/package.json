@@ -18,7 +18,7 @@
     "@hugeicons/core-free-icons": "4.4.0",
     "@jfa.dev/common": "workspace:*",
     "@jfalava/ui-effect-ui": "0.19.0",
-    "@jfalava/ui-look": "0.2.3",
+    "@jfalava/ui-look": "0.3.0",
     "@jfalava/ui-og": "catalog:ui",
     "@passwordless-id/webauthn": "2.5.0",
     "blobatar": "catalog:ui",
