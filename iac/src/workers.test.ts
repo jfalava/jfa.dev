@@ -64,6 +64,19 @@ const compile = async (
   return { stack, bindings };
 };
 
+test("keeps the blocklist and what it holds when its declaration goes", async () => {
+  const { stack } = await compile("production");
+  const namespaces = Object.values(stack.resources).filter(
+    (resource) => resource.Type === "Cloudflare.KV.Namespace",
+  );
+  expect(
+    namespaces.map(({ LogicalId, RemovalPolicy }) => [
+      LogicalId,
+      RemovalPolicy,
+    ]),
+  ).toEqual([["jfa-router-country-blocklist-prod", "retain"]]);
+});
+
 describe("Secrets Store ownership", () => {
   test.each(["local", "development", "production"])(
     "%s discovers the account store without CI configuration or secret values",

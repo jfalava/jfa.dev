@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 
 import { remote, Stack } from "alchemy";
 import { adopt } from "alchemy/AdoptPolicy";
+import { retain } from "alchemy/RemovalPolicy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import type { Output } from "alchemy/Output";
 import { State } from "alchemy/State";
@@ -81,7 +82,7 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
       ? undefined
       : yield* Cloudflare.KV.Namespace(config.countryBlocklistName, {
           title: config.countryBlocklistName,
-        }).pipe(adopt(true));
+        }).pipe(adopt(true), retain());
   const kewekeAdminAccess = isProduction
     ? yield* Cloudflare.Access.Application("KewekeAdminAccessApp", {
         type: "self_hosted",
