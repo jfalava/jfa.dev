@@ -230,7 +230,8 @@
     "azure": "Azure Virtual Desktop",
     "azureUrl": "https://azure.microsoft.com/en-us/products/virtual-desktop/",
     "gcp": "—",
-    "oracle": "—",
+    "oracle": "OCI Secure Desktops",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/secure-desktops/home.htm",
     "cloudflare": "—",
     "description": "Managed cloud desktops delivered to users as desktop-as-a-service"
   },
@@ -257,5 +258,61 @@
     "oracle": "—",
     "cloudflare": "—",
     "description": "Cloud access to quantum processors and simulators"
+  },
+  {
+    "category": "compute",
+    "categoryName": "Compute",
+    "aws": "EC2 Dedicated Hosts",
+    "awsUrl": "https://aws.amazon.com/ec2/dedicated-hosts/",
+    "azure": "Azure Dedicated Host",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/virtual-machines/dedicated-hosts",
+    "gcp": "Sole-tenant Nodes",
+    "gcpUrl": "https://cloud.google.com/compute/docs/nodes/sole-tenant-nodes",
+    "oracle": "Dedicated Virtual Machine Hosts",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Compute/Concepts/dedicatedvmhosts.htm",
+    "cloudflare": "—",
+    "description": "Single-tenant physical servers dedicated to one customer's virtual machines"
+  },
+  {
+    "category": "compute",
+    "categoryName": "Compute",
+    "aws": "Nitro Enclaves",
+    "awsUrl": "https://aws.amazon.com/ec2/nitro/nitro-enclaves/",
+    "azure": "Azure Confidential Computing",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/confidential-computing/overview",
+    "gcp": "Confidential Computing",
+    "gcpUrl": "https://cloud.google.com/confidential-computing",
+    "oracle": "Confidential Computing",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Compute/References/confidential_compute.htm",
+    "cloudflare": "—",
+    "description": "Hardware isolation that keeps data encrypted while it is in use"
+  },
+  {
+    "category": "compute",
+    "categoryName": "Compute",
+    "aws": "Reserved Instances / Savings Plans",
+    "awsUrl": "https://aws.amazon.com/ec2/pricing/reserved-instances/",
+    "azure": "Reservations / Savings Plans",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations",
+    "gcp": "Committed Use Discounts",
+    "gcpUrl": "https://cloud.google.com/docs/cuds",
+    "oracle": "Universal Credits",
+    "oracleUrl": "https://www.oracle.com/cloud/universal-credits/",
+    "cloudflare": "—",
+    "description": "Discounted pricing in exchange for a one- or three-year commitment"
+  },
+  {
+    "category": "compute",
+    "categoryName": "Compute",
+    "aws": "EC2 Graviton Instances",
+    "awsUrl": "https://aws.amazon.com/ec2/graviton/",
+    "azure": "Azure Cobalt VMs",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/cobalt-overview",
+    "gcp": "Axion VMs",
+    "gcpUrl": "https://cloud.google.com/products/axion",
+    "oracle": "OCI Ampere Compute",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Compute/References/arm.htm",
+    "cloudflare": "—",
+    "description": "Virtual machines on Arm-based processors"
   }
 ]

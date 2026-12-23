@@ -210,5 +210,34 @@
     "oracleUrl": "https://www.oracle.com/cloud/full-stack-disaster-recovery/",
     "cloudflare": "—",
     "description": "Replicates servers or systems to a secondary region and orchestrates failover"
+  },
+  {
+    "category": "storage",
+    "categoryName": "Storage",
+    "aws": "S3 Intelligent-Tiering",
+    "awsUrl": "https://aws.amazon.com/s3/storage-classes/intelligent-tiering/",
+    "azure": "Blob Storage smart tier",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-smart",
+    "gcp": "Autoclass",
+    "gcpUrl": "https://cloud.google.com/storage/docs/autoclass",
+    "oracle": "Auto-Tiering",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/understandingstoragetiers.htm#auto_tiering",
+    "cloudflare": "—",
+    "description": "Automatic movement of objects between storage tiers based on access patterns"
+  },
+  {
+    "category": "storage",
+    "categoryName": "Storage",
+    "aws": "S3 Object Lock",
+    "awsUrl": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+    "azure": "Immutable storage",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+    "gcp": "Bucket Lock",
+    "gcpUrl": "https://cloud.google.com/storage/docs/bucket-lock",
+    "oracle": "Object Storage Retention Rules",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/usingretentionrules.htm",
+    "cloudflare": "Bucket Locks",
+    "cloudflareUrl": "https://developers.cloudflare.com/r2/buckets/bucket-locks/",
+    "description": "Retention that prevents deletion or overwriting of objects"
   }
 ]

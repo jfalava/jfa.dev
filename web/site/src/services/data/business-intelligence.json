@@ -27,5 +27,18 @@
     "oracleUrl": "https://www.oracle.com/business-analytics/",
     "cloudflare": "—",
     "description": "Embedded analytics and dashboards for applications"
+  },
+  {
+    "category": "business-intelligence",
+    "categoryName": "Business Intelligence",
+    "aws": "SageMaker Unified Studio",
+    "awsUrl": "https://aws.amazon.com/sagemaker/unified-studio/",
+    "azure": "Microsoft Fabric",
+    "azureUrl": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview",
+    "gcp": "—",
+    "oracle": "AI Data Platform",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/ai-data-platform/index.html",
+    "cloudflare": "—",
+    "description": "One workspace spanning data engineering, warehousing, analytics and AI"
   }
 ]

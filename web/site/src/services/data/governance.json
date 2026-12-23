@@ -40,5 +40,20 @@
     "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/CloudAdvisor/home.htm",
     "cloudflare": "—",
     "description": "Checks accounts against best practices for cost, security, performance and service limits"
+  },
+  {
+    "category": "governance",
+    "categoryName": "Governance",
+    "aws": "AWS Artifact",
+    "awsUrl": "https://aws.amazon.com/artifact/",
+    "azure": "Service Trust Portal",
+    "azureUrl": "https://learn.microsoft.com/en-us/compliance/assurance/stp-get-started",
+    "gcp": "Compliance Reports Manager",
+    "gcpUrl": "https://cloud.google.com/security/compliance/compliance-reports-manager",
+    "oracle": "Compliance Documents",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/ComplianceDocuments/Concepts/compliancedocsoverview.htm",
+    "cloudflare": "Compliance documentation",
+    "cloudflareUrl": "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/compliance-docs/",
+    "description": "Self-service access to the provider's audit reports and certifications"
   }
 ]

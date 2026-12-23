@@ -114,5 +114,31 @@
     "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/cloud-adoption-framework/oci-landing-zones-overview.htm",
     "cloudflare": "—",
     "description": "Reference architecture for secure multi-account setup"
+  },
+  {
+    "category": "account-management",
+    "categoryName": "Account Management",
+    "aws": "—",
+    "azure": "Azure Lighthouse",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/lighthouse/overview",
+    "gcp": "—",
+    "oracle": "—",
+    "cloudflare": "Tenant",
+    "cloudflareUrl": "https://developers.cloudflare.com/tenant/",
+    "description": "Partners and MSPs manage customer accounts and resources from their own tenant"
+  },
+  {
+    "category": "account-management",
+    "categoryName": "Account Management",
+    "aws": "AWS Marketplace",
+    "awsUrl": "https://aws.amazon.com/marketplace/",
+    "azure": "Microsoft Marketplace",
+    "azureUrl": "https://learn.microsoft.com/en-us/marketplace/marketplace-overview",
+    "gcp": "Google Cloud Marketplace",
+    "gcpUrl": "https://cloud.google.com/marketplace",
+    "oracle": "Oracle Cloud Marketplace",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/Marketplace/home.htm",
+    "cloudflare": "—",
+    "description": "Storefront for buying third-party software billed through the cloud"
   }
 ]

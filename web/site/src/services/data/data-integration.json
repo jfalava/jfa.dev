@@ -20,8 +20,8 @@
     "awsUrl": "https://aws.amazon.com/mwaa/",
     "azure": "Fabric Apache Airflow",
     "azureUrl": "https://learn.microsoft.com/en-us/fabric/data-factory/",
-    "gcp": "Cloud Composer",
-    "gcpUrl": "https://cloud.google.com/composer",
+    "gcp": "Managed Service for Apache Airflow",
+    "gcpUrl": "https://cloud.google.com/products/managed-service-for-apache-airflow",
     "oracle": "—",
     "cloudflare": "—",
     "description": "Managed workflow orchestration"

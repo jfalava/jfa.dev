@@ -36,8 +36,8 @@
     "awsUrl": "https://aws.amazon.com/systems-manager/",
     "azure": "Automation",
     "azureUrl": "https://azure.microsoft.com/en-us/products/automation/",
-    "gcp": "Cloud Operations",
-    "gcpUrl": "https://cloud.google.com/products/operations",
+    "gcp": "Cloud Observability",
+    "gcpUrl": "https://cloud.google.com/products/observability",
     "oracle": "OS Management",
     "oracleUrl": "https://docs.oracle.com/en-us/iaas/os-management/home.htm",
     "cloudflare": "—",
@@ -110,5 +110,20 @@
     "oracle": "—",
     "cloudflare": "—",
     "description": "Shows the status of cloud services and alerts about outages that affect your resources"
+  },
+  {
+    "category": "monitoring",
+    "categoryName": "Monitoring",
+    "aws": "CloudWatch Logs subscriptions",
+    "awsUrl": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Subscriptions.html",
+    "azure": "Diagnostic settings",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings",
+    "gcp": "Log Router",
+    "gcpUrl": "https://cloud.google.com/logging/docs/routing/overview",
+    "oracle": "Connector Hub",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/connector-hub/overview.htm",
+    "cloudflare": "Logpush",
+    "cloudflareUrl": "https://developers.cloudflare.com/logs/logpush/",
+    "description": "Continuous routing of logs to storage, analytics and third-party destinations"
   }
 ]

@@ -213,5 +213,19 @@
     "oracle": "—",
     "cloudflare": "—",
     "description": "Stores and queries healthcare data in the FHIR standard format"
+  },
+  {
+    "category": "database",
+    "categoryName": "Database",
+    "aws": "Oracle Database@AWS",
+    "awsUrl": "https://docs.aws.amazon.com/odb/latest/UserGuide/what-is-odb.html",
+    "azure": "Oracle Database@Azure",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview",
+    "gcp": "Oracle Database@Google Cloud",
+    "gcpUrl": "https://cloud.google.com/oracle/database/docs/overview",
+    "oracle": "Exadata Database Service",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/exadatacloud/index.html",
+    "cloudflare": "—",
+    "description": "Oracle Exadata Database Service run inside each provider's data centers"
   }
 ]

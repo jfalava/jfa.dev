@@ -73,4 +73,18 @@ describe("service search", () => {
       "Amazon S3",
     ]);
   });
+
+  test("finds a renamed service by the name it used to have", () => {
+    const services = [
+      createService({ aws: "SageMaker Feature Store", gcp: "Gemini platform (Feature Store)" }),
+      createService({ aws: "Stroage Archive" }),
+    ];
+
+    expect(
+      searchServices(services, "vertex ai feature store").map(({ service }) => service.aws),
+    ).toEqual(["SageMaker Feature Store"]);
+    expect(searchServices(services, "gemini platform").map(({ service }) => service.aws)).toEqual([
+      "SageMaker Feature Store",
+    ]);
+  });
 });

@@ -468,5 +468,18 @@
     "cloudflare": "Access",
     "cloudflareUrl": "https://developers.cloudflare.com/cloudflare-one/access-controls/policies/",
     "description": "Zero-trust access to private applications based on user identity and device posture"
+  },
+  {
+    "category": "networking",
+    "categoryName": "Networking",
+    "aws": "Route 53 Resolver DNS Firewall",
+    "awsUrl": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-dns-firewall.html",
+    "azure": "DNS resolver policy",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/dns/dns-security-policy",
+    "gcp": "—",
+    "oracle": "—",
+    "cloudflare": "Gateway DNS policies",
+    "cloudflareUrl": "https://developers.cloudflare.com/cloudflare-one/traffic-controls/dns-policies/",
+    "description": "Filters DNS queries to block resolution of malicious or unwanted domains"
   }
 ]

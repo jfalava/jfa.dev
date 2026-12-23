@@ -6,8 +6,8 @@
     "awsUrl": "https://aws.amazon.com/emr/",
     "azure": "HDInsight",
     "azureUrl": "https://azure.microsoft.com/en-us/products/hdinsight/",
-    "gcp": "Dataproc",
-    "gcpUrl": "https://cloud.google.com/dataproc",
+    "gcp": "Managed Service for Apache Spark",
+    "gcpUrl": "https://cloud.google.com/products/managed-service-for-apache-spark",
     "oracle": "Big Data Service",
     "oracleUrl": "https://www.oracle.com/big-data/",
     "cloudflare": "—",
@@ -40,5 +40,19 @@
     "oracleUrl": "https://www.oracle.com/cloud/streaming/",
     "cloudflare": "—",
     "description": "Managed Kafka clusters"
+  },
+  {
+    "category": "big-data",
+    "categoryName": "Big Data",
+    "aws": "EMR Serverless",
+    "awsUrl": "https://aws.amazon.com/emr/serverless/",
+    "azure": "Serverless Apache Spark pool (Synapse)",
+    "azureUrl": "https://learn.microsoft.com/en-us/azure/synapse-analytics/spark/apache-spark-overview",
+    "gcp": "Managed Service for Apache Spark (serverless)",
+    "gcpUrl": "https://cloud.google.com/dataproc-serverless/docs/overview",
+    "oracle": "Data Flow",
+    "oracleUrl": "https://docs.oracle.com/en-us/iaas/Content/data-flow/using/home.htm",
+    "cloudflare": "—",
+    "description": "Runs Apache Spark jobs without provisioning or managing clusters"
   }
 ]

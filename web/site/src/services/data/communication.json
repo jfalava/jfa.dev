@@ -33,7 +33,7 @@
     "azure": "Dynamics 365 Contact Center",
     "azureUrl": "https://www.microsoft.com/en-us/dynamics-365/products/contact-center",
     "gcp": "Contact Center AI Platform",
-    "gcpUrl": "https://cloud.google.com/contact-center/ccai-platform",
+    "gcpUrl": "https://cloud.google.com/solutions/contact-center-ai-platform",
     "oracle": "—",
     "cloudflare": "—",
     "description": "Cloud contact center for voice, chat and email customer service"
