@@ -39,12 +39,13 @@ import type { View } from "effect/ui";
 import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
-import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
+import { RestoreTabs, SaveProviderOrder, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
 import { GetCanvases, ListName, watchListNames } from "./data.ts";
 import { Grainient } from "./grainient.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute, hrefOf } from "./routes.ts";
 import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } from "./sections.ts";
+import { ServiceProvider } from "./services/catalog.ts";
 import { SharedList, previewOf } from "./share.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
 import type { TabCommand } from "./shortcuts.ts";
@@ -127,6 +128,7 @@ const SiteMessage = UiSchema.TaggedEnum({
   RestoredTabs: { saved: Schema.NullOr(SavedTabs), index: Schema.Int, theme: ThemeMode },
   RewroteRoute: { tab: Schema.String, route: SiteRoute },
   FollowedLink: { href: Schema.String, isNewTab: Schema.Boolean },
+  MovedProvider: { order: Schema.Array(ServiceProvider) },
   SelectedGroup: { id: Schema.String },
   FocusedTab: { id: Schema.String },
   ClickedNewTab: {},
@@ -201,6 +203,8 @@ const SiteModel = Schema.Struct({
   theme: ThemeMode,
   /** Keweke's lists, read once a tab or the palette names them. */
   lists: Schema.Array(ListName),
+  /** The services' provider columns, in the visitor's order. */
+  providerOrder: Schema.Array(ServiceProvider),
   isRailCollapsed: Schema.Boolean,
   /** Just collapsed under the pointer: the rail stays shut until the pointer leaves. */
   isRailSettling: Schema.Boolean,
@@ -720,6 +724,7 @@ const tabsView = <R>(
 const SiteProps = Schema.Struct({
   route: SiteRoute,
   isRailCollapsed: Schema.Boolean,
+  providerOrder: Schema.Array(ServiceProvider),
   /** Keweke's language, which the server alone can work out from the request. */
   locale: Locale,
   /** The published list the address names, read by the server so that its preview can name it. */
@@ -756,6 +761,7 @@ const Shell = Html.component({
             tab: id,
             route: current(tab),
             locale: $.props.locale,
+            providerOrder: $.model.providerOrder,
             isShown: shown.has(id),
             isFocused: id === focused && !$.model.isPaletteOpen,
           };
@@ -776,6 +782,7 @@ const Shell = Html.component({
       isRestored: false,
       theme: "system",
       lists: [],
+      providerOrder: $.props.providerOrder,
       isRailCollapsed: $.props.isRailCollapsed,
       isRailSettling: false,
       isDrawerOpen: false,
@@ -815,6 +822,10 @@ const Shell = Html.component({
         .send(ToastProvider, tabFeedback(next))
         .run(...effects(next));
     },
+    MovedProvider: ($, { order }) =>
+      $.evolve({ providerOrder: order }).run(
+        SaveProviderOrder.make({ order }).pipe(Command.asNoop),
+      ),
     SelectedGroup: ($, { id }) => {
       const next = select($.model.set, id);
       return $.evolve(at($.model, next.set)).run(...effects(next));

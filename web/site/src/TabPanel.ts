@@ -6,6 +6,7 @@ import { GetRepositories } from "./data.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { Home } from "./pages/Home.ts";
 import { SiteRoute } from "./routes.ts";
+import { ServiceProvider } from "./services/catalog.ts";
 
 /** Each section's code loads when a tab first shows it. */
 const ServicesPage = Component.lazy("ServicesPage", () =>
@@ -37,6 +38,8 @@ export const PageEvents = UiSchema.TaggedEnum({
   /** The page changed its own route in `tab`, such as its search. */
   RewroteRoute: { tab: Schema.String, route: SiteRoute },
   FollowedLink: { href: Schema.String, isNewTab: Schema.Boolean },
+  /** A provider's column moved. Every tab shows the services in this one order. */
+  MovedProvider: { order: Schema.Array(ServiceProvider) },
 });
 
 /** One tab's page. The shell keeps a panel mounted while its tab is hidden, so it keeps its state. */
@@ -47,6 +50,7 @@ export const TabPanel = Html.component({
     route: SiteRoute,
     /** Keweke's language. The other pages are in English. */
     locale: Locale,
+    providerOrder: Schema.Array(ServiceProvider),
     isShown: Schema.Boolean,
     /** Whether this tab takes its page's shortcuts: it is focused and the palette is closed. */
     isFocused: Schema.Boolean,
@@ -65,9 +69,10 @@ export const TabPanel = Html.component({
   update: {
     RewroteRoute: ($, rewrote) => $.emit(PageEvents.RewroteRoute(rewrote)),
     FollowedLink: ($, link) => $.emit(PageEvents.FollowedLink(link)),
+    MovedProvider: ($, moved) => $.emit(PageEvents.MovedProvider(moved)),
   },
   view: (h) => {
-    const { tab, route, locale, isShown, isFocused } = h.props;
+    const { tab, route, locale, providerOrder, isShown, isFocused } = h.props;
     // A new path mounts a fresh page; a change to the search alone updates it in place.
     const key = SiteRoute.printPath(route);
     const fallback = (result: { readonly _tag: string }) =>
@@ -80,7 +85,13 @@ export const TabPanel = Html.component({
     };
     return SiteRoute.match(route, {
       Home: () => Home(h, h.queries.repositories),
-      Services: (services) => ServicesPage(h, { key, props: { route: services }, fallback }),
+      Services: (services) =>
+        ServicesPage(h, {
+          key,
+          props: { route: services, providerOrder },
+          onEmit: { MovedProvider: (moved) => PageEvents.MovedProvider(moved) },
+          fallback,
+        }),
       Playlists: ({ search }) =>
         PlaylistsPage(h, { key, props: { list: search.list, isShown }, fallback }),
       Canvases: () => CanvasesPage(h, { key, props: { isShown }, onEmit, fallback }),

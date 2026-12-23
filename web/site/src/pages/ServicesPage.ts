@@ -20,7 +20,10 @@ import { findServices, rowIdOf } from "../services/services.ts";
 
 const ServicesRoute = SiteRoute.subset(["Services"]);
 
-const ServicesMessage = UiSchema.TaggedEnum({});
+/** What the page tells the shell, which keeps the order for every tab. */
+const ServicesMessage = UiSchema.TaggedEnum({
+  MovedProvider: { order: Schema.Array(ServiceProvider) },
+});
 type ServicesMessage = typeof ServicesMessage.Type;
 
 const linkTo = (h: Html.H<ServicesMessage>, name: string, url: string | undefined) => {
@@ -34,16 +37,17 @@ const linkTo = (h: Html.H<ServicesMessage>, name: string, url: string | undefine
 
 const columnsFor = (
   h: Html.H<ServicesMessage>,
-  provider: ServiceProvider | undefined,
+  providers: ReadonlyArray<ServiceProvider>,
 ): ReadonlyArray<LedgerColumn<ServiceMapping, ServicesMessage>> => [
   {
     id: "category",
     heading: "Category",
     isRowHeader: true,
+    isPinned: true,
     className: "services-cell min-w-44 font-medium",
     cell: (service) => service.categoryName,
   },
-  ...(provider === undefined ? ServiceProvider.literals : [provider]).map((each) => ({
+  ...providers.map((each) => ({
     id: each,
     heading: providerLabels[each],
     className: `services-cell services-${each} min-w-36`,
@@ -52,6 +56,7 @@ const columnsFor = (
   {
     id: "description",
     heading: "Description",
+    isPinned: true,
     className: "services-cell min-w-60 text-muted-foreground",
     cell: (service) => service.description,
   },
@@ -59,16 +64,25 @@ const columnsFor = (
 
 export const ServicesPage = Html.component({
   name: "ServicesPage",
-  props: Schema.Struct({ route: ServicesRoute }),
+  props: Schema.Struct({
+    route: ServicesRoute,
+    providerOrder: Schema.Array(ServiceProvider),
+  }),
   model: Schema.Struct({}),
   message: ServicesMessage,
+  events: ServicesMessage,
 }).make({
   init: () => ({}),
-  update: {},
+  update: {
+    MovedProvider: ($, moved) => $.emit(ServicesMessage.MovedProvider(moved)),
+  },
   view: (h) => {
-    const { search } = h.props.route;
+    const { route, providerOrder } = h.props;
+    const { search } = route;
     const { q = "", provider, category } = search;
     const rows = findServices(q, category);
+    /** With one provider's column shown, there is nothing to reorder. */
+    const only = provider ?? getProviderFromSearchQuery(q);
     /** What narrows the table, as a link to the table without it. */
     const chip = (key: keyof typeof search, label: string) =>
       h.a
@@ -94,7 +108,16 @@ export const ServicesPage = Html.component({
         ),
       Ledger<ServiceMapping, ServicesMessage, string>(h, {
         label: "Equivalent services by provider",
-        columns: columnsFor(h, provider ?? getProviderFromSearchQuery(q)),
+        columns: columnsFor(h, only === undefined ? providerOrder : [only]),
+        onReorderColumns:
+          only === undefined
+            ? (from, to) => {
+                // Category's column comes before the providers'.
+                const order = [...providerOrder];
+                order.splice(to - 1, 0, ...order.splice(from - 1, 1));
+                return ServicesMessage.MovedProvider({ order });
+              }
+            : undefined,
         rows,
         rowId: rowIdOf,
         empty: "No service matches this search.",

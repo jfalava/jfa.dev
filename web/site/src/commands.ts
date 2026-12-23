@@ -5,10 +5,13 @@ import { Command, Router } from "effect/ui";
 
 import { isInstalled } from "./keweke/installed.ts";
 import { railCookie } from "./rail.ts";
+import { ServiceProvider } from "./services/catalog.ts";
+import { providerOrderCookie } from "./services/provider-order.ts";
 
 /**
- * The shell's browser-only work: saving and restoring the tabs, the colour mode and the rail.
- * The server renders the one tab in the address and runs none of it.
+ * The shell's browser-only work: saving and restoring the tabs, the colour mode, the rail
+ * and the services' column order. The server renders the one tab in the address and runs none of
+ * it.
  */
 
 const TABS_KEY = "site:tabs";
@@ -37,6 +40,11 @@ export class SaveRail extends Command.Service<SaveRail>()("site/SaveRail", {
   args: { isCollapsed: Schema.Boolean },
   success: Schema.Void,
 }) {}
+
+export class SaveProviderOrder extends Command.Service<SaveProviderOrder>()(
+  "site/SaveProviderOrder",
+  { args: { order: Schema.Array(ServiceProvider) }, success: Schema.Void },
+) {}
 
 /** Keweke's installed app shows one tab, and leaves the browser's saved ones as they are. */
 const readTabs = (): SavedTabs | null => {
@@ -82,6 +90,11 @@ export const clientCommands = Layer.mergeAll(
       document.cookie = railCookie(isCollapsed);
     }),
   ),
+  SaveProviderOrder.toLayer(({ order }) =>
+    Effect.sync(() => {
+      document.cookie = providerOrderCookie(order);
+    }),
+  ),
 );
 
 /** The server runs no Commands, but the shell still requires them. */
@@ -90,4 +103,5 @@ export const serverCommands = Layer.mergeAll(
   SaveTabs.toLayer(() => Effect.void),
   SaveTheme.toLayer(() => Effect.void),
   SaveRail.toLayer(() => Effect.void),
+  SaveProviderOrder.toLayer(() => Effect.void),
 );

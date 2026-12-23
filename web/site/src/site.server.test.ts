@@ -96,6 +96,35 @@ describe("the site's Worker", () => {
     expect(html).toMatch(/<a[^>]* href="\/hyperscaler-services\?q=lightsail"/);
   });
 
+  test("renders the providers in the visitor's order, between Category and Description", async () => {
+    const headings = async (cookie: string, search = "") => {
+      const html = await (await get(`/hyperscaler-services${search}`, { cookie })).text();
+      const [head = ""] = html.split("</thead>");
+      return {
+        columns: [...head.matchAll(/<th [^>]*>([^<]*)/g)].map((match) => match[1]),
+        handles: [...head.matchAll(/aria-label="Reorder the (\w+) column"/g)].map(
+          (match) => match[1],
+        ),
+      };
+    };
+    const catalog = ["AWS", "Azure", "GCP", "Oracle", "Cloudflare"];
+    expect(await headings("a=b")).toEqual({
+      columns: ["Category", ...catalog, "Description"],
+      handles: catalog,
+    });
+    // An unknown or repeated provider is dropped, and one that was never saved goes last.
+    const cookie = "a=b; site-providers=cloudflare.ibm.gcp.cloudflare.aws";
+    const saved = ["Cloudflare", "GCP", "AWS", "Azure", "Oracle"];
+    expect(await headings(cookie)).toEqual({
+      columns: ["Category", ...saved, "Description"],
+      handles: saved,
+    });
+    expect(await headings(cookie, "?provider=gcp")).toEqual({
+      columns: ["Category", "GCP", "Description"],
+      handles: [],
+    });
+  });
+
   test("renders the playlist the address names", async () => {
     const html = await (await get("/playlists?list=replay-2021")).text();
     expect(rowsIn(html)).toBe(36);

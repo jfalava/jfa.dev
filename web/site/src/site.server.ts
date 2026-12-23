@@ -21,6 +21,7 @@ import { readNowPlaying } from "./playlists/now-playing.server.ts";
 import { readRail } from "./rail.ts";
 import { readRepositories } from "./repositories.server.ts";
 import { SiteRoute } from "./routes.ts";
+import { readProviderOrder } from "./services/provider-order.ts";
 import type { SharedList } from "./share.ts";
 
 /**
@@ -84,6 +85,7 @@ const page = async (
   }
   const cookies = request.headers.get("cookie") ?? "";
   const isRailCollapsed = readRail(cookies);
+  const providerOrder = readProviderOrder(cookies);
   const locale = negotiateLocale(cookies, request.headers.get("accept-language") ?? "");
   const sharedList =
     route._tag === "KewekeList"
@@ -96,7 +98,13 @@ const page = async (
   const rendered = await HtmlServer.renderToHtml(
     SiteApp,
     Router.props(SiteRoute).pipe(
-      Effect.map((props) => ({ route: props.route, isRailCollapsed, locale, sharedList })),
+      Effect.map((props) => ({
+        route: props.route,
+        isRailCollapsed,
+        providerOrder,
+        locale,
+        sharedList,
+      })),
     ),
     // The browser can't see the languages it asked for, so the props go with the page.
     { budget: QUERY_BUDGET, includeProps: true },
@@ -126,7 +134,7 @@ const page = async (
     status: rendered.failures.length > 0 ? 500 : notFound ? 404 : 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
-      // The rail's width and the language are the visitor's own.
+      // The rail's width, the services' column order and the language are the visitor's own.
       "cache-control": "private, no-cache",
     },
   });

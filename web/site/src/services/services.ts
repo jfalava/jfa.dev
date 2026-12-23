@@ -72,7 +72,7 @@ const rowIds = new Map(services.map((service, index) => [service, String(index)]
 export const rowIdOf = (service: ServiceMapping): string =>
   rowIds.get(service) ?? service.description;
 
-/** A row's service on each provider that has one, in the table's order. */
+/** A row's service on each provider that has one, in the catalog's order. */
 export const namesOf = (service: ServiceMapping): ReadonlyArray<string> =>
   ServiceProvider.literals
     .map((provider) => service[provider])

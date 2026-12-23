@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-/** Providers the catalog compares, in the table's order. */
+/** Providers the catalog compares, in the order the table starts with. */
 export const ServiceProvider = Schema.Literals(["aws", "azure", "gcp", "oracle", "cloudflare"]);
 export type ServiceProvider = typeof ServiceProvider.Type;
 
