@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+import { GetRepositories } from "./data.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { Home } from "./pages/Home.ts";
 import { SiteRoute } from "./routes.ts";
@@ -55,6 +56,12 @@ export const TabPanel = Html.component({
   model: Schema.Struct({}),
   message: PageEvents,
   events: PageEvents,
+  queries: {
+    repositories: {
+      query: GetRepositories,
+      args: ({ props }) => (props.route._tag === "Home" && props.isShown ? {} : undefined),
+    },
+  },
 }).make({
   init: () => ({}),
   update: {
@@ -74,7 +81,7 @@ export const TabPanel = Html.component({
         PageEvents.FollowedLink(navigation),
     };
     return SiteRoute.match(route, {
-      Home: () => Home(h),
+      Home: () => Home(h, h.queries.repositories),
       Services: (services) =>
         ServicesPage(h, {
           key,

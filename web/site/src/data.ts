@@ -10,7 +10,12 @@ import { NowPlaying, hold } from "./playlists/now-playing.ts";
 /** The Worker could not be reached, or did not answer with what the page can read. */
 const Unavailable = Schema.Literal("unavailable");
 
-export const RepositoryLink = Schema.Struct({ name: Schema.String, url: Schema.String });
+export const RepositoryLink = Schema.Struct({
+  name: Schema.String,
+  url: Schema.String,
+  description: Schema.NullOr(Schema.String),
+  stars: Schema.Finite,
+});
 export type RepositoryLink = typeof RepositoryLink.Type;
 
 export const RepositoryLinks = Schema.Array(RepositoryLink);
@@ -21,7 +26,6 @@ export const REPOSITORIES_PATH = "/api/repositories";
 export class GetRepositories extends Query.Service<GetRepositories>()("site/GetRepositories", {
   args: {},
   success: RepositoryLinks,
-  /** The Worker answers a failure of GitHub's itself. */
   error: Unavailable,
   staleTime: "15 minutes",
 }) {}

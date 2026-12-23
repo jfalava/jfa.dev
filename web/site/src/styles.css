@@ -66,24 +66,52 @@
 
   /* HOME */
   .home {
-    @apply mx-auto flex min-h-full w-[88%] max-w-[44rem] flex-col justify-center py-12;
+    @apply mx-auto grid w-[88%] max-w-[36rem] items-start gap-10 py-[clamp(2rem,5cqw,5rem)];
+  }
+  @container (width >= 54rem) {
+    .home {
+      @apply max-w-[70rem] grid-cols-2 gap-[7cqw];
+    }
+    .home-source {
+      @apply relative;
+    }
+    .home-source::before {
+      content: "";
+      @apply absolute inset-y-0 -left-[3.5cqw] w-px bg-current opacity-15;
+    }
   }
   .home h1 {
-    @apply text-[clamp(1.875rem,6cqw,3.75rem)] leading-[1.1] font-normal tracking-tight text-balance;
+    @apply text-[clamp(1.875rem,4.6cqw,3.75rem)] leading-[1.1] font-normal tracking-tight text-balance;
   }
   @container (width >= 18rem) {
     .home-name {
       @apply whitespace-nowrap;
     }
   }
-  .home p {
-    @apply mt-5 text-[clamp(1.125rem,3cqw,1.625rem)] leading-snug tracking-tight text-pretty text-muted-foreground;
+  .home-intro > p {
+    @apply mt-5 text-[clamp(1.125rem,1.9cqw,1.375rem)] leading-snug tracking-tight text-pretty text-muted-foreground;
   }
   .home nav {
-    @apply mt-6 flex flex-wrap gap-x-6;
+    @apply mt-3 mb-10 flex flex-wrap gap-x-5;
   }
-  .home nav a {
+  .home nav a,
+  .home h2 a {
     @apply flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline;
+  }
+  .home h2 {
+    @apply mb-2 flex min-h-11 items-center justify-between gap-2 text-xl font-semibold tracking-tight;
+  }
+  .home h2 a {
+    @apply gap-1 text-sm tracking-normal;
+  }
+  .home section svg {
+    @apply size-4 shrink-0 text-muted-foreground;
+  }
+  .home a.home-entry {
+    @apply -mx-3 flex min-h-11 flex-col justify-center gap-0.5 rounded-lg px-3 py-2.5 wrap-anywhere no-underline hover:bg-foreground/5 focus-visible:bg-foreground/5;
+  }
+  .home-entry:is(:hover, :focus-visible) > span:first-child {
+    @apply text-primary;
   }
   /* Reserve each letter's regular width so heavier glyphs don't push the rest of the line. */
   .home-name [data-letter] {

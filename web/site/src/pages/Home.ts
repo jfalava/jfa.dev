@@ -1,6 +1,35 @@
-import { Effect } from "effect";
+import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
+import StarIcon from "@hugeicons/core-free-icons/StarIcon";
+import { Icon } from "@jfalava/ui-effect-ui/icon";
+import { Effect, Option } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import { Component, Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
+
+import type { RepositoryLink } from "../data.ts";
+
+const projects = [
+  {
+    name: "Clanka",
+    url: "https://clanka.jfa.dev/",
+    repository: "clanka",
+  },
+  {
+    name: "Machine Memory",
+    url: "https://machine-memory.jfa.dev/",
+    repository: "machine-memory",
+  },
+  {
+    name: "Manifold",
+    url: "https://manifold.jfa.dev/",
+    repository: "manifold",
+  },
+  {
+    name: "Outfitting Manager",
+    url: "https://outfitting.jfa.dev/",
+    repository: "outfitting-manager",
+  },
+];
 
 const bio =
   "I write code, overengineer solutions to problems nobody else has, and have an objectively better taste in music than you.";
@@ -78,7 +107,44 @@ const Pressure = Mount.make("NamePressure", {}, (home: HTMLDivElement) =>
   ).pipe(Effect.as(Component.noop)),
 );
 
-export const Home = <Message>(h: Html.H<Message>) => {
+export const Home = <Message>(
+  h: Html.H<Message>,
+  result: AsyncResult.AsyncResult<ReadonlyArray<RepositoryLink>, unknown>,
+) => {
+  const external = { rel: "noopener noreferrer", target: "_blank" };
+  const repositories = Option.getOrElse(AsyncResult.value(result), () => []);
+  // Stable sort keeps GitHub's most recently pushed first for ties.
+  const openSource = repositories
+    .filter((repo) => !projects.some((project) => project.repository === repo.name))
+    .sort((a, b) => b.stars - a.stars);
+  const entry = ({
+    name,
+    url,
+    description,
+    stars,
+  }: Omit<RepositoryLink, "stars"> & { stars?: number }) =>
+    h.a
+      .key(url)
+      .class("home-entry")
+      .attrs({ href: url, ...external })
+      .children(
+        h.span
+          .class("flex items-center justify-between gap-3 font-medium")
+          .children(
+            name,
+            stars === undefined
+              ? Icon(h, ArrowUpRight01Icon)
+              : stars > 0 &&
+                  h.span
+                    .class("flex items-center gap-1 text-sm text-muted-foreground tabular-nums")
+                    .children(
+                      Icon(h, StarIcon),
+                      String(stars),
+                      h.span.class("sr-only").children(stars === 1 ? " star" : " stars"),
+                    ),
+          ),
+        description && h.span.class("text-sm text-muted-foreground").children(description),
+      );
   const word = (text: string) =>
     h.span
       .class("whitespace-nowrap")
@@ -92,23 +158,59 @@ export const Home = <Message>(h: Html.H<Message>) => {
       .class("home")
       .onMount(Pressure())
       .children(
-        h.h1.children(
-          h.span.class("sr-only").children("Hey, I’m Jorge Fernando."),
-          h.span
-            .attr("aria-hidden", "true")
+        h.div.class("home-intro").children(
+          h.h1.children(
+            h.span.class("sr-only").children("Hey, I’m Jorge Fernando."),
+            h.span
+              .attr("aria-hidden", "true")
+              .children(
+                "Hey, I’m ",
+                h.span.class("home-name").children(word("Jorge"), " ", word("Fernando")),
+                ".",
+              ),
+          ),
+          h.p.children(bio),
+          h.nav
+            .attr("aria-label", "Profiles")
             .children(
-              "Hey, I’m ",
-              h.span.class("home-name").children(word("Jorge"), " ", word("Fernando")),
-              ".",
+              ...Object.entries(profiles).map(([label, href]) =>
+                h.a
+                  .attrs({ href, rel: "me noopener noreferrer", target: "_blank" })
+                  .children(label),
+              ),
             ),
+          h.section.attr("aria-label", "Projects").children(
+            h.h2.children("Projects"),
+            ...projects.map(({ name, url, repository }) =>
+              entry({
+                name,
+                url,
+                description:
+                  repositories.find((repo) => repo.name === repository)?.description ?? null,
+              }),
+            ),
+          ),
         ),
-        h.p.children(bio),
-        h.nav
-          .attr("aria-label", "Profiles")
+        h.section
+          .class("home-source")
+          .attr("aria-label", "Open source")
           .children(
-            ...Object.entries(profiles).map(([label, href]) =>
-              h.a.attrs({ href, rel: "me noopener noreferrer", target: "_blank" }).children(label),
+            h.h2.children(
+              "Open source",
+              h.a
+                .attrs({ href: "https://github.com/jfalava?tab=repositories", ...external })
+                .children("GitHub", Icon(h, ArrowUpRight01Icon)),
             ),
+            ...openSource.map(entry),
+            openSource.length === 0 &&
+              h.p
+                .class("text-sm text-muted-foreground")
+                .attr("role", "status")
+                .children(
+                  AsyncResult.isInitial(result)
+                    ? "Loading repositories…"
+                    : "View repositories on GitHub.",
+                ),
           ),
       ),
   );

@@ -6,7 +6,6 @@ import type { ReadSharedList } from "./site.server.ts";
 
 const template = `<!doctype html><html><head></head><body><div id="app"><!--app-html--></div></body></html>`;
 
-// Bun has no `caches`, so the repositories are always the fallback here.
 const get = (
   path: string,
   headers: Record<string, string> = {},
@@ -83,11 +82,45 @@ describe("the site's Worker", () => {
     expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
   });
 
-  test("includes GitHub repositories in the sidebar even outside Home", async () => {
-    const html = await (await get("/playlists")).text();
+  test("shows projects and open source on Home only, outside the sidebar", async () => {
+    const html = await (await get("/")).text();
+    expect(html.split("</aside>")[0]).not.toContain('aria-label="Projects"');
     const group = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
-    expect(group).toContain('href="https://github.com/jfalava/jfa.dev" target="_blank"');
-    expect(group).toContain("jfa.dev (opens in a new tab)");
+    for (const site of ["clanka", "machine-memory", "manifold", "outfitting"]) {
+      expect(group).toContain(`href="https://${site}.jfa.dev/"`);
+    }
+    const source = html.split('aria-label="Open source"')[1]?.split("</section>")[0];
+    expect(source).toContain('href="https://github.com/jfalava?tab=repositories"');
+    expect(source).toContain('href="https://github.com/jfalava/jfa.dev"');
+    const playlists = await (await get("/playlists")).text();
+    expect(playlists).not.toContain("clanka.jfa.dev");
+    expect(playlists).not.toContain("site/GetRepositories");
+  });
+
+  test("Home uses GitHub descriptions for projects and ranks only the remaining repos by stars", async () => {
+    const repositories = [
+      { name: "recent", stars: 2, description: null },
+      { name: "outfitting-manager", stars: 20, description: "Updated on GitHub" },
+      { name: "popular", stars: 12, description: "Most starred" },
+      { name: "older", stars: 2, description: null },
+      { name: "new", stars: 0, description: null },
+    ].map((repo) => ({ ...repo, url: `https://github.com/jfalava/${repo.name}` }));
+    // Bun has no Workers Cache API. Supply the cached response for this render only.
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      value: { open: async () => ({ match: async () => Response.json(repositories) }) },
+    });
+    try {
+      const html = await (await get("/")).text();
+      const projects = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
+      expect(projects).toMatch(/outfitting\.jfa\.dev.*Outfitting Manager.*Updated on GitHub/s);
+      const source = html.split('aria-label="Open source"')[1]?.split("</section>")[0];
+      expect(source).not.toContain("outfitting-manager");
+      expect(source).toMatch(/popular.*12.*Most starred.*recent.*older.*new/s);
+      expect(source).not.toContain(">0<");
+    } finally {
+      Reflect.deleteProperty(globalThis, "caches");
+    }
   });
 
   test("gives a playlist its own title, card and canonical address", async () => {

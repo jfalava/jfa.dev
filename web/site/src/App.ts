@@ -42,8 +42,7 @@ import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
 import { RestoreTabs, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
-import { GetCanvases, GetRepositories, ListName, watchListNames } from "./data.ts";
-import type { RepositoryLink } from "./data.ts";
+import { GetCanvases, ListName, watchListNames } from "./data.ts";
 import { Grainient } from "./grainient.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { SiteRoute, hrefOf } from "./routes.ts";
@@ -404,11 +403,7 @@ const RepaintSystemTheme = Command.make("site/RepaintSystemTheme", {}, () =>
 
 // VIEW
 
-const sidebarView = (
-  h: Html.H<SiteMessage>,
-  model: SiteModel,
-  repositories: ReadonlyArray<RepositoryLink>,
-) => {
+const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
   const shown = sectionOf(current(activeTab(model.set)))?.href;
   // The Router follows a plain click in the focused tab. Dragged, the entry opens in a tab of
   // its own or beside a page.
@@ -447,14 +442,7 @@ const sidebarView = (
       .children(h.span.children("jfa.dev")),
     navLabel: "Navigation",
     home: sections.slice(0, 1).map(link),
-    groups: [
-      { label: "Apps", items: apps.map(link) },
-      {
-        label: "Projects",
-        href: "https://github.com/jfalava?tab=repositories",
-        items: repositories.map(({ url, name }) => external(url, GithubIcon, name)),
-      },
-    ],
+    groups: [{ label: "Apps", items: apps.map(link) }],
     footer: [
       external("https://ui.jfa.dev/", PaintBoardIcon, "Branding"),
       external("https://github.com/jfalava/jfa.dev", GithubIcon, "Source"),
@@ -757,7 +745,6 @@ const Shell = Html.component({
   model: SiteModel,
   message: SiteMessage,
   queries: {
-    repositories: { query: GetRepositories, args: () => ({}) },
     canvases: {
       query: GetCanvases,
       args: ({ model }) =>
@@ -1194,11 +1181,7 @@ const Shell = Html.component({
       )
       .children(
         h.canvas.class("site-ground").attr("aria-hidden", "true").onMount(Grainient()),
-        sidebarView(
-          h,
-          model,
-          Option.getOrElse(AsyncResult.value(h.queries.repositories), () => []),
-        ),
+        sidebarView(h, model),
         h.div
           .class("site-main")
           .children(tabsView(h, model, nameTab, (tab) => h.children.panels(tab))),
