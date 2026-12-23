@@ -147,10 +147,6 @@
   .services-table .ui-ledger-heading {
     @apply sticky top-0 z-10 border-b-0 bg-background inset-shadow-[0_-1px_0_var(--line)];
   }
-  /* The rows would show through a moving heading that faded whole. */
-  .services-table .ui-ledger-heading[data-moving] {
-    @apply text-muted-foreground/60 opacity-100 before:opacity-60;
-  }
   .services-table .services-cell {
     @apply align-top first:pl-4 last:pr-4;
   }
