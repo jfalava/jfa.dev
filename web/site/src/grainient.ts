@@ -12,7 +12,8 @@ const fragmentShader = `#version 300 es
 precision highp float;
 uniform vec2 resolution;
 uniform float time;
-uniform vec3 primary;
+uniform vec3 accent;
+uniform vec3 action;
 uniform vec3 background;
 out vec4 color;
 
@@ -45,9 +46,10 @@ void main() {
 
   float across = smoothstep(-0.35, 0.25, p.x);
   float along = 1.0 - smoothstep(-0.35, 0.55, p.y);
-  float grain = fract(sin(dot(uv * 2.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-  float weight = clamp((across + along) * 0.5 + grain * 0.24, 0.0, 1.0);
-  color = vec4(mix(background, primary, weight), 1.0);
+  float grain = 0.24 * (fract(sin(dot(uv * 2.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5);
+  // Purple covers the ground; the gold is only a glow over it, so text keeps its contrast.
+  vec3 ground = mix(background, accent, clamp(across + grain, 0.0, 1.0));
+  color = vec4(mix(ground, action, 0.14 * clamp(along + grain, 0.0, 1.0)), 1.0);
 }
 `;
 
@@ -91,7 +93,7 @@ const start = (canvas: HTMLCanvasElement) => {
   }
   const palette = () => {
     const style = getComputedStyle(canvas);
-    for (const name of ["primary", "background"]) {
+    for (const name of ["accent", "action", "background"]) {
       sample.fillStyle = style.getPropertyValue(`--${name}`);
       sample.fillRect(0, 0, 1, 1);
       const rgb = sample.getImageData(0, 0, 1, 1).data;

@@ -29,11 +29,15 @@
   /* Let the theme's ground tint the grain once, behind all tabs and panes. */
   .site-ground {
     @apply pointer-events-none fixed inset-0 -z-10 size-full;
-    background: linear-gradient(135deg, var(--primary), var(--background));
-    opacity: 0.26;
-  }
-  :root[data-mode="dark"] .site-ground {
-    opacity: 0.32;
+    background: linear-gradient(
+      135deg,
+      var(--accent),
+      var(--background),
+      color-mix(in oklab, var(--action) 14%, var(--background))
+    );
+    /* Below 1 on purpose: Chromium skips the parts of an opaque WebGL canvas that opaque elements
+     * cover, but upside down, so a sticky table heading cut a band out of the ground. */
+    opacity: 0.95;
   }
   .ui-pane[data-split] .ui-pane-frame {
     background: transparent;

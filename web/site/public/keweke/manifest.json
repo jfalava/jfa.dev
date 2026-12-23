@@ -9,6 +9,6 @@
   "start_url": "/keweke",
   "scope": "/keweke",
   "display": "standalone",
-  "theme_color": "oklch(0.511 0.262 276.966)",
-  "background_color": "oklch(0.511 0.262 276.966)"
+  "theme_color": "oklch(0.45 0.17 315)",
+  "background_color": "oklch(0.45 0.17 315)"
 }

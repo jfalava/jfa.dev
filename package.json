@@ -18,7 +18,7 @@
       },
       "ui": {
         "blobatar": "2.7.0",
-        "@jfalava/ui-og": "0.4.0"
+        "@jfalava/ui-og": "0.5.0"
       },
       "build": {
         "@cloudflare/oxlint-config": "0.3.0",

@@ -19,7 +19,7 @@
     "@jfa.dev/common": "workspace:*",
     "@jfalava/router": "0.1.0",
     "@jfalava/ui-effect-ui": "0.19.0",
-    "@jfalava/ui-look": "0.3.0",
+    "@jfalava/ui-look": "0.4.0",
     "@jfalava/ui-og": "catalog:ui",
     "@passwordless-id/webauthn": "2.5.0",
     "blobatar": "catalog:ui",
@@ -35,7 +35,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:cloudflare",
     "@cloudflare/workers-types": "catalog:types",
-    "@jfalava/ui-brand": "0.4.2",
+    "@jfalava/ui-brand": "0.5.0",
     "@oxlint/plugins": "catalog:build",
     "@tailwindcss/vite": "catalog:styling",
     "@types/node": "catalog:types",

@@ -14,7 +14,7 @@ import type { Plugin } from "vite";
  * build and serves both in dev/preview servers.
  */
 
-const DEFAULT_THEME_COLOR = "oklch(0.511 0.262 276.966)";
+const DEFAULT_THEME_COLOR = "oklch(0.45 0.17 315)";
 
 /** Directory holding the canonical icon set, relative to each app root. */
 const DEFAULT_ICONS_DIR = path.join("common", "src", "vite", "pwa-assets");
