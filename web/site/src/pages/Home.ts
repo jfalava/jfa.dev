@@ -10,6 +10,11 @@ import type { RepositoryLink } from "../data.ts";
 
 const projects = [
   {
+    name: "Branding",
+    url: "https://ui.jfa.dev/",
+    repository: "ui",
+  },
+  {
     name: "Clanka",
     url: "https://clanka.jfa.dev/",
     repository: "clanka",
@@ -198,12 +203,7 @@ export const Home = <Message>(
           .class("home-source")
           .attr("aria-label", "Open source")
           .children(
-            h.h2.children(
-              "Open source",
-              h.a
-                .attrs({ href: "https://github.com/jfalava?tab=repositories", ...external })
-                .children("GitHub", Icon(h, ArrowUpRight01Icon)),
-            ),
+            h.h2.children("Open source"),
             ...openSource.map(entry),
             openSource.length === 0 &&
               h.p
@@ -212,7 +212,7 @@ export const Home = <Message>(
                 .children(
                   AsyncResult.isInitial(result)
                     ? "Loading repositories…"
-                    : "View repositories on GitHub.",
+                    : "No repositories to show.",
                 ),
           ),
       ),

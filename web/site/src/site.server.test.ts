@@ -116,13 +116,14 @@ describe("the site's Worker", () => {
     const html = await (await get("/")).text();
     expect(html.split("</aside>")[0]).not.toContain('aria-label="Projects"');
     const group = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
-    for (const site of ["clanka", "machine-memory", "manifold", "outfitting"]) {
+    for (const site of ["ui", "clanka", "machine-memory", "manifold", "outfitting"]) {
       expect(group).toContain(`href="https://${site}.jfa.dev/"`);
     }
     const source = html.split('aria-label="Open source"')[1]?.split("</section>")[0];
-    expect(source).toContain('href="https://github.com/jfalava?tab=repositories"');
+    expect(source).not.toContain("?tab=repositories");
     expect(source).toContain('href="https://github.com/jfalava/jfa.dev"');
     const playlists = await (await get("/playlists")).text();
+    expect(playlists).not.toContain("https://ui.jfa.dev/");
     expect(playlists).not.toContain("clanka.jfa.dev");
     expect(playlists).not.toContain("site/GetRepositories");
   });
@@ -131,6 +132,7 @@ describe("the site's Worker", () => {
     const repositories = [
       { name: "recent", stars: 2, description: null },
       { name: "outfitting-manager", stars: 20, description: "Updated on GitHub" },
+      { name: "ui", stars: 30, description: "UI packages" },
       { name: "popular", stars: 12, description: "Most starred" },
       { name: "older", stars: 2, description: null },
       { name: "new", stars: 0, description: null },
@@ -144,7 +146,9 @@ describe("the site's Worker", () => {
       const html = await (await get("/")).text();
       const projects = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
       expect(projects).toMatch(/outfitting\.jfa\.dev.*Outfitting Manager.*Updated on GitHub/s);
+      expect(projects).toMatch(/ui\.jfa\.dev.*Branding.*UI packages/s);
       const source = html.split('aria-label="Open source"')[1]?.split("</section>")[0];
+      expect(source).not.toContain("github.com/jfalava/ui");
       expect(source).not.toContain("outfitting-manager");
       expect(source).toMatch(/popular.*12.*Most starred.*recent.*older.*new/s);
       expect(source).not.toContain(">0<");

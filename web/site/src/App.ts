@@ -5,7 +5,6 @@ import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import GithubIcon from "@hugeicons/core-free-icons/GithubIcon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
-import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon";
 import { ChromeTabs, StripTab, TabListPick } from "@jfalava/ui-effect-ui/chrome-tabs";
@@ -444,7 +443,6 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
     home: sections.slice(0, 1).map(link),
     groups: [{ label: "Apps", items: apps.map(link) }],
     footer: [
-      external("https://ui.jfa.dev/", PaintBoardIcon, "Branding"),
       external("https://github.com/jfalava/jfa.dev", GithubIcon, "Source"),
       SidebarMenu(h, {
         open: model.isMenuOpen,

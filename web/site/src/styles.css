@@ -95,22 +95,14 @@
     @apply mt-3 mb-10 flex flex-wrap gap-x-5;
   }
   .home-source .home-entry > span:first-child,
-  .home nav a,
-  .home h2 a {
+  .home nav a {
     font-family: "Dank Mono", var(--jfa-font-mono);
   }
-  .home nav a,
-  .home h2 a {
-    @apply flex min-h-11 items-center text-[1.0625rem] text-primary underline-offset-4 hover:underline;
-  }
   .home nav a {
-    @apply tracking-[-0.01em] italic;
+    @apply flex min-h-11 items-center text-[1.0625rem] tracking-[-0.05em] text-primary italic underline-offset-4 hover:underline;
   }
   .home h2 {
-    @apply mb-2 flex min-h-11 items-center justify-between gap-2 text-xl font-semibold tracking-tight;
-  }
-  .home h2 a {
-    @apply gap-1 font-normal tracking-normal;
+    @apply mb-2 flex min-h-11 items-center text-xl font-semibold tracking-tight;
   }
   .home section svg {
     @apply size-4 shrink-0 text-muted-foreground;
