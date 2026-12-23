@@ -87,7 +87,7 @@ const start = (canvas: HTMLCanvasElement) => {
   const resolution = gl.getUniformLocation(program, "resolution");
   const time = gl.getUniformLocation(program, "time");
   // Let the browser convert the brand's OKLCH tokens to the shader's sRGB channels.
-  const sample = new OffscreenCanvas(1, 1).getContext("2d");
+  const sample = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
   if (!sample) {
     return undefined;
   }
