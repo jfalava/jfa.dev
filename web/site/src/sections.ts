@@ -110,7 +110,7 @@ export const labelOf = (route: SiteRoute, names: Names): string => {
   return query ? `Services: ${query}` : (sectionOf(route)?.label ?? "Page not found");
 };
 
-/** The sections as the palette and a page's search list them. */
+/** The sections as the palette lists them. */
 export const sectionResults: ReadonlyArray<Result> = sections.map((section) => ({
   key: section.href,
   kind: "page",

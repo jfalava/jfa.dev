@@ -13,7 +13,6 @@ import { Icon } from "@jfalava/ui-effect-ui/icon";
 import type { IconData } from "@jfalava/ui-effect-ui/icon";
 import { MenuLabel, SidebarMenu, ThemeModeSegments } from "@jfalava/ui-effect-ui/menu";
 import type { Result } from "@jfalava/ui-effect-ui/omnibar";
-import { CommandPalette } from "@jfalava/ui-effect-ui/palette";
 import { ThemeMode, applyThemeMode, systemThemeChanges } from "@jfalava/ui-effect-ui/preferences";
 import { Sidebar, SidebarLabel } from "@jfalava/ui-effect-ui/sidebar";
 import {
@@ -49,6 +48,7 @@ import { apps, labelOf, playlistResults, sectionOf, sectionResults, sections } f
 import { SharedList, previewOf } from "./share.ts";
 import { chordOf, shortcutBindings } from "./shortcuts.ts";
 import type { TabCommand } from "./shortcuts.ts";
+import { SitePalette } from "./SitePalette.ts";
 import { TabPanel } from "./TabPanel.ts";
 import {
   TabSet,
@@ -174,7 +174,6 @@ const SiteMessage = UiSchema.TaggedEnum({
   PressedUnsplit: {},
   PressedFocus: { side: Side },
   PressedMove: { side: Side },
-  PressedSlash: {},
   ToggledRail: {},
   LeftRail: {},
   OpenedDrawer: {},
@@ -194,8 +193,6 @@ const SiteModel = Schema.Struct({
   set: TabSet,
   /** The tabs shown so far, which stay mounted while hidden (tabs.ts). */
   seen: Schema.Array(Schema.String),
-  /** Counts presses of / since the tabs last changed; the focused page's search takes them. */
-  focusRequest: Schema.Int,
   /**
    * Running in the browser, past hydration. The server can't tell a Mac, so key hints wait for
    * this, or the first render would differ from the server's.
@@ -232,7 +229,6 @@ const dragEnded = { dragging: null, paneHint: null, stripHint: null } as const;
 const at = (model: SiteModel, set: TabSet) => ({
   set,
   seen: seenIn(set, model.seen),
-  focusRequest: 0,
 });
 
 /** What a step of the tabs leaves to do: save them, and move the address with the focus. */
@@ -475,28 +471,21 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
   });
 };
 
-const paletteView = (h: Html.H<SiteMessage>, model: SiteModel, nameTab: NameTab) =>
-  CommandPalette(h, {
+const paletteView = (h: Html.H<SiteMessage>, model: SiteModel, nameTab: NameTab) => {
+  const route = current(activeTab(model.set));
+  return SitePalette(h, {
     key: "palette",
     props: {
-      id: "palette",
       open: model.isPaletteOpen,
-      placeholder: "Go to an app or a tab, or run a command",
+      services: route._tag === "Services" ? route : null,
       ...paletteLists(model, nameTab),
-      results: [],
-      searching: false,
-      records: false,
-      // The shell listens instead: / belongs to the focused page's own search when it has one.
-      shortcut: false,
     },
     onEmit: {
-      RequestedOpen: () => SiteMessage.PressedPalette(),
       RequestedClose: () => SiteMessage.ClosedPalette(),
       Navigated: (navigation) => SiteMessage.PickedFromPalette(navigation),
-      SearchedRecords: () => undefined,
-      SearchedAll: () => undefined,
     },
   });
+};
 
 const splitLabels = {
   resizeColumns: "Resize columns",
@@ -769,7 +758,6 @@ const Shell = Html.component({
             locale: $.props.locale,
             isShown: shown.has(id),
             isFocused: id === focused && !$.model.isPaletteOpen,
-            focusRequest: id === focused ? $.model.focusRequest : 0,
           };
         },
         // PageEvents are the shell's own Messages.
@@ -785,7 +773,6 @@ const Shell = Html.component({
     return $.set({
       set,
       seen: seenIn(set, []),
-      focusRequest: 0,
       isRestored: false,
       theme: "system",
       lists: [],
@@ -816,7 +803,6 @@ const Shell = Html.component({
     },
     RewroteRoute: ($, { tab, route }) => {
       const next = rewrite($.model.set, tab, route);
-      // Typing in a page's search must not count as a tab change, which drops a focus request.
       return $.evolve({ set: next.set }).run(...effects(next));
     },
     FollowedLink: ($, { href, isNewTab }) => {
@@ -1039,10 +1025,6 @@ const Shell = Html.component({
       }
       return $.evolve(at($.model, next.set)).run(...effects(next), focusPane(next.set));
     },
-    PressedSlash: ($) =>
-      current(activeTab($.model.set))._tag === "Services"
-        ? $.evolve({ focusRequest: $.model.focusRequest + 1 })
-        : $.evolve({ isPaletteOpen: true, isDrawerOpen: false }),
     ToggledRail: ($) => {
       const isCollapsed = !$.model.isRailCollapsed;
       return $.evolve({ isRailCollapsed: isCollapsed, isRailSettling: isCollapsed }).run(
@@ -1126,7 +1108,7 @@ const Shell = Html.component({
         message: SiteMessage.PressedPalette(),
       },
       // Shift is not read, so / matches however the layout types it: Shift+7 on a Spanish one.
-      { key: "/", message: SiteMessage.PressedSlash() },
+      { key: "/", message: SiteMessage.PressedPalette() },
     ]),
   ],
   head: ($) => {

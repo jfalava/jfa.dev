@@ -137,6 +137,11 @@
 
   /* HYPERSCALER SERVICES */
 
+  /* The omnibar's chip as a link: the whole chip takes its filter off. */
+  .services-chip {
+    @apply max-w-full min-w-0 text-inherit no-underline hover:bg-foreground/15;
+  }
+
   /* The headings stay while the rows scroll under them; a border on a sticky cell would not. */
   .services-table .ui-ledger-heading {
     @apply sticky top-0 z-10 border-b-0 bg-background shadow-[inset_0_-1px_0_var(--line)];

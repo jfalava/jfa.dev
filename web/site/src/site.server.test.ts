@@ -91,6 +91,9 @@ describe("the site's Worker", () => {
     expect(rowsIn(html)).toBe(1);
     expect(html.includes(">Lightsail</a>")).toBe(true);
     expect(html.includes("services-azure")).toBe(false);
+    // Each filter's chip links to the table without that filter alone.
+    expect(html).toMatch(/<a[^>]* href="\/hyperscaler-services\?provider=aws"/);
+    expect(html).toMatch(/<a[^>]* href="\/hyperscaler-services\?q=lightsail"/);
   });
 
   test("renders the playlist the address names", async () => {

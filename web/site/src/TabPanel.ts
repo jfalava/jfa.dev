@@ -50,8 +50,6 @@ export const TabPanel = Html.component({
     isShown: Schema.Boolean,
     /** Whether this tab takes its page's shortcuts: it is focused and the palette is closed. */
     isFocused: Schema.Boolean,
-    /** Changes to another non-zero value when the page's search should take the focus. */
-    focusRequest: Schema.Finite,
   }),
   model: Schema.Struct({}),
   message: PageEvents,
@@ -69,7 +67,7 @@ export const TabPanel = Html.component({
     FollowedLink: ($, link) => $.emit(PageEvents.FollowedLink(link)),
   },
   view: (h) => {
-    const { tab, route, locale, isShown, isFocused, focusRequest } = h.props;
+    const { tab, route, locale, isShown, isFocused } = h.props;
     // A new path mounts a fresh page; a change to the search alone updates it in place.
     const key = SiteRoute.printPath(route);
     const fallback = (result: { readonly _tag: string }) =>
@@ -82,16 +80,7 @@ export const TabPanel = Html.component({
     };
     return SiteRoute.match(route, {
       Home: () => Home(h, h.queries.repositories),
-      Services: (services) =>
-        ServicesPage(h, {
-          key,
-          props: { route: services, scope: tab, focusRequest },
-          onEmit: {
-            Searched: ({ route: next }) => PageEvents.RewroteRoute({ tab, route: next }),
-            ...onEmit,
-          },
-          fallback,
-        }),
+      Services: (services) => ServicesPage(h, { key, props: { route: services }, fallback }),
       Playlists: ({ search }) =>
         PlaylistsPage(h, { key, props: { list: search.list, isShown }, fallback }),
       Canvases: () => CanvasesPage(h, { key, props: { isShown }, onEmit, fallback }),

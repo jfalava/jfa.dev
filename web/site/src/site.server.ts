@@ -12,6 +12,7 @@ import {
   GetRepositories,
   NOW_PLAYING_PATH,
   REPOSITORIES_PATH,
+  SearchServices,
   readPlaylist,
 } from "./data.ts";
 import { negotiateLocale } from "./keweke/text/locale.ts";
@@ -110,6 +111,7 @@ const page = async (
         // The browser alone asks for these (data.ts).
         GetNowPlaying.toLayer(() => Effect.never),
         GetCanvases.toLayer(() => Effect.never),
+        SearchServices.toLayer(() => Effect.never),
         serverCommands,
         AtomRegistry.layer,
       ),

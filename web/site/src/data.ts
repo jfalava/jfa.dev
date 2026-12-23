@@ -92,6 +92,30 @@ export const watchListNames: Stream.Stream<ReadonlyArray<ListName>> = Stream.unw
   ),
 );
 
+/** The catalog's rows that match `q`, for the palette, and every category it can filter by. */
+export class SearchServices extends Query.Service<SearchServices>()("site/SearchServices", {
+  args: { q: Schema.String, category: Schema.optional(Schema.String) },
+  success: Schema.Struct({
+    q: Schema.String,
+    /** Best first. None without a `q`. */
+    services: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        /** The first provider's name for it, which finds the row again. */
+        name: Schema.String,
+        /** Every provider's name for it. */
+        title: Schema.String,
+        category: Schema.String,
+      }),
+    ),
+    categories: Schema.Array(Schema.String),
+  }),
+  error: Unavailable,
+  // The catalog ships with the build.
+  staleTime: "1 hour",
+  server: false,
+}) {}
+
 type Get = (path: string, signal: AbortSignal) => Promise<Response>;
 
 const read = <A, I>(path: string, schema: Schema.Codec<A, I>, get: Get) =>
@@ -119,6 +143,28 @@ export const clientData = Layer.mergeAll(
   GetCanvases.toLayer(() =>
     Effect.tryPromise({
       try: async () => (await import("./opengraph/storage.ts")).listCanvases(),
+      catch: () => "unavailable" as const,
+    }),
+  ),
+  SearchServices.toLayer(({ q, category }) =>
+    Effect.tryPromise({
+      try: async () => {
+        const { categoryNames, findServices, namesOf, rowIdOf } =
+          await import("./services/services.ts");
+        return {
+          q,
+          services: (q === "" ? [] : findServices(q, category)).map((service) => {
+            const names = namesOf(service);
+            return {
+              id: rowIdOf(service),
+              name: names[0] ?? service.description,
+              title: names.join(" · "),
+              category: service.categoryName,
+            };
+          }),
+          categories: categoryNames,
+        };
+      },
       catch: () => "unavailable" as const,
     }),
   ),
