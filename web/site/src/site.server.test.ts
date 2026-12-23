@@ -104,12 +104,12 @@ describe("the site's Worker", () => {
   });
 
   test("renders the landing page, with the sidebar as the visitor left it", async () => {
-    const html = await (await get("/", { cookie: "a=b; site-rail=collapsed" })).text();
+    const html = await (await get("/", { cookie: "a=b; site-rail=expanded" })).text();
     expect(html).toContain("Hey, I’m Jorge Fernando.");
     expect(html).toContain("I write code,");
     expect(html).toContain('href="https://bsky.app/profile/jfalava.com"');
-    expect(html.includes("data-rail")).toBe(true);
-    expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
+    expect(html.includes("data-rail")).toBe(false);
+    expect((await (await get("/")).text()).includes("data-rail")).toBe(true);
   });
 
   test("shows projects and open source on Home only, outside the sidebar", async () => {
