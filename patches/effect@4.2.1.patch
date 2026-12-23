@@ -1,0 +1,113 @@
+diff --git a/dist/ui/kit/internal/sortableDrag.js b/dist/ui/kit/internal/sortableDrag.js
+index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac06189178a31 100644
+--- a/dist/ui/kit/internal/sortableDrag.js
++++ b/dist/ui/kit/internal/sortableDrag.js
+@@ -69,9 +69,16 @@ const toward = (start, end, at) => {
+   const zone = Math.min(edge, (end - start) / 2);
+   return at - start < zone ? -Math.ceil(maxScroll * (1 - (at - start) / zone)) : end - at < zone ? Math.ceil(maxScroll * (1 - (end - at) / zone)) : 0;
+ };
++// Whether a horizontal list keeps its rows on one line, so a drag never needs
++// to scroll up or down. A wrapped list does, and so do several lists.
++const onOneLine = node => {
++  if (!node.matches(listSelector)) return false;
++  const rects = rowsOf(node).map(row => row.getBoundingClientRect());
++  return Math.max(...rects.map(rect => rect.top)) < Math.min(...rects.map(rect => rect.bottom));
++};
+ // Scrolls the innermost scroller around `from` that holds the pointer near
+ // one of its edges, the viewport last. Returns whether anything scrolled.
+-const scrollNear = (from, x, y) => {
++const scrollNear = (from, x, y, sideways) => {
+   const document = from.ownerDocument;
+   const view = document.defaultView;
+   if (view === null) return false;
+@@ -87,7 +94,7 @@ const scrollNear = (from, x, y) => {
+     } : at.getBoundingClientRect();
+     if (!inside(rect, x, y)) continue;
+     const dx = toward(rect.left, rect.right, x);
+-    const dy = toward(rect.top, rect.bottom, y);
++    const dy = sideways ? 0 : toward(rect.top, rect.bottom, y);
+     if (dx === 0 && dy === 0) continue;
+     const {
+       scrollLeft,
+@@ -147,6 +154,7 @@ export const followDrags = (node, options, report) => {
+       x: 0,
+       y: 0
+     };
++    let sideways = false;
+     let from = {
+       list: "",
+       index: 0
+@@ -209,7 +217,7 @@ export const followDrags = (node, options, report) => {
+     };
+     const scroll = () => {
+       frame = 0;
+-      if (!scrollNear(under ?? row, x, y)) return;
++      if (!scrollNear(under ?? row, x, y, sideways)) return;
+       follow();
+       frame = view?.requestAnimationFrame(scroll) ?? 0;
+     };
+@@ -218,6 +226,7 @@ export const followDrags = (node, options, report) => {
+       if (at === undefined) return false;
+       self.phase = "dragging";
+       base = scrolled(element);
++      sideways = options().horizontal && onOneLine(node);
+       from = at;
+       pointers.set(down.pointerId, point);
+       landing = from;
+diff --git a/src/ui/kit/internal/sortableDrag.ts b/src/ui/kit/internal/sortableDrag.ts
+index 01cc590fd1725e75bd7b483bbf3f019cb50e2d80..4fd5887c8faaa1f3cc1738ff25e60dcb9ef8eeec 100644
+--- a/src/ui/kit/internal/sortableDrag.ts
++++ b/src/ui/kit/internal/sortableDrag.ts
+@@ -103,9 +103,17 @@ const toward = (start: number, end: number, at: number): number => {
+     : 0
+ }
+ 
++// Whether a horizontal list keeps its rows on one line, so a drag never needs
++// to scroll up or down. A wrapped list does, and so do several lists.
++const onOneLine = (node: Element): boolean => {
++  if (!node.matches(listSelector)) return false
++  const rects = rowsOf(node).map((row) => row.getBoundingClientRect())
++  return Math.max(...rects.map((rect) => rect.top)) < Math.min(...rects.map((rect) => rect.bottom))
++}
++
+ // Scrolls the innermost scroller around `from` that holds the pointer near
+ // one of its edges, the viewport last. Returns whether anything scrolled.
+-const scrollNear = (from: Element, x: number, y: number): boolean => {
++const scrollNear = (from: Element, x: number, y: number, sideways: boolean): boolean => {
+   const document = from.ownerDocument
+   const view = document.defaultView
+   if (view === null) return false
+@@ -118,7 +126,7 @@ const scrollNear = (from: Element, x: number, y: number): boolean => {
+       : at.getBoundingClientRect()
+     if (!inside(rect, x, y)) continue
+     const dx = toward(rect.left, rect.right, x)
+-    const dy = toward(rect.top, rect.bottom, y)
++    const dy = sideways ? 0 : toward(rect.top, rect.bottom, y)
+     if (dx === 0 && dy === 0) continue
+     const { scrollLeft, scrollTop } = at
+     at.scrollBy?.(dx, dy)
+@@ -228,6 +236,7 @@ export const followDrags = (
+     let x = down.clientX
+     let y = down.clientY
+     let base = { x: 0, y: 0 }
++    let sideways = false
+     let from: Place = { list: "", index: 0 }
+     const placeNow = (): Place | undefined => {
+       const at = listAround(row)
+@@ -274,7 +283,7 @@ export const followDrags = (
+     }
+     const scroll = () => {
+       frame = 0
+-      if (!scrollNear(under ?? row, x, y)) return
++      if (!scrollNear(under ?? row, x, y, sideways)) return
+       follow()
+       frame = view?.requestAnimationFrame(scroll) ?? 0
+     }
+@@ -283,6 +292,7 @@ export const followDrags = (
+       if (at === undefined) return false
+       self.phase = "dragging"
+       base = scrolled(element)
++      sideways = options().horizontal && onOneLine(node)
+       from = at
+       pointers.set(down.pointerId, point)
+       landing = from

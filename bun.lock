@@ -103,6 +103,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "effect@4.2.1": "patches/effect@4.2.1.patch",
+  },
   "catalogs": {
     "backend": {
       "fastest-levenshtein": "1.0.16",
