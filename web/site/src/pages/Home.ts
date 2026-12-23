@@ -129,7 +129,7 @@ export const Home = <Message>(
       .attrs({ href: url, ...external })
       .children(
         h.span
-          .class("flex items-center justify-between gap-3 font-medium")
+          .class("flex items-center justify-between gap-3")
           .children(
             name,
             stars === undefined
@@ -143,7 +143,10 @@ export const Home = <Message>(
                       h.span.class("sr-only").children(stars === 1 ? " star" : " stars"),
                     ),
           ),
-        description && h.span.class("text-sm text-muted-foreground").children(description),
+        description &&
+          h.span
+            .class("font-serif text-[1.0625rem] leading-[1.3] text-muted-foreground")
+            .children(description),
       );
   const word = (text: string) =>
     h.span
