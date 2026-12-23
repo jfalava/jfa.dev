@@ -29,6 +29,7 @@ import type { SharedList } from "./share.ts";
 
 export type SiteEnv = Readonly<{
   ASSETS: Fetcher;
+  PRIVATE_FONTS?: { get(key: string): Promise<Pick<R2ObjectBody, "body" | "size"> | null> };
   /** Secrets Store bindings; a local Worker runs without them. */
   GITHUB_TOKEN?: unknown;
   LISTENBRAINZ_TOKEN?: unknown;
@@ -37,12 +38,25 @@ export type SiteEnv = Readonly<{
 /** How long a page waits for its queries; the browser asks again for what misses it. */
 const QUERY_BUDGET = "400 millis";
 
+// Dank Mono v1.000 © 2018–2020 Phil Plückthun. Only these two faces are served.
+const faces = {
+  normal: "dank-mono-normal-normal-u0000-fed0cedce0.woff2",
+  italic: "dank-mono-normal-italic-u0000-ecd87105c7.woff2",
+};
+const fontStyle = Object.entries(faces)
+  .map(
+    ([style, key]) =>
+      `@font-face{font-family:"Dank Mono";font-style:${style};font-display:swap;unicode-range:U+0000-007F;src:url("/fonts/${key}") format("woff2")}`,
+  )
+  .join("");
+
 const template = async (env: SiteEnv, url: URL): Promise<string> => {
   const response = await env.ASSETS.fetch(new URL("/", url));
   if (!response.ok) {
     throw new Error(`The page template answered ${response.status}`);
   }
-  return response.text();
+  const html = await response.text();
+  return env.PRIVATE_FONTS ? html.replace("</head>", `<style>${fontStyle}</style></head>`) : html;
 };
 
 /** Reads a published list for its link's preview: null when no published list has the address. */
@@ -126,6 +140,30 @@ export const answerSite = async (
     return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
   }
   const url = new URL(request.url);
+  if (url.pathname.startsWith("/fonts/")) {
+    const key = Object.values(faces).find((file) => url.pathname === `/fonts/${file}`);
+    const destination = request.headers.get("Sec-Fetch-Dest");
+    if (
+      !key ||
+      request.headers.get("Origin") !== url.origin ||
+      (destination && destination !== "font")
+    ) {
+      return new Response(null, { status: 404 });
+    }
+    const font = await env.PRIVATE_FONTS?.get(key);
+    if (!font) {
+      return new Response(null, { status: 404 });
+    }
+    return new Response(request.method === "HEAD" ? null : font.body, {
+      headers: {
+        "Content-Type": "font/woff2",
+        "Content-Length": String(font.size),
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Cache-Control": "private, max-age=31536000, immutable",
+        Vary: "Origin, Sec-Fetch-Dest",
+      },
+    });
+  }
   if (url.pathname === REPOSITORIES_PATH) {
     return Response.json(await readRepositories(env.GITHUB_TOKEN));
   }

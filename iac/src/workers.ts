@@ -149,6 +149,17 @@ export const defineWorkers = Effect.fn("defineWorkers")(function* (
   const site = yield* Cloudflare.Website.Vite("RouterWorker", siteOptions).pipe(
     adopt(true),
   );
+  if (isProduction) {
+    yield* site.bind("SiteFonts", {
+      bindings: [
+        {
+          type: "r2_bucket",
+          name: "PRIVATE_FONTS",
+          bucketName: "jfa-dev-private-fonts",
+        },
+      ],
+    });
+  }
   // Existing secrets, bound without managing their lifecycle or values. Real store
   // IDs also use Alchemy's remote bindings proxy during local development.
   const secret = (name: string, secretName: string) => ({

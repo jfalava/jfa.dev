@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { services } from "./services/services.ts";
 import { answerSite } from "./site.server.ts";
-import type { ReadSharedList } from "./site.server.ts";
+import type { ReadSharedList, SiteEnv } from "./site.server.ts";
 
 const template = `<!doctype html><html><head></head><body><div id="app"><!--app-html--></div></body></html>`;
 
@@ -10,10 +10,12 @@ const get = (
   path: string,
   headers: Record<string, string> = {},
   readSharedList: ReadSharedList = () => Promise.resolve(null),
+  fonts?: SiteEnv["PRIVATE_FONTS"],
 ) =>
   answerSite(
     new Request(`https://jfa.dev${path}`, { headers }),
     {
+      PRIVATE_FONTS: fonts,
       ASSETS: {
         fetch: (input) => {
           const { pathname } = new URL(input instanceof Request ? input.url : input);
@@ -48,6 +50,34 @@ const headOf = async (response: Response) => {
 const rowsIn = (html: string) => html.split('class="ui-ledger-row').length - 1;
 
 describe("the site's Worker", () => {
+  test("serves only the declared webfonts to same-origin font requests", async () => {
+    const reads: Array<string> = [];
+    const fonts = {
+      get: (key: string) => {
+        reads.push(key);
+        return Promise.resolve({ body: new Blob([key]).stream(), size: key.length });
+      },
+    };
+    const headers = { Origin: "https://jfa.dev", "Sec-Fetch-Dest": "font" };
+    const html = await (await get("/playlists", {}, undefined, fonts)).text();
+    const paths = html.match(/\/fonts\/dank-mono-[\w-]+\.woff2/g) ?? [];
+    expect(paths).toHaveLength(2);
+    expect(await (await get("/playlists")).text()).not.toContain("/fonts/dank-mono-");
+    for (const path of paths) {
+      const response = await get(path, headers, undefined, fonts);
+      expect(response.headers.get("Content-Type")).toBe("font/woff2");
+      expect(response.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+      expect(await response.text()).toBe(path.slice("/fonts/".length));
+      expect((await get(path, {}, undefined, fonts)).status).toBe(404);
+      expect(
+        (await get(path, { ...headers, Origin: "https://other.example" }, undefined, fonts)).status,
+      ).toBe(404);
+      expect((await get(path, headers)).status).toBe(404);
+    }
+    expect((await get("/fonts/other.woff2", headers, undefined, fonts)).status).toBe(404);
+    expect(reads).toHaveLength(2);
+  });
+
   test("renders every service without JavaScript", async () => {
     const response = await get("/hyperscaler-services");
     expect(response.status).toBe(200);

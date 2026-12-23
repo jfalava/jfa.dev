@@ -9,6 +9,17 @@ trigger, the Deploy Hook and KEWEKE's stored lists and users all belong to it, a
 Alchemy manages neither the trigger nor the hook. A `bun run plan` that shows
 `[RouterWorker] replace` or `delete` must not be deployed.
 
+# Licensed webfonts
+
+Production binds the existing private `jfa-dev-private-fonts` R2 bucket as
+`PRIVATE_FONTS`. Keep r2.dev and custom domains disabled. The site serves only
+the two Dank Mono ASCII files named in `web/site/src/site.server.ts`. Visitors
+can still save fonts their browser receives. Keep the binaries out of Git.
+
+To rotate a face, upload the licensed WOFF2 under a new content-hashed key
+before changing the filename in the site. Other stages use installed fonts
+or Google Sans Code and need no bucket access.
+
 # Secrets Store bindings
 
 The site's Worker, `jfa-dev-router`, reads its ListenBrainz and GitHub tokens only
