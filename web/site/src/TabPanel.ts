@@ -3,6 +3,7 @@ import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 import { Locale } from "./keweke/text/locale.ts";
+import { Home } from "./pages/Home.ts";
 import { SiteRoute } from "./routes.ts";
 
 /** Each section's code loads when a tab first shows it. */
@@ -73,8 +74,7 @@ export const TabPanel = Html.component({
         PageEvents.FollowedLink(navigation),
     };
     return SiteRoute.match(route, {
-      Home: () =>
-        h.h1.class("grid h-full place-items-center text-sm").children("Under construction"),
+      Home: () => Home(h),
       Services: (services) =>
         ServicesPage(h, {
           key,

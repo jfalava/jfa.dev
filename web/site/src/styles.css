@@ -64,6 +64,43 @@
     @apply no-underline;
   }
 
+  /* HOME */
+  .home {
+    @apply mx-auto flex min-h-full w-[88%] max-w-[44rem] flex-col justify-center py-12;
+  }
+  .home h1 {
+    @apply text-[clamp(1.875rem,6cqw,3.75rem)] leading-[1.1] font-normal tracking-tight text-balance;
+  }
+  @container (width >= 18rem) {
+    .home-name {
+      @apply whitespace-nowrap;
+    }
+  }
+  .home p {
+    @apply mt-5 text-[clamp(1.125rem,3cqw,1.625rem)] leading-snug tracking-tight text-pretty text-muted-foreground;
+  }
+  .home nav {
+    @apply mt-6 flex flex-wrap gap-x-6;
+  }
+  .home nav a {
+    @apply flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline;
+  }
+  /* Reserve each letter's regular width so heavier glyphs don't push the rest of the line. */
+  .home-name [data-letter] {
+    @apply relative inline-block;
+  }
+  .home-name [data-letter]::before {
+    content: attr(data-letter);
+    visibility: hidden;
+  }
+  .home-name [data-letter] > span {
+    @apply absolute inset-y-0 left-1/2 -translate-x-1/2;
+    @media (prefers-reduced-motion: no-preference) {
+      font-weight: var(--weight, 400);
+      transition: font-weight 160ms ease-out;
+    }
+  }
+
   /* HYPERSCALER SERVICES */
 
   /* The headings stay while the rows scroll under them; a border on a sticky cell would not. */

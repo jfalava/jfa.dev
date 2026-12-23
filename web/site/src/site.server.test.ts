@@ -76,7 +76,9 @@ describe("the site's Worker", () => {
 
   test("renders the landing page, with the sidebar as the visitor left it", async () => {
     const html = await (await get("/", { cookie: "a=b; site-rail=collapsed" })).text();
-    expect(html).toContain("Under construction");
+    expect(html).toContain("Hey, I’m Jorge Fernando.");
+    expect(html).toContain("I write code,");
+    expect(html).toContain('href="https://bsky.app/profile/jfalava.com"');
     expect(html.includes("data-rail")).toBe(true);
     expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
   });
