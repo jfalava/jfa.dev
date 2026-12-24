@@ -1,8 +1,8 @@
 diff --git a/dist/ui/kit/internal/sortableDrag.js b/dist/ui/kit/internal/sortableDrag.js
-index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac06189178a31 100644
+index 37757af..c421fef 100644
 --- a/dist/ui/kit/internal/sortableDrag.js
 +++ b/dist/ui/kit/internal/sortableDrag.js
-@@ -69,9 +69,16 @@ const toward = (start, end, at) => {
+@@ -164,9 +164,16 @@ const toward = (start, end, at) => {
    const zone = Math.min(edge, (end - start) / 2);
    return at - start < zone ? -Math.ceil(maxScroll * (1 - (at - start) / zone)) : end - at < zone ? Math.ceil(maxScroll * (1 - (end - at) / zone)) : 0;
  };
@@ -20,7 +20,7 @@ index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac061
    const document = from.ownerDocument;
    const view = document.defaultView;
    if (view === null) return false;
-@@ -87,7 +94,7 @@ const scrollNear = (from, x, y) => {
+@@ -182,7 +189,7 @@ const scrollNear = (from, x, y) => {
      } : at.getBoundingClientRect();
      if (!inside(rect, x, y)) continue;
      const dx = toward(rect.left, rect.right, x);
@@ -29,15 +29,15 @@ index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac061
      if (dx === 0 && dy === 0) continue;
      const {
        scrollLeft,
-@@ -147,6 +154,7 @@ export const followDrags = (node, options, report) => {
-       x: 0,
-       y: 0
+@@ -248,6 +255,7 @@ export const followDrags = (node, options, report) => {
      };
+     // How far the row's box is from where `laidOut` puts it.
+     let shift = base;
 +    let sideways = false;
-     let from = {
-       list: "",
-       index: 0
-@@ -209,7 +217,7 @@ export const followDrags = (node, options, report) => {
+     const placeNow = () => {
+       const at = listAround(row);
+       return row.isConnected && at !== null && owns(node, at) && row.getAttribute(itemAttribute) === id ? {
+@@ -315,7 +323,7 @@ export const followDrags = (node, options, report) => {
      };
      const scroll = () => {
        frame = 0;
@@ -46,7 +46,7 @@ index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac061
        follow();
        frame = view?.requestAnimationFrame(scroll) ?? 0;
      };
-@@ -218,6 +226,7 @@ export const followDrags = (node, options, report) => {
+@@ -324,6 +332,7 @@ export const followDrags = (node, options, report) => {
        if (at === undefined) return false;
        self.phase = "dragging";
        base = scrolled(element);
@@ -55,10 +55,10 @@ index eb1f757cd8c3c1c5f7eaf09e8b8bc0fa5b9fd836..bf42502f50a4e6725e9953971aeac061
        pointers.set(down.pointerId, point);
        landing = from;
 diff --git a/src/ui/kit/internal/sortableDrag.ts b/src/ui/kit/internal/sortableDrag.ts
-index 01cc590fd1725e75bd7b483bbf3f019cb50e2d80..4fd5887c8faaa1f3cc1738ff25e60dcb9ef8eeec 100644
+index 2a3bfc2..836e56f 100644
 --- a/src/ui/kit/internal/sortableDrag.ts
 +++ b/src/ui/kit/internal/sortableDrag.ts
-@@ -103,9 +103,17 @@ const toward = (start: number, end: number, at: number): number => {
+@@ -199,9 +199,17 @@ const toward = (start: number, end: number, at: number): number => {
      : 0
  }
  
@@ -77,7 +77,7 @@ index 01cc590fd1725e75bd7b483bbf3f019cb50e2d80..4fd5887c8faaa1f3cc1738ff25e60dcb
    const document = from.ownerDocument
    const view = document.defaultView
    if (view === null) return false
-@@ -118,7 +126,7 @@ const scrollNear = (from: Element, x: number, y: number): boolean => {
+@@ -214,7 +222,7 @@ const scrollNear = (from: Element, x: number, y: number): boolean => {
        : at.getBoundingClientRect()
      if (!inside(rect, x, y)) continue
      const dx = toward(rect.left, rect.right, x)
@@ -86,15 +86,15 @@ index 01cc590fd1725e75bd7b483bbf3f019cb50e2d80..4fd5887c8faaa1f3cc1738ff25e60dcb
      if (dx === 0 && dy === 0) continue
      const { scrollLeft, scrollTop } = at
      at.scrollBy?.(dx, dy)
-@@ -228,6 +236,7 @@ export const followDrags = (
+@@ -324,6 +332,7 @@ export const followDrags = (
      let x = down.clientX
      let y = down.clientY
      let base = { x: 0, y: 0 }
 +    let sideways = false
      let from: Place = { list: "", index: 0 }
-     const placeNow = (): Place | undefined => {
-       const at = listAround(row)
-@@ -274,7 +283,7 @@ export const followDrags = (
+     // How far the row's box is from where `laidOut` puts it.
+     let shift = base
+@@ -376,7 +385,7 @@ export const followDrags = (
      }
      const scroll = () => {
        frame = 0
@@ -103,7 +103,7 @@ index 01cc590fd1725e75bd7b483bbf3f019cb50e2d80..4fd5887c8faaa1f3cc1738ff25e60dcb
        follow()
        frame = view?.requestAnimationFrame(scroll) ?? 0
      }
-@@ -283,6 +292,7 @@ export const followDrags = (
+@@ -385,6 +394,7 @@ export const followDrags = (
        if (at === undefined) return false
        self.phase = "dragging"
        base = scrolled(element)
