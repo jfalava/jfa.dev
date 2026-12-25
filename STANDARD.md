@@ -10,7 +10,7 @@ The repo follows [`@jfalava/ts-standard`](https://github.com/jfalava/ts-standard
 | `bun run plan`   | `alchemy plan --stage production`.                                                                                 |
 | `bun run deploy` | Interactive `alchemy deploy --stage production`; `bun run destroy` tears the stage down.                           |
 
-GitHub CI (`.github/workflows/ci.yml`) runs `bun run check` on every push and pull request.
+GitHub CI (`.github/workflows/ci.yml`) runs `bun run check` and, in its own job, `bun run build` on every push and pull request.
 
 ## Cloudflare Workers Builds
 
