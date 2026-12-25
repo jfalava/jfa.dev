@@ -2,6 +2,8 @@ import { defineStandard } from "@jfalava/ts-standard";
 
 // Where this repo differs from the standard; STANDARD.md lists the exception too.
 export default defineStandard({
+  // `bun run build`, so that a branch that only breaks the build fails before it is merged.
+  ci: { jobs: ["build"] },
   exceptions: [
     {
       rule: "pins/exact",
