@@ -116,7 +116,7 @@
     "build": {
       "@cloudflare/oxlint-config": "0.3.0",
       "@effect/tsgo": "0.79.0",
-      "@jfalava/ts-standard": "0.7.1",
+      "@jfalava/ts-standard": "0.8.0",
       "@oxlint/plugins": "1.98.0",
       "oxfmt": "0.83.0",
       "oxlint": "1.98.0",
@@ -362,7 +362,7 @@
 
     "@jfalava/router": ["@jfalava/router@0.1.0", "", { "dependencies": { "valibot": "1.6.0" } }, "sha512-0iFumSDFbNFuVtdv5ocizVS66p7tRstEb6agRiVbGq4J2vh9HcCmKUeU0roRS4UIUxi5A8d+ItLeZXtFQTZgIw=="],
 
-    "@jfalava/ts-standard": ["@jfalava/ts-standard@0.7.1", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-j4gCN3hiu27Q/kAKV914i9lsr9CuVgAhutmWetEOUiG0rdyxBNGxjseexu7lDOT2br9reGXiZQhLn24VRsAQ9A=="],
+    "@jfalava/ts-standard": ["@jfalava/ts-standard@0.8.0", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-ZCxkPFTxrRaCC+vn/60gjPDYQ9HiosSivzV9NrDrfGpdOVlJofu+6MHPBNJVVxvTnE8H2IHBTLVJd29mY8TF5w=="],
 
     "@jfalava/ui-brand": ["@jfalava/ui-brand@0.5.0", "", {}, "sha512-oJi0UzHIbi9r+hFtL4dhK6z5AlQiCV/OIIa1FIe+nwuuodivUgDeEQNIsLCboosSfnXqU+9m9yRX0FpAWqkaBw=="],
 
