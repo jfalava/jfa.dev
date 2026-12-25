@@ -54,13 +54,13 @@ if [[ ! -x "$node_bin" ]] || [[ "$($node_bin --version)" != "v${node_version}" ]
   mv "$(dirname "$node_dir")/node-v${node_version}-linux-x64" "$node_dir"
 fi
 
-if ! grep -Fqx '# jfa.dev Node toolchain' "$HOME/.bash_profile" 2>/dev/null; then
-  cat >> "$HOME/.bash_profile" <<'EOF'
-
+# A restored orb can hold this line for another Node version, so replace it on every run. It goes
+# last to come before the PATH entries that Amp recorded in the snapshot.
+sed -i '/^# jfa.dev Node toolchain$/,+1d' "$HOME/.bash_profile"
+cat >> "$HOME/.bash_profile" <<EOF
 # jfa.dev Node toolchain
-export PATH="$HOME/.local/node-v22.23.2/bin:$PATH"
+export PATH="$node_dir/bin:\$PATH"
 EOF
-fi
 
 step "Installing locked Bun dependencies"
 cd "$repo_root"
