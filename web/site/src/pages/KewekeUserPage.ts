@@ -371,7 +371,7 @@ const accountViews = (h: H, t: Text, model: UserModel, scope: string, locale: Lo
 const languageView = (h: H, t: Text, locale: Locale) =>
   sectionView(h, t.user.language, t.user.aboutLanguage, [
     h.div
-      .class("flex flex-wrap gap-1")
+      .class("site-segments")
       .attrs({ role: "group", "aria-label": t.user.language })
       .children(
         Locale.literals.map((each) =>
