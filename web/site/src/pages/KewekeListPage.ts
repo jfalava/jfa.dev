@@ -262,7 +262,7 @@ const viewsView = (h: H, t: Text, address: string, { model, isInventory }: Conte
       .children(label, h.span.class("ml-1.5 tabular-nums opacity-70").children(String(count)));
   const open = items.length - bought;
   return h.nav
-    .class("keweke-views")
+    .class("site-segments keweke-views")
     .attr("aria-label", t.list.views)
     .children(
       link(t.common.list, open, t.list.toBuy(open), !isInventory, false),

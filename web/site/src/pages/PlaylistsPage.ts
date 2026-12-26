@@ -202,7 +202,7 @@ export const PlaylistsPage = Html.component({
         .children(
           h.h1.class("sr-only").children(`Playlists: ${label}`),
           h.nav
-            .class("playlist-picker")
+            .class("site-segments playlist-picker")
             .attr("aria-label", "Playlists")
             .children(
               PlaylistId.literals.map((id) =>
