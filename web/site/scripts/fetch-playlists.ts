@@ -159,17 +159,30 @@ async function getSpotifyWebAuth(): Promise<SpotifyWebAuth> {
     "user-agent": SPOTIFY_UA,
     "accept-language": "en",
   };
-  const now = Date.now();
-  const params = new URLSearchParams({
-    reason: "init",
-    productType: "web-player",
-    totp: totp(now),
-    totpServer: totp(now),
-    totpVer: String(SPOTIFY_TOTP_VERSION),
-  });
-  const tokenRes = await fetch(`https://open.spotify.com/api/token?${params.toString()}`, {
-    headers: baseHeaders,
-  });
+  const requestToken = () => {
+    const code = totp(Date.now());
+    const params = new URLSearchParams({
+      reason: "init",
+      productType: "web-player",
+      totp: code,
+      totpServer: code,
+      totpVer: String(SPOTIFY_TOTP_VERSION),
+    });
+    return fetch(`https://open.spotify.com/api/token?${params.toString()}`, {
+      headers: baseHeaders,
+    });
+  };
+  let tokenRes = await requestToken();
+  // Spotify now and then refuses a build server with an empty 406. A wrong code is a 400, which
+  // another try would not change.
+  for (const wait of [2000, 8000]) {
+    if (tokenRes.status !== 406) {
+      break;
+    }
+    console.warn(`⚠️  Spotify refused the token request (406); trying again in ${wait / 1000} s`);
+    await sleep(wait);
+    tokenRes = await requestToken();
+  }
   if (!tokenRes.ok) {
     const body = await tokenRes.text().catch(() => "");
     throw new Error(`Spotify web token failed: ${tokenRes.status} ${body.slice(0, 400)}`);
@@ -218,7 +231,7 @@ async function getSpotifyWebAuth(): Promise<SpotifyWebAuth> {
   return {
     accessToken: tokenJson.accessToken,
     clientToken,
-    expiresAtMs: tokenJson.accessTokenExpirationTimestampMs ?? now + 3_000_000,
+    expiresAtMs: tokenJson.accessTokenExpirationTimestampMs ?? Date.now() + 3_000_000,
   };
 }
 
