@@ -170,8 +170,8 @@ export const KewekeListsPage = Html.component({
     isFocused: Schema.Boolean,
   }),
   model: Schema.Struct({
-    /** `undefined` until they are read. */
-    lists: Schema.UndefinedOr(Schema.NullOr(Schema.Array(SavedList))),
+    /** Absent until they are read, since an `undefined` reaches the browser as `null`. */
+    lists: Schema.optionalKey(Schema.NullOr(Schema.Array(SavedList))),
     person: Schema.NullOr(Person),
     search: Schema.String,
     deleting: Schema.NullOr(SavedList),
@@ -180,7 +180,7 @@ export const KewekeListsPage = Html.component({
   events: ListsEvents,
 })
   .make({
-    init: () => ({ lists: undefined, person: null, search: "", deleting: null }),
+    init: () => ({ person: null, search: "", deleting: null }),
     update: {
       ReadLists: ($, { lists }) => $.evolve({ lists }),
       ReadPerson: ($, { person }) => $.evolve({ person }),

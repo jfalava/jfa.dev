@@ -151,8 +151,8 @@ export const ListModel = Schema.Struct({
   state: Schema.Literals(["loading", "open", "missing", "failed", "gone"]),
   id: Schema.NullOr(Schema.String),
   list: Schema.NullOr(SavedList),
-  /** `undefined` until it is read. */
-  person: Schema.UndefinedOr(Schema.NullOr(Person)),
+  /** Absent until it is read, since an `undefined` reaches the browser as `null`. */
+  person: Schema.optionalKey(Schema.NullOr(Person)),
   live: LiveStatus,
   /** Whether the pane has room for the whole table; a narrow one edits in a dialog. */
   isWide: Schema.Boolean,

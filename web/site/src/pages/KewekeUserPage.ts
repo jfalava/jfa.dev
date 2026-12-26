@@ -68,8 +68,8 @@ const UserMessage = UiSchema.TaggedEnum({
 type UserMessage = typeof UserMessage.Type;
 
 const UserModel = Schema.Struct({
-  /** `undefined` until it is read. */
-  person: Schema.UndefinedOr(Schema.NullOr(Person)),
+  /** Absent until it is read, since an `undefined` reaches the browser as `null`. */
+  person: Schema.optionalKey(Schema.NullOr(Person)),
   /** The user as the server knows them, once it said. */
   account: Schema.NullOr(Account),
   hasFailed: Schema.Boolean,
@@ -452,7 +452,6 @@ export const KewekeUserPage = Html.component({
 })
   .make({
     init: () => ({
-      person: undefined,
       account: null,
       hasFailed: false,
       name: null,

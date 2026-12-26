@@ -388,7 +388,6 @@ export const KewekeListPage = Html.component({
         state: isAddress ? "loading" : "missing",
         id: null,
         list: null,
-        person: undefined,
         live: "connecting",
         isWide: true,
         search: "",

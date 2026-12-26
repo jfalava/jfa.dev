@@ -50,6 +50,21 @@ const headOf = async (response: Response) => {
 const rowsIn = (html: string) => html.split('class="ui-ledger-row').length - 1;
 
 describe("the site's Worker", () => {
+  // The browser alone has these. A null here would tell it that storage is blocked, or that the
+  // visitor has no user, until it reads them.
+  test("leaves what it can't know of KEWEKE out of the page's state", async () => {
+    const pages = [
+      ["/keweke", "lists"],
+      ["/keweke/user", "person"],
+      ["/keweke/01a2b49b-3d3f-7fce-a191-18e756439c71", "person"],
+    ] as const;
+    for (const [path, unread] of pages) {
+      const html = await (await get(path)).text();
+      expect(html, path).toContain('id="state"');
+      expect(html, path).not.toContain(`"${unread}":null`);
+    }
+  });
+
   test("serves only the declared webfonts to same-origin font requests", async () => {
     const reads: Array<string> = [];
     const fonts = {
