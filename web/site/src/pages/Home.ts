@@ -8,31 +8,41 @@ import type { Html } from "effect/ui/html";
 
 import type { RepositoryLink } from "../data.ts";
 
+import { Fleet } from "./home/Fleet.ts";
+import { Manifold } from "./home/Manifold.ts";
+import { Companion, Memory } from "./home/Memory.ts";
+import { Poster } from "./home/Poster.ts";
+
 const projects = [
   {
     name: "Branding",
     url: "https://ui.jfa.dev/",
     repository: "ui",
+    demo: Poster,
   },
   {
     name: "Clanka",
     url: "https://clanka.jfa.dev/",
     repository: "clanka",
+    demo: Companion,
   },
   {
     name: "Machine Memory",
     url: "https://machine-memory.jfa.dev/",
     repository: "machine-memory",
+    demo: Memory,
   },
   {
     name: "Manifold",
     url: "https://manifold.jfa.dev/",
     repository: "manifold",
+    demo: Manifold,
   },
   {
     name: "Outfitting Manager",
     url: "https://outfitting.jfa.dev/",
     repository: "outfitting-manager",
+    demo: Fleet,
   },
 ];
 
@@ -45,6 +55,22 @@ const profiles = {
   X: "https://x.com/jorgefalava",
   Tangled: "https://tangled.org/jfa.dev",
 };
+
+// Closing a taller demo above the clicked row can pull its heading out of the pane.
+const ProjectRows = Mount.make("Home/ProjectRows", {}, (section: HTMLElement) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      const reveal = ({ target }: Event) => {
+        if (target instanceof HTMLDetailsElement && target.open) {
+          target.querySelector("summary")?.scrollIntoView({ block: "nearest" });
+        }
+      };
+      section.addEventListener("toggle", reveal, true);
+      return () => section.removeEventListener("toggle", reveal, true);
+    }),
+    (stop) => Effect.sync(stop),
+  ).pipe(Effect.as(Component.noop)),
+);
 
 const Pressure = Mount.make("NamePressure", {}, (home: HTMLDivElement) =>
   Effect.acquireRelease(
@@ -115,6 +141,7 @@ const Pressure = Mount.make("NamePressure", {}, (home: HTMLDivElement) =>
 export const Home = <Message>(
   h: Html.H<Message>,
   result: AsyncResult.AsyncResult<ReadonlyArray<RepositoryLink>, unknown>,
+  tab: string,
 ) => {
   const external = { rel: "noopener noreferrer", target: "_blank" };
   const repositories = Option.getOrElse(AsyncResult.value(result), () => []);
@@ -122,12 +149,7 @@ export const Home = <Message>(
   const openSource = repositories
     .filter((repo) => !projects.some((project) => project.repository === repo.name))
     .sort((a, b) => b.stars - a.stars);
-  const entry = ({
-    name,
-    url,
-    description,
-    stars,
-  }: Omit<RepositoryLink, "stars"> & { stars?: number }) =>
+  const entry = ({ name, url, description, stars }: RepositoryLink) =>
     h.a
       .key(url)
       .class("home-entry")
@@ -137,16 +159,14 @@ export const Home = <Message>(
           .class("flex items-center justify-between gap-3")
           .children(
             name,
-            stars === undefined
-              ? Icon(h, ArrowUpRight01Icon)
-              : stars > 0 &&
-                  h.span
-                    .class("flex items-center gap-1 text-sm text-muted-foreground tabular-nums")
-                    .children(
-                      Icon(h, StarIcon),
-                      String(stars),
-                      h.span.class("sr-only").children(stars === 1 ? " star" : " stars"),
-                    ),
+            stars > 0 &&
+              h.span
+                .class("flex items-center gap-1 text-sm text-muted-foreground tabular-nums")
+                .children(
+                  Icon(h, StarIcon),
+                  String(stars),
+                  h.span.class("sr-only").children(stars === 1 ? " star" : " stars"),
+                ),
           ),
         description &&
           h.span
@@ -166,39 +186,65 @@ export const Home = <Message>(
       .class("home")
       .onMount(Pressure())
       .children(
-        h.div.class("home-intro").children(
-          h.h1.children(
-            h.span.class("sr-only").children("Hey, I’m Jorge Fernando."),
-            h.span
-              .attr("aria-hidden", "true")
+        h.div
+          .class("home-intro")
+          .children(
+            h.h1.children(
+              h.span.class("sr-only").children("Hey, I’m Jorge Fernando."),
+              h.span
+                .attr("aria-hidden", "true")
+                .children(
+                  "Hey, I’m ",
+                  h.span.class("home-name").children(word("Jorge"), " ", word("Fernando")),
+                  ".",
+                ),
+            ),
+            h.p.children(bio),
+            h.nav
+              .attr("aria-label", "Profiles")
               .children(
-                "Hey, I’m ",
-                h.span.class("home-name").children(word("Jorge"), " ", word("Fernando")),
-                ".",
+                ...Object.entries(profiles).map(([label, href]) =>
+                  h.a
+                    .attrs({ href, rel: "me noopener noreferrer", target: "_blank" })
+                    .children(label),
+                ),
               ),
           ),
-          h.p.children(bio),
-          h.nav
-            .attr("aria-label", "Profiles")
-            .children(
-              ...Object.entries(profiles).map(([label, href]) =>
-                h.a
-                  .attrs({ href, rel: "me noopener noreferrer", target: "_blank" })
-                  .children(label),
-              ),
-            ),
-          h.section.attr("aria-label", "Projects").children(
+        h.section
+          .class("home-projects")
+          .attr("aria-label", "Projects")
+          .onMount(ProjectRows())
+          .children(
             h.h2.children("Projects"),
-            ...projects.map(({ name, url, repository }) =>
-              entry({
-                name,
-                url,
-                description:
-                  repositories.find((repo) => repo.name === repository)?.description ?? null,
-              }),
-            ),
+            ...projects.map(({ name, url, repository, demo }) => {
+              const description = repositories.find(
+                (repo) => repo.name === repository,
+              )?.description;
+              return h.details
+                .key(repository)
+                .attrs({ name: `projects-${tab}`, open: repository === "ui" ? "" : undefined })
+                .children(
+                  h.summary.children(
+                    h.strong.children(name),
+                    description && h.span.children(description),
+                  ),
+                  demo(h, { key: repository, props: {} }),
+                  h.div
+                    .class("project-links")
+                    .children(
+                      h.a
+                        .attrs({ href: url, ...external })
+                        .children("Visit site", Icon(h, ArrowUpRight01Icon)),
+                      h.a
+                        .attrs({ href: `https://github.com/jfalava/${repository}`, ...external })
+                        .children("GitHub", Icon(h, ArrowUpRight01Icon)),
+                    ),
+                );
+            }),
+            h.p
+              .class("project-note")
+              .children("Local demos with sample data. Reload to start over."),
           ),
-        ),
         h.section
           .class("home-source")
           .attr("aria-label", "Open source")

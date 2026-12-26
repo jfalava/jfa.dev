@@ -84,7 +84,7 @@ export const TabPanel = Html.component({
         PageEvents.FollowedLink(navigation),
     };
     return SiteRoute.match(route, {
-      Home: () => Home(h, h.queries.repositories),
+      Home: () => Home(h, h.queries.repositories, tab),
       Services: (services) =>
         ServicesPage(h, {
           key,

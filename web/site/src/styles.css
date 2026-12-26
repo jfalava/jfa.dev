@@ -5,6 +5,8 @@
 @import "@jfalava/ui-look";
 /* OpenGraph's default canvas font. */
 @import "@jfa.dev/common/pretendard.css";
+@import "./pages/home/demos.css";
+@import "./pages/home/manifold.css";
 
 @layer base {
   html {
@@ -70,14 +72,12 @@
   }
   @container (width >= 54rem) {
     .home {
-      @apply max-w-[70rem] grid-cols-2 gap-[7cqw];
+      @apply max-w-[72rem] gap-x-[6cqw];
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-rows: auto 1fr;
     }
-    .home-source {
-      @apply relative;
-    }
-    .home-source::before {
-      content: "";
-      @apply absolute inset-y-0 -left-[3.5cqw] w-px bg-current opacity-15;
+    .home-projects {
+      grid-area: 1 / 2 / span 2;
     }
   }
   .home h1 {
@@ -92,7 +92,7 @@
     @apply mt-5 font-serif text-[clamp(1.25rem,2cqw,1.5rem)] leading-[1.32] text-pretty text-muted-foreground;
   }
   .home nav {
-    @apply mt-3 mb-10 flex flex-wrap gap-x-5;
+    @apply mt-3 flex flex-wrap gap-x-5;
   }
   .home-source .home-entry > span:first-child,
   .home nav a {
@@ -109,9 +109,6 @@
   }
   .home a.home-entry {
     @apply -mx-3 flex min-h-11 flex-col justify-center gap-0.5 rounded-lg px-3 py-2.5 wrap-anywhere no-underline hover:bg-foreground/5 focus-visible:bg-foreground/5;
-  }
-  .home-intro .home-entry > span:first-child {
-    @apply font-serif text-xl leading-[1.2] font-semibold;
   }
   .home-source .home-entry > span:first-child {
     @apply text-lg;

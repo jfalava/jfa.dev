@@ -177,8 +177,8 @@ describe("the site's Worker", () => {
     try {
       const html = await (await get("/")).text();
       const projects = html.split('aria-label="Projects"')[1]?.split("</section>")[0];
-      expect(projects).toMatch(/outfitting\.jfa\.dev.*Outfitting Manager.*Updated on GitHub/s);
-      expect(projects).toMatch(/ui\.jfa\.dev.*Branding.*UI packages/s);
+      expect(projects).toMatch(/Outfitting Manager.*Updated on GitHub.*outfitting\.jfa\.dev/s);
+      expect(projects).toMatch(/Branding.*UI packages.*ui\.jfa\.dev/s);
       const source = html.split('aria-label="Open source"')[1]?.split("</section>")[0];
       expect(source).not.toContain("github.com/jfalava/ui");
       expect(source).not.toContain("outfitting-manager");
