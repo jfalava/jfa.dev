@@ -15,6 +15,8 @@ import {
   playlists,
 } from "../src/playlists/catalog.ts";
 import type { PlaylistTrack } from "../src/playlists/catalog.ts";
+import { scoreSpotifyMatch } from "../src/playlists/spotify-match.ts";
+import type { SpotifyTrack } from "../src/playlists/spotify-match.ts";
 
 /**
  * Writes each playlist's tracks to `public/playlists/<id>.json`, from Apple Music with links
@@ -106,18 +108,6 @@ function parseTracks(root: SerializedRoot): ReadonlyArray<AppleTrack> {
     url: t.contentDescriptor.url,
     artwork: t.artwork.dictionary.url.replace("{w}x{h}bb.{f}", COVER_SIZE),
   }));
-}
-
-function spotifyNorm(value: string): string {
-  const withoutParens = value.replaceAll(/\s*\([^)]*\)/g, "");
-  const withoutBrackets = withoutParens.replaceAll(/\s*\[[^\]]*\]/g, "");
-  return withoutBrackets
-    .toLowerCase()
-    .normalize("NFD")
-    .replaceAll(/\p{Diacritic}/gu, "")
-    .replaceAll(/[-‐‑‒–—―]+/gu, " ")
-    .trim()
-    .replaceAll(/\s+/gu, " ");
 }
 
 // --- Anonymous Web-Player flow (no app creds, works greyed-out like open.spotify.com) ---
@@ -243,41 +233,13 @@ type PartnerSearchResult = {
       tracksV2?: {
         items: Array<{
           item?: {
-            data?: {
-              uri: string;
-              name: string;
-              artists?: { items: Array<{ profile?: { name?: string } }> };
-            };
+            data?: SpotifyTrack;
           };
         }>;
       };
     };
   };
 } | null;
-
-function spotifyBaseTitle(value: string): string {
-  // "How Soon Is Now - Dirty South Remix" -> "How Soon Is Now"
-  const dash = value.split(/\s-\s/)[0] ?? value;
-  return dash.trim();
-}
-
-function scoreSpotifyMatch(wantTitle: string, wantStripped: string, gotName: string): number {
-  const got = spotifyNorm(gotName);
-  const gotBase = spotifyNorm(spotifyBaseTitle(gotName));
-  if (got === wantTitle || got === wantStripped) {
-    return 2;
-  }
-  if (gotBase === wantTitle || gotBase === wantStripped) {
-    return 1;
-  }
-  if (got.includes(wantTitle) || wantTitle.includes(got)) {
-    return 0;
-  }
-  if (gotBase.includes(wantTitle) || wantTitle.includes(gotBase)) {
-    return 0;
-  }
-  return -1;
-}
 
 async function enrichWithSpotify(
   tracks: ReadonlyArray<AppleTrack>,
@@ -345,8 +307,6 @@ async function enrichWithSpotify(
   const map = new Map<string, SpotifyMatch>();
   for (const t of tracks) {
     const strippedTitle = t.title.replaceAll(/\s*\([^)]*\)/g, "").trim();
-    const wantTitle = spotifyNorm(t.title);
-    const wantStripped = spotifyNorm(strippedTitle);
     const candidates = Array.from(
       new Set(
         [`${t.title} ${t.artist}`, `${strippedTitle} ${t.artist}`, t.title, strippedTitle].flatMap(
@@ -379,7 +339,7 @@ async function enrichWithSpotify(
           if (!data?.uri || !data?.name) {
             continue;
           }
-          const score = scoreSpotifyMatch(wantTitle, wantStripped, data.name);
+          const score = scoreSpotifyMatch(t, data);
           if (score < 0) {
             continue;
           }
