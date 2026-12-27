@@ -357,7 +357,11 @@
     @apply min-w-0 content-start gap-1 text-xs;
   }
   .canvas-field :is(input, select):not([type="color"]) {
-    @apply h-control-sm rounded-md px-2 text-[0.8125rem];
+    @apply h-control-sm rounded-md pl-2 text-[0.8125rem];
+  }
+  /* A select keeps the room ui-look leaves on its right for the arrow. */
+  .canvas-field input:not([type="color"]) {
+    @apply pr-2;
   }
   .canvas-color {
     @apply flex gap-1;
