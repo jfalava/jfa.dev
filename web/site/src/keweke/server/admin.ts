@@ -14,7 +14,7 @@ export const isAdmin = async (request: Request, env: Cloudflare.Env): Promise<bo
   try {
     return await verifyLiveAccessAssertion(assertion, { teamDomain, aud });
   } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this says why the owner was kept out.
+    // Workers Logs collects console output; this says why the owner was kept out.
     console.error("Access could not be asked for its keys", error);
     return false;
   }

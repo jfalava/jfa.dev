@@ -84,7 +84,7 @@ export const readRepositories = async (
     );
     return repositories;
   } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this records why the API returned its fallback.
+    // Workers Logs collects console output; this records why the API returned its fallback.
     console.warn("The GitHub repositories could not be read", error);
     return fallback;
   }

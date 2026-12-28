@@ -1,5 +1,4 @@
 #!/usr/bin/env bun
-// oxlint-disable no-console -- CLI script: progress and failures are reported on stdout/stderr.
 import { createHmac, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";

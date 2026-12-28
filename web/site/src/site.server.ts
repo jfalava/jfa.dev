@@ -90,7 +90,7 @@ const page = async (
   const sharedList =
     route._tag === "KewekeList"
       ? await readSharedList(route.params.address, locale).catch((error: unknown) => {
-          // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; the page goes out without the list's name.
+          // Workers Logs collects console output; the page goes out without the list's name.
           console.error("The shared list could not be read", error);
           return null;
         })
@@ -127,7 +127,7 @@ const page = async (
     Effect.runPromise,
   );
   for (const failure of rendered.failures) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this records each failure of a server-rendered page.
+    // Workers Logs collects console output; this records each failure of a server-rendered page.
     console.error("The page failed to render", failure);
   }
   return new Response(HtmlServer.document(await template(env, url), rendered), {

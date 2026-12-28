@@ -136,14 +136,12 @@ describe("Secrets Store ownership", () => {
     "PlaylistsLastfmApiKey",
     "PlaylistsLastfmUser",
   ])("refuses to orphan the previously managed %s", async (resource) => {
-    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(compile("production", [resource])).rejects.toThrow(
       "Secrets Store migration required for jfa-dev/production",
     );
   });
 
   test("checks the actual Alchemy stage, not the normalized development stage", async () => {
-    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(
       compile("preview-42", ["PlaylistsLastfmUser"]),
     ).rejects.toThrow(
@@ -152,7 +150,6 @@ describe("Secrets Store ownership", () => {
   });
 
   test("does not treat a state backend failure as completed migration", async () => {
-    // oxlint-disable-next-line typescript/await-thenable -- bun-types types `rejects` matchers as void, but Bun returns a Promise that must be awaited
     await expect(compile("production", [], true)).rejects.toThrow(
       "state unavailable",
     );

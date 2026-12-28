@@ -279,7 +279,7 @@ export const answerKeweke = async (
   try {
     return await endpoint(request, env);
   } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; the browser is told only that the call failed.
+    // Workers Logs collects console output; the browser is told only that the call failed.
     console.error(`Keweke could not answer ${path}`, error);
     return new Response("Internal error", { status: 500 });
   }

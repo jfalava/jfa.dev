@@ -246,7 +246,7 @@ export class KewekeUserDirectory extends DurableObject {
       await this.unregisterFromDirectory(userId);
       return { status: "deleted" };
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the failure behind the "failed" result
+      // Workers Logs record the failure behind the "failed" result
       console.error("Keweke remote account deletion failed", {
         error,
         userId,
@@ -795,7 +795,7 @@ export class KewekeUserDirectory extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").registerUser(userId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
+      // Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory user registration failed", { error, userId });
     }
   }
@@ -804,7 +804,7 @@ export class KewekeUserDirectory extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").unregisterUser(userId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
+      // Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory user removal failed", { error, userId });
     }
   }

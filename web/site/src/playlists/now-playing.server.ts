@@ -118,7 +118,7 @@ export const readNowPlaying = async (
       latest.listened_at !== undefined && readAt - latest.listened_at * 1000 <= GRACE_MS;
     return { status: isFresh ? "playing" : "recent", track: toTrack(latest, tracks), readAt };
   } catch (error) {
-    // oxlint-disable-next-line eslint/no-console -- Workers Logs collects console output; this records why the page shows no track.
+    // Workers Logs collects console output; this records why the page shows no track.
     console.warn("What is playing could not be read", error);
     return { status: "unavailable", track: null, readAt };
   }

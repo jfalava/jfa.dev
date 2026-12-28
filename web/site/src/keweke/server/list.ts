@@ -295,7 +295,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").releaseAlias(normalizedListId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort alias release failure this method swallows
+      // Workers Logs record the best-effort alias release failure this method swallows
       console.error("Keweke directory alias removal failed", {
         error,
         listId: normalizedListId,
@@ -467,7 +467,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").registerList(listId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
+      // Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory list registration failed", { error, listId });
     }
   }
@@ -476,7 +476,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_ALIASES.getByName("directory").unregisterList(listId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort directory failure this method swallows
+      // Workers Logs record the best-effort directory failure this method swallows
       console.error("Keweke directory list removal failed", { error, listId });
     }
   }
@@ -489,7 +489,7 @@ export class KewekeList extends DurableObject {
     try {
       await this.env.KEWEKE_USERS.getByName(userId).recordListTouched(listId);
     } catch (error) {
-      // oxlint-disable-next-line no-console -- Workers Logs record the best-effort index failure this method swallows
+      // Workers Logs record the best-effort index failure this method swallows
       console.error("Keweke list touch index update failed", { error, listId, userId });
     }
   }
