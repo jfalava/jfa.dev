@@ -25,8 +25,6 @@
 
   .site {
     @apply isolate grid h-dvh grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-background text-foreground;
-    --muted-foreground: color-mix(in oklab, var(--jfa-muted-foreground) 80%, var(--foreground));
-    --faint: var(--jfa-muted-foreground);
   }
   /* Let the theme's ground tint the grain once, behind all tabs and panes. */
   .site-ground {
@@ -67,7 +65,7 @@
   }
   /* The chosen segment is the ground's own purple, so a row of them needs a tray to show on. */
   .site-segments {
-    @apply flex w-fit flex-wrap gap-0.5 rounded-lg border border-border bg-surface p-0.75;
+    @apply flex w-fit flex-wrap gap-0.5 rounded-lg border border-border bg-surface p-0.75 inset-shadow-sunk;
   }
 
   /* HOME */
@@ -83,6 +81,9 @@
     .home-projects {
       grid-area: 1 / 2 / span 2;
     }
+  }
+  .home :is(h1, h2, summary strong) {
+    @apply text-heading;
   }
   .home h1 {
     @apply text-[clamp(1.875rem,4.6cqw,3.75rem)] leading-[1.1] font-normal tracking-tight text-balance;
@@ -233,7 +234,7 @@
     @apply hover:bg-surface;
   }
   .playlist-tracks .playlist-playing {
-    @apply bg-[#4ade80]/10 hover:bg-[#4ade80]/15;
+    @apply bg-success/10 hover:bg-success/15;
   }
   .playlist-tracks .playlist-wide {
     @apply w-3/10 max-w-0 truncate text-muted-foreground @max-3xl:hidden;
@@ -638,7 +639,7 @@
   }
   /* As ui-look draws a button on a card. */
   :is(.site-dialog, .keweke-banner) .ui-button:not([data-variant]) {
-    @apply bg-background inset-ring inset-ring-border hover:bg-raised;
+    @apply bg-background hover:bg-raised;
   }
 }
 

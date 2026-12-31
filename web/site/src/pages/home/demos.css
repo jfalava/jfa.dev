@@ -59,7 +59,7 @@
     }
   }
   /* The same arrow as ui-look's selects: the browser's own sits on the edge, whatever the padding. */
-  .home-projects :is(.demo, .manifold) select {
+  .home-projects .manifold select {
     appearance: none;
     padding-right: 1.75rem;
     background-image: var(--control-chevron);
@@ -68,10 +68,9 @@
     background-repeat: no-repeat;
   }
   .home-projects .demo {
-    --ink: #37263c;
-    --paper: #f7eee1;
-    --spot: #662e62;
-    color-scheme: light;
+    --ink: var(--foreground);
+    --paper: var(--surface);
+    --spot: var(--primary);
     color: var(--ink);
     background: var(--paper);
     border-radius: 14px;
@@ -79,7 +78,7 @@
     font-size: 0.9rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
-    box-shadow: 0 0 0 1px #44284126;
+    box-shadow: 0 0 0 1px var(--border);
     .demo-pad {
       display: grid;
       gap: 12px;
@@ -102,15 +101,33 @@
       background: none;
       border-color: transparent;
     }
+    /* Branding uses ui-look's fields and buttons. The other demos have their own palettes. */
+    &:where(:not(.poster)) {
+      color-scheme: light;
+      box-shadow: 0 0 0 1px #44284126;
+      :where(button, input:not([type]), textarea) {
+        border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+        border-radius: 7px;
+        padding: 6px 10px;
+        background: var(--paper);
+        color: inherit;
+        caret-color: currentColor;
+      }
+      button {
+        font-weight: 550;
+      }
+      button:hover:enabled {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+      :is(.action, [aria-pressed="true"]) {
+        color: var(--paper);
+        background: var(--spot);
+        border-color: transparent;
+      }
+    }
     :where(button, a, input:not([type]), select, textarea) {
       min-width: 0;
       min-height: 36px;
-      border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-      border-radius: 7px;
-      padding: 6px 10px;
-      background: var(--paper);
-      color: inherit;
-      caret-color: currentColor;
     }
     :is(input:not([type]), select) {
       flex: 1 1 8rem;
@@ -119,14 +136,6 @@
     :where(button, select, a, input[type]) {
       cursor: pointer;
     }
-    :is(button, a) {
-      font-weight: 550;
-      text-decoration: none;
-    }
-    :is(button:not(.poster-inks button), select):hover:enabled,
-    a:hover {
-      box-shadow: inset 0 0 0 1px currentColor;
-    }
     :focus-visible {
       outline: 2px solid var(--spot);
       outline-offset: 2px;
@@ -134,11 +143,6 @@
     :disabled {
       opacity: 0.55;
       cursor: default;
-    }
-    :is(.action, a, [aria-pressed="true"]) {
-      color: var(--paper);
-      background: var(--spot);
-      border-color: transparent;
     }
     input {
       accent-color: var(--spot);
