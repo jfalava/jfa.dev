@@ -437,7 +437,7 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
   return Sidebar(h, {
     brand: h.a
       .attrs({ href: "/", "aria-label": "jfa.dev" })
-      .class("font-sans text-lg font-bold tracking-tight")
+      .class("font-sans text-lg font-bold tracking-tight text-heading")
       .children(h.span.children("jfa.dev")),
     navLabel: "Navigation",
     home: sections.slice(0, 1).map(link),

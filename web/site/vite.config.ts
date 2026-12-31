@@ -48,6 +48,7 @@ export default defineConfig({
     sitemap(),
     shareCards({
       site: { url: ORIGIN, name: "JFA.dev", byline: false },
+      night: true,
       pages: () => [...cards],
     }),
     pwaManifest({

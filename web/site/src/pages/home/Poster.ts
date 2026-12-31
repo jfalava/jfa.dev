@@ -139,7 +139,7 @@ export const Poster = Html.component({
         .attrs({ width: "1520", height: "800", "aria-label": `Poster: ${m.title}` })
         .onMount(Print(m)),
       h.div.class("demo-pad").children(
-        h.div.class("demo-row").children(
+        h.div.class("demo-row ui-field").children(
           h.input
             .attrs({ "aria-label": "Poster title", maxlength: "28" })
             .value(m.title)
@@ -185,9 +185,10 @@ export const Poster = Html.component({
                 .on("click", Edit.Ink({ palette })),
             ),
           ),
-          h.button.on("click", Edit.Remix()).children("Remix"),
+          h.button.class("ui-button").on("click", Edit.Remix()).children("Remix"),
           h.a
-            .attrs({ download: "jfa-poster.png", href: "#" })
+            .class("ui-button")
+            .attrs({ download: "jfa-poster.png", href: "#", "data-variant": "primary" })
             .onMount(Save())
             .children("Save PNG ↓"),
         ),
