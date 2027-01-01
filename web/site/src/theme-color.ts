@@ -7,7 +7,7 @@ export const startThemeColor = () => {
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   const paint = () => {
     for (const meta of metas) {
-      meta.content = root.dataset["mode"] === "dark" ? "#1f1f2a" : "#e5d3b2";
+      meta.content = root.dataset["mode"] === "dark" ? "#1f1f2a" : "#efe2c9";
     }
   };
   paint();

@@ -1,6 +1,5 @@
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
-import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import ComputerIcon from "@hugeicons/core-free-icons/ComputerIcon";
 import GithubIcon from "@hugeicons/core-free-icons/GithubIcon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
@@ -425,15 +424,7 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
         rel: "noopener noreferrer",
         "aria-label": `${label} (opens in a new tab)`,
       })
-      .children(
-        h.span
-          .class("ui-side-label")
-          .children(
-            Icon(h, icon),
-            h.span.children(label),
-            h.span.class("ml-auto shrink-0 text-faint").children(Icon(h, ArrowUpRight01Icon)),
-          ),
-      );
+      .children(SidebarLabel(h, icon, label));
   return Sidebar(h, {
     brand: h.a
       .attrs({ href: "/", "aria-label": "jfa.dev" })
