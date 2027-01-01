@@ -11,7 +11,7 @@
     ],
     "catalogs": {
       "backend": {
-        "hono": "5.0.6",
+        "hono": "5.0.7",
         "fuse.js": "7.5.0",
         "fastest-levenshtein": "1.0.16",
         "pluralize": "8.0.0"
@@ -22,11 +22,11 @@
       },
       "build": {
         "@cloudflare/oxlint-config": "0.4.0",
-        "@effect/tsgo": "0.80.0",
+        "@effect/tsgo": "0.81.1",
         "@jfalava/ts-standard": "0.8.0",
-        "@oxlint/plugins": "1.99.0",
+        "@oxlint/plugins": "1.100.0",
         "oxfmt": "0.84.0",
-        "oxlint": "1.99.0",
+        "oxlint": "1.100.0",
         "tsrs": "7.1.0",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
         "vite-plus": "1.12.0",
@@ -38,9 +38,9 @@
       "iac": {
         "alchemy": "2.0.0-beta.88",
         "@alchemy.run/cloudflare": "2.0.0-beta.88",
-        "effect": "4.2.2",
-        "@effect/platform-bun": "4.2.2",
-        "@effect/platform-node": "4.2.2"
+        "effect": "4.2.3",
+        "@effect/platform-bun": "4.2.3",
+        "@effect/platform-node": "4.2.3"
       },
       "styling": {
         "@tailwindcss/vite": "4.3.5",
@@ -49,7 +49,7 @@
       "types": {
         "bun-types": "1.5.0",
         "@types/node": "26.6.12",
-        "@cloudflare/workers-types": "5.20261223.1"
+        "@cloudflare/workers-types": "5.20261229.1"
       }
     }
   },
@@ -81,8 +81,5 @@
     "oxlint": "catalog:build",
     "tsrs": "catalog:build"
   },
-  "packageManager": "bun@1.5.0",
-  "patchedDependencies": {
-    "effect@4.2.2": "patches/effect@4.2.2.patch"
-  }
+  "packageManager": "bun@1.5.0"
 }
