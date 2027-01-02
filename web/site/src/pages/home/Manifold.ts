@@ -450,36 +450,23 @@ export const Manifold = Html.component({
               e.history.map((event) => h.small.children(event)),
             ),
           );
-    return h.div
-      .class(`manifold ${cover}`)
-      .attr("data-view", m.admin ? "admin" : "plugin")
-      .children(
-        h.p.children("Finish a chapter in Paperback, then check the registry."),
-        SectionTabs(h, {
-          label: "Manifold view",
-          current: m.admin ? "admin" : "plugin",
-          buttons: [
-            { id: "plugin", label: "Paperback", onSelect: Message.Switched({ admin: false }) },
-            { id: "admin", label: "Admin registry", onSelect: Message.Switched({ admin: true }) },
-          ],
-        }),
-        h.div
-          .class("mf-panes")
-          .children(
-            h.div
-              .class("mf-plugin")
-              .children(h.h4.children("Paperback"), h.div.class("mf-phone").children(paperback())),
-            h.div
-              .class("mf-admin")
-              .children(
-                h.h4.children("Admin registry"),
-                h.div.class("mf-entry").children(registry()),
-              ),
-          ),
-        row(
-          h.small.children("Sample data · No accounts connected"),
-          button("Reset demo", Message.Reset()),
-        ),
-      );
+    return h.div.class(`manifold ${cover}`).children(
+      h.p.children("Finish a chapter in Paperback, then check the registry."),
+      SectionTabs(h, {
+        label: "Manifold view",
+        current: m.admin ? "admin" : "plugin",
+        buttons: [
+          { id: "plugin", label: "Paperback", onSelect: Message.Switched({ admin: false }) },
+          { id: "admin", label: "Admin registry", onSelect: Message.Switched({ admin: true }) },
+        ],
+      }),
+      m.admin
+        ? h.div.class("mf-entry").children(registry())
+        : h.div.class("mf-phone").children(paperback()),
+      row(
+        h.small.children("Sample data · No accounts connected"),
+        button("Reset demo", Message.Reset()),
+      ),
+    );
   },
 });

@@ -67,6 +67,11 @@
     background-size: 1rem;
     background-repeat: no-repeat;
   }
+  .home-projects .clanka {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .home-projects .demo {
     --ink: var(--foreground);
     --paper: var(--surface);
@@ -287,6 +292,32 @@
           padding-inline: 4px;
           font-size: 0.85rem;
         }
+      }
+    }
+    &.flight {
+      --ink: #143b48;
+      --paper: #f9ffff;
+      --spot: #116568;
+      background: linear-gradient(135deg, #cde8fb, #dcf6ea);
+    }
+    .flight-route {
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--paper);
+      font: 0.8rem var(--jfa-font-mono);
+    }
+    .flight-memory {
+      background: var(--paper);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--spot);
+      p {
+        border-top: 1px dashed #88b9ba;
+        margin-top: 8px;
+        padding-top: 8px;
+        color: var(--ink);
+        font: 1.2rem/1.35 var(--font-serif);
       }
     }
     &.sol {
