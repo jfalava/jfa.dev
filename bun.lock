@@ -87,7 +87,7 @@
       "devDependencies": {
         "@cloudflare/vitest-plugin": "catalog:cloudflare",
         "@cloudflare/workers-types": "catalog:types",
-        "@jfalava/ui-brand": "0.6.4",
+        "@jfalava/ui-brand": "0.6.5",
         "@oxlint/plugins": "catalog:build",
         "@tailwindcss/vite": "catalog:styling",
         "@types/node": "catalog:types",
@@ -363,7 +363,7 @@
 
     "@jfalava/ts-standard": ["@jfalava/ts-standard@0.8.0", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-ZCxkPFTxrRaCC+vn/60gjPDYQ9HiosSivzV9NrDrfGpdOVlJofu+6MHPBNJVVxvTnE8H2IHBTLVJd29mY8TF5w=="],
 
-    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.4", "", {}, "sha512-mQHFHOaMxdWqkkGOpquj2rBrMlkuItKD9mzjKJKqTSpkhv/mOJuxMzk8Bm9lL2ioZn825xAuJFXBTzOEHGxqDQ=="],
+    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.5", "", {}, "sha512-leeO4NrxbXRCeVEyhBtCwjpYJfHZMayMfLSIcCnYUccG7BMMeiuMZv+wRQR84qGWt4FBUMoQZMlWf9LEE/gglA=="],
 
     "@jfalava/ui-effect-ui": ["@jfalava/ui-effect-ui@0.25.0", "", { "dependencies": { "@hugeicons/core-free-icons": "4.5.2", "@tanstack/hotkeys": "1.1.0", "marked": "18.4.5" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-62sWeOHJ+/vT2U8wB4CPwijGJYV/gHkhegN29c12trg1eoZB5eZXszciW768NIvCdZW8Ufr+6IIPBS4KrnqzJw=="],
 

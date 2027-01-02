@@ -101,8 +101,8 @@
       background: none;
       border-color: transparent;
     }
-    /* Branding uses ui-look's fields and buttons. The other demos have their own palettes. */
-    &:where(:not(.poster)) {
+    /* Branding uses ui-look's buttons. The other demos have their own palettes. */
+    &:where(:not(.atlas)) {
       color-scheme: light;
       box-shadow: 0 0 0 1px #44284126;
       :where(button, input:not([type]), textarea) {
@@ -193,6 +193,101 @@
       border: solid currentColor;
       border-width: 0 0 2px 2px;
       transform: rotate(-45deg);
+    }
+    &.atlas {
+      .demo-pad {
+        padding: clamp(10px, 3cqw, 16px);
+        gap: 10px;
+      }
+      .atlas-picker {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: center;
+        gap: clamp(2px, 1cqw, 6px);
+      }
+      .atlas-all {
+        grid-area: 1 / 7;
+        font-size: clamp(0.75rem, 3.5cqw, 0.9rem);
+        color: var(--primary);
+        font-weight: 600;
+      }
+      .atlas-grid {
+        display: contents;
+      }
+      .atlas-grid button:not([hidden]) {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        max-width: 58px;
+        justify-self: center;
+        padding: 4px;
+        border-radius: 50%;
+      }
+      .atlas-grid button[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 2px var(--primary);
+      }
+      .studio-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .studio-actions button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        padding-inline: clamp(6px, 2.5cqw, 16px);
+        border-radius: 7px;
+        font-weight: 550;
+      }
+      .studio-actions button svg {
+        color: inherit;
+      }
+      .studio-actions button[aria-expanded="true"] {
+        color: var(--primary);
+        background: var(--accent);
+      }
+      .atlas-grid button:hover,
+      .studio-actions button[aria-expanded="false"]:hover {
+        background: var(--muted);
+      }
+      .atlas-all:hover {
+        text-decoration: underline;
+      }
+      .studio-editor,
+      .studio-download {
+        display: none;
+        gap: 12px;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+      }
+      &[data-panel="customize"] .studio-editor,
+      &[data-panel="download"] .studio-download {
+        display: grid;
+      }
+      .studio-download strong {
+        flex: 1;
+        margin-right: auto;
+        font: 600 1.05rem/1.2 var(--font-serif);
+      }
+      .studio-download a {
+        margin-left: 0;
+      }
+      .studio-download code {
+        font: 0.78rem/1.4 var(--jfa-font-mono);
+        color: var(--muted-foreground);
+        user-select: all;
+      }
+      @container (width < 23rem) {
+        .studio-actions button[aria-expanded] svg {
+          display: none;
+        }
+        .studio-actions button {
+          padding-inline: 4px;
+          font-size: 0.85rem;
+        }
+      }
     }
     &.sol {
       --ink: #522736;
@@ -359,10 +454,7 @@
       font-size: 0.8rem;
     }
     @container (width < 23rem) {
-      .poster-inks {
-        width: 100%;
-      }
-      &.poster .demo-row:first-child > * {
+      &.poster .ui-field > * {
         flex-basis: 100%;
       }
     }

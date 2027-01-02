@@ -68,6 +68,17 @@
     @apply flex w-fit flex-wrap gap-0.5 rounded-lg border border-border bg-surface p-0.75 inset-shadow-sunk;
   }
 
+  /* Only the contrasting edition is fetched. */
+  .atlas-mark {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    background: center / contain no-repeat var(--night);
+    @variant dark {
+      background-image: var(--day);
+    }
+  }
+
   /* HOME */
   .home {
     @apply mx-auto grid w-[88%] max-w-[36rem] items-start gap-10 py-[clamp(2rem,5cqw,5rem)];

@@ -35,7 +35,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:cloudflare",
     "@cloudflare/workers-types": "catalog:types",
-    "@jfalava/ui-brand": "0.6.4",
+    "@jfalava/ui-brand": "0.6.5",
     "@oxlint/plugins": "catalog:build",
     "@tailwindcss/vite": "catalog:styling",
     "@types/node": "catalog:types",
