@@ -6,6 +6,7 @@ import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 import { GetNowPlaying, GetPlaylist } from "../data.ts";
+import { SiteFooter } from "../Footer.ts";
 import { DEFAULT_PLAYLIST, PlaylistId, appleMusicUrl, playlists } from "../playlists/catalog.ts";
 import type { PlaylistTrack } from "../playlists/catalog.ts";
 import { findPlayed } from "../playlists/now-playing.ts";
@@ -233,7 +234,7 @@ export const PlaylistsPage = Html.component({
       // Keyed, so another playlist starts at its first track.
       h.div
         .key(shown)
-        .class("flex min-h-0 flex-1 flex-col")
+        .class("site-scroll")
         .children(
           Ledger<PlaylistTrack, PlaylistsMessage, string>(h, {
             label,
@@ -244,8 +245,9 @@ export const PlaylistsPage = Html.component({
             empty: AsyncResult.isFailure(playlist)
               ? "This playlist didn’t load. Reload to try again."
               : "Loading…",
-            className: "playlist-tracks min-h-0 flex-1 overflow-auto",
+            className: "playlist-tracks",
           }),
+          SiteFooter(h),
         ),
     );
   },

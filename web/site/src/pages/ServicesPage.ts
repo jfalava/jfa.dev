@@ -6,6 +6,7 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
+import { SiteFooter } from "../Footer.ts";
 import { SiteRoute, hrefOf } from "../routes.ts";
 import { ServiceProvider, UNAVAILABLE, providerLabels } from "../services/catalog.ts";
 import type { ServiceMapping } from "../services/catalog.ts";
@@ -106,23 +107,26 @@ export const ServicesPage = Html.component({
           provider !== undefined && chip("provider", providerLabels[provider]),
           category !== undefined && chip("category", category),
         ),
-      Ledger<ServiceMapping, ServicesMessage, string>(h, {
-        label: "Equivalent services by provider",
-        columns: columnsFor(h, only === undefined ? providerOrder : [only]),
-        onReorderColumns:
-          only === undefined
-            ? (from, to) => {
-                // Category's column comes before the providers'.
-                const order = [...providerOrder];
-                order.splice(to - 1, 0, ...order.splice(from - 1, 1));
-                return ServicesMessage.MovedProvider({ order });
-              }
-            : undefined,
-        rows,
-        rowId: rowIdOf,
-        empty: "No service matches this search.",
-        className: "services-table min-h-0 flex-1 overflow-auto",
-      }),
+      h.div.class("site-scroll").children(
+        Ledger<ServiceMapping, ServicesMessage, string>(h, {
+          label: "Equivalent services by provider",
+          columns: columnsFor(h, only === undefined ? providerOrder : [only]),
+          onReorderColumns:
+            only === undefined
+              ? (from, to) => {
+                  // Category's column comes before the providers'.
+                  const order = [...providerOrder];
+                  order.splice(to - 1, 0, ...order.splice(from - 1, 1));
+                  return ServicesMessage.MovedProvider({ order });
+                }
+              : undefined,
+          rows,
+          rowId: rowIdOf,
+          empty: "No service matches this search.",
+          className: "services-table",
+        }),
+        SiteFooter(h),
+      ),
     );
   },
 });

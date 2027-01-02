@@ -13,6 +13,7 @@ import type { View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { ToastProvider } from "effect/ui/kit";
 
+import { SiteFooter } from "../Footer.ts";
 import { PairingStatus } from "../keweke/api.ts";
 import { watchPerson } from "../keweke/commands.ts";
 import { Person, usernameOf } from "../keweke/model.ts";
@@ -579,7 +580,7 @@ export const KewekeUserPage = Html.component({
       const t = texts[locale];
       const { person } = model;
       if (person === undefined) {
-        return h.div.class("h-full").attr("lang", locale);
+        return h.div.class("h-full overflow-y-auto").attr("lang", locale).children(SiteFooter(h));
       }
       const isRemote = person?.isRemote === true;
       return h.div
@@ -635,6 +636,7 @@ export const KewekeUserPage = Html.component({
                 ]),
               questionView(h, t, model, scope),
             ),
+          SiteFooter(h),
         );
     },
   })

@@ -9,6 +9,7 @@ import { Command, Component, Subscription, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { ToastProvider } from "effect/ui/kit";
 
+import { SiteFooter } from "../Footer.ts";
 import {
   CreateList,
   RemoveList,
@@ -316,21 +317,24 @@ export const KewekeListsPage = Html.component({
                   person?.username ?? t.lists.user,
                 ),
             ),
-          Ledger<SavedList, ListsMessage, string>(h, {
-            label: t.lists.title,
-            columns: columnsFor(h, t, all),
-            rows: search(all, text),
-            rowId: (list) => list.id,
-            empty:
-              lists === undefined
-                ? t.lists.loading
-                : lists === null
-                  ? t.lists.blocked
-                  : lists.length === 0
-                    ? t.lists.none
-                    : t.lists.noMatch,
-            className: "canvas-list min-h-0 flex-1 overflow-auto",
-          }),
+          h.div.class("site-scroll").children(
+            Ledger<SavedList, ListsMessage, string>(h, {
+              label: t.lists.title,
+              columns: columnsFor(h, t, all),
+              rows: search(all, text),
+              rowId: (list) => list.id,
+              empty:
+                lists === undefined
+                  ? t.lists.loading
+                  : lists === null
+                    ? t.lists.blocked
+                    : lists.length === 0
+                      ? t.lists.none
+                      : t.lists.noMatch,
+              className: "canvas-list",
+            }),
+            SiteFooter(h),
+          ),
           confirmView(h, t, deleting),
         );
     },
