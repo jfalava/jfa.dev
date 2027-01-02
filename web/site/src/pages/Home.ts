@@ -11,7 +11,7 @@ import type { RepositoryLink } from "../data.ts";
 import { Atlas } from "./home/Atlas.ts";
 import { Fleet } from "./home/Fleet.ts";
 import { Manifold } from "./home/Manifold.ts";
-import { Companion, Memory } from "./home/Memory.ts";
+import { Clanka, Memory } from "./home/Memory.ts";
 
 const projects = [
   {
@@ -24,7 +24,7 @@ const projects = [
     name: "Clanka",
     url: "https://clanka.jfa.dev/",
     repository: "clanka",
-    demo: Companion,
+    demo: Clanka,
   },
   {
     name: "Machine Memory",

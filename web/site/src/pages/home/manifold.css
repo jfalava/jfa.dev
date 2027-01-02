@@ -59,34 +59,6 @@
       flex: none;
       color: var(--primary);
     }
-    .mf-panes {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-    }
-    .mf-panes > div > h4 {
-      margin-bottom: 8px;
-    }
-    @container (width < 34rem) {
-      .mf-panes > div > h4,
-      &[data-view="admin"] .mf-plugin,
-      &[data-view="plugin"] .mf-admin {
-        display: none;
-      }
-    }
-    @container (width >= 34rem) {
-      > .ui-section-tabs {
-        display: none;
-      }
-      .mf-panes {
-        grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
-      }
-      .mf-panes > div {
-        display: grid;
-        grid-template-rows: auto 1fr;
-        min-width: 0;
-      }
-    }
     .mf-phone {
       color-scheme: dark;
       --dim: #c1bfc8;
