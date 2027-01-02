@@ -85,7 +85,7 @@ const Message = UiSchema.TaggedEnum({
 const defaults = { screen: "detail" as const, browse: false, matching: "", notice: "" };
 const initial = () => ({
   ...defaults,
-  admin: false,
+  admin: true,
   filter: "",
   index: 0,
   reading: 0,
@@ -451,13 +451,15 @@ export const Manifold = Html.component({
             ),
           );
     return h.div.class(`manifold ${cover}`).children(
-      h.p.children("Finish a chapter in Paperback, then check the registry."),
+      h.p.children(
+        "A personal manga registry. Finish a chapter in Paperback, then check the registry.",
+      ),
       SectionTabs(h, {
         label: "Manifold view",
         current: m.admin ? "admin" : "plugin",
         buttons: [
+          { id: "admin", label: "Registry", onSelect: Message.Switched({ admin: true }) },
           { id: "plugin", label: "Paperback", onSelect: Message.Switched({ admin: false }) },
-          { id: "admin", label: "Admin registry", onSelect: Message.Switched({ admin: true }) },
         ],
       }),
       m.admin
