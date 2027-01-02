@@ -21,6 +21,7 @@ import { Command, Component, Mount, Subscription, UiSchema } from "effect/ui";
 import { Html, HtmlFiles, HtmlSubscription } from "effect/ui/html";
 import { Dialog, FileDrop, ToastProvider } from "effect/ui/kit";
 
+import { SiteFooter } from "../Footer.ts";
 import {
   AddFont,
   AddImages,
@@ -346,11 +347,19 @@ const helpView = (h: H, isOpen: boolean) =>
 
 const noticeView = (h: H, title: string, detail: string) =>
   h.div
-    .class("canvas-notice")
+    .class("flex h-full min-h-0 flex-col")
     .children(
-      h.h1.children(title),
-      h.p.children(detail),
-      h.a.class("ui-button").attr("href", hrefOf(SiteRoute.Canvases())).children("All canvases"),
+      h.div
+        .class("canvas-notice min-h-0 flex-1")
+        .children(
+          h.h1.children(title),
+          h.p.children(detail),
+          h.a
+            .class("ui-button")
+            .attr("href", hrefOf(SiteRoute.Canvases()))
+            .children("All canvases"),
+        ),
+      SiteFooter(h),
     );
 
 export const CanvasPage = Html.component({
@@ -565,7 +574,12 @@ export const CanvasPage = Html.component({
           return noticeView(h, "This canvas didn’t load", "The browser’s storage can’t be read.");
         }
         if (editor === undefined || model.pane === null) {
-          return h.p.class("canvas-notice").children("Loading…");
+          return h.div
+            .class("flex h-full min-h-0 flex-col")
+            .children(
+              h.p.class("canvas-notice min-h-0 flex-1").children("Loading…"),
+              SiteFooter(h),
+            );
         }
         if (!isRoomy(model)) {
           return noticeView(

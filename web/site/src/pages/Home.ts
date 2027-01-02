@@ -7,6 +7,7 @@ import { Component, Mount } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import type { RepositoryLink } from "../data.ts";
+import { SiteFooter } from "../Footer.ts";
 
 import { Atlas } from "./home/Atlas.ts";
 import { Fleet } from "./home/Fleet.ts";
@@ -262,5 +263,6 @@ export const Home = <Message>(
                 ),
           ),
       ),
+    SiteFooter(h),
   );
 };

@@ -79,6 +79,22 @@
     }
   }
 
+  /* A page's own scroll area carries its content and the shared footer, so the footer scrolls
+   * with the table instead of staying over it. The ledger's horizontal scroll moves to the area,
+   * while its headings stick to the top of that same area. */
+  .site-scroll {
+    @apply min-h-0 flex-1 overflow-auto;
+  }
+  .site-scroll > .ui-ledger {
+    overflow: visible;
+  }
+  .site-scroll > .site-footer {
+    @apply sticky left-0;
+  }
+  .site-footer {
+    @apply px-4;
+  }
+
   /* HOME */
   .home {
     @apply mx-auto grid w-[88%] max-w-[36rem] items-start gap-10 py-[clamp(2rem,5cqw,5rem)];

@@ -10,6 +10,7 @@ import { Html, HtmlFiles } from "effect/ui/html";
 import { AlertDialog, ToastProvider } from "effect/ui/kit";
 
 import { GetCanvases } from "../data.ts";
+import { SiteFooter } from "../Footer.ts";
 import {
   CreateCanvas,
   DeleteCanvas,
@@ -244,18 +245,21 @@ export const CanvasesPage = Html.component({
                   : `${unreadable === 1 ? "One saved canvas" : `${unreadable} saved canvases`} can’t be read, and stay as they are.`,
               ),
           ),
-        Ledger<Canvas, CanvasesMessage, string>(h, {
-          label: "Canvases",
-          columns: columnsFor(h),
-          rows: found?.canvases ?? [],
-          rowId: (canvas) => canvas.id,
-          empty: AsyncResult.isFailure(result)
-            ? "The canvases can’t be read: the browser’s storage is blocked."
-            : found === undefined
-              ? "Loading…"
-              : "No canvases yet.",
-          className: "canvas-list min-h-0 flex-1 overflow-auto",
-        }),
+        h.div.class("site-scroll").children(
+          Ledger<Canvas, CanvasesMessage, string>(h, {
+            label: "Canvases",
+            columns: columnsFor(h),
+            rows: found?.canvases ?? [],
+            rowId: (canvas) => canvas.id,
+            empty: AsyncResult.isFailure(result)
+              ? "The canvases can’t be read: the browser’s storage is blocked."
+              : found === undefined
+                ? "Loading…"
+                : "No canvases yet.",
+            className: "canvas-list",
+          }),
+          SiteFooter(h),
+        ),
         confirmView(h, model.deleting),
       );
     },

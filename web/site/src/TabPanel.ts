@@ -3,6 +3,7 @@ import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 
 import { GetRepositories } from "./data.ts";
+import { SiteFooter } from "./Footer.ts";
 import { Locale } from "./keweke/text/locale.ts";
 import { Home } from "./pages/Home.ts";
 import { SiteRoute } from "./routes.ts";
@@ -120,10 +121,20 @@ export const TabPanel = Html.component({
         }),
       NotFound: () =>
         h.div
-          .class("grid h-full place-content-center justify-items-center gap-4 p-6 text-center")
+          .class("flex h-full min-h-0 flex-col")
           .children(
-            h.h1.class("text-lg font-semibold tracking-tight").children("Page not found"),
-            h.a.class("ui-button").attr("href", SiteRoute.print(SiteRoute.Home())).children("Home"),
+            h.div
+              .class(
+                "grid min-h-0 flex-1 place-content-center justify-items-center gap-4 p-6 text-center",
+              )
+              .children(
+                h.h1.class("text-lg font-semibold tracking-tight").children("Page not found"),
+                h.a
+                  .class("ui-button")
+                  .attr("href", SiteRoute.print(SiteRoute.Home()))
+                  .children("Home"),
+              ),
+            SiteFooter(h),
           ),
     });
   },

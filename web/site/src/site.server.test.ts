@@ -96,6 +96,27 @@ describe("the site's Worker", () => {
     expect(reads).toHaveLength(2);
   });
 
+  test("renders the brand signature once on every page", async () => {
+    const pages = [
+      ["/", 200],
+      ["/hyperscaler-services", 200],
+      ["/playlists", 200],
+      ["/opengraph", 200],
+      ["/keweke", 200],
+      ["/keweke/user", 200],
+      ["/keweke/01a2b49b-3d3f-7fce-a191-18e756439c71", 200],
+      ["/opengraph/01a2b49b-3d3f-7fce-a191-18e756439c71", 200],
+      ["/not-a-page", 404],
+    ] as const;
+    for (const [path, status] of pages) {
+      const response = await get(path);
+      const html = await response.text();
+      expect(response.status, path).toBe(status);
+      expect(html.match(/<jfa-signature\b/g) ?? [], path).toHaveLength(1);
+      expect(html, path).toContain('aria-label="Animate Jorge Fernando Álava’s signature"');
+    }
+  });
+
   test("renders every service without JavaScript", async () => {
     const response = await get("/hyperscaler-services");
     expect(response.status).toBe(200);

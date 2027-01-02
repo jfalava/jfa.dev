@@ -87,7 +87,7 @@
       "devDependencies": {
         "@cloudflare/vitest-plugin": "catalog:cloudflare",
         "@cloudflare/workers-types": "catalog:types",
-        "@jfalava/ui-brand": "0.6.5",
+        "@jfalava/ui-brand": "0.6.6",
         "@oxlint/plugins": "catalog:build",
         "@tailwindcss/vite": "catalog:styling",
         "@types/node": "catalog:types",
@@ -107,7 +107,7 @@
     "backend": {
       "fastest-levenshtein": "1.0.16",
       "fuse.js": "7.5.0",
-      "hono": "5.0.7",
+      "hono": "5.0.8",
       "pluralize": "8.0.0",
     },
     "build": {
@@ -363,7 +363,7 @@
 
     "@jfalava/ts-standard": ["@jfalava/ts-standard@0.8.0", "", { "peerDependencies": { "@oxlint/plugins": "^1.95.0" }, "bin": { "ts-standard": "src/cli.ts" } }, "sha512-ZCxkPFTxrRaCC+vn/60gjPDYQ9HiosSivzV9NrDrfGpdOVlJofu+6MHPBNJVVxvTnE8H2IHBTLVJd29mY8TF5w=="],
 
-    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.5", "", {}, "sha512-leeO4NrxbXRCeVEyhBtCwjpYJfHZMayMfLSIcCnYUccG7BMMeiuMZv+wRQR84qGWt4FBUMoQZMlWf9LEE/gglA=="],
+    "@jfalava/ui-brand": ["@jfalava/ui-brand@0.6.6", "", {}, "sha512-r3hMGX72BJ5G4zij2kulC76jyKNhV79W9dxqJp2b3ZaEREBGG9YEo6hxLzzlSoKRjdiE5U0yJb8mThQhNBLVEw=="],
 
     "@jfalava/ui-effect-ui": ["@jfalava/ui-effect-ui@0.25.0", "", { "dependencies": { "@hugeicons/core-free-icons": "4.5.2", "@tanstack/hotkeys": "1.1.0", "marked": "18.4.5" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-62sWeOHJ+/vT2U8wB4CPwijGJYV/gHkhegN29c12trg1eoZB5eZXszciW768NIvCdZW8Ufr+6IIPBS4KrnqzJw=="],
 
@@ -749,7 +749,7 @@
 
     "graceful-fs": ["graceful-fs@4.2.11", "", {}, "sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ=="],
 
-    "hono": ["hono@5.0.7", "", {}, "sha512-YZ0M/t5liB3gN9ik2qzVucEixBVRT/Yv3RL4WrQH+LHD1Bkxk3GKaHJ+eAj+4LtLq+2rA1Ce2tsaO2pNW3e5nQ=="],
+    "hono": ["hono@5.0.8", "", {}, "sha512-aqbUkZnz3AJIBk7bjIOivW3rsoYTgU0lQkP7u9HoPLu3z773Qtiiz93mZ7sd4fhYv/s84uubDV9m29fkLy/LVg=="],
 
     "html-encoding-sniffer": ["html-encoding-sniffer@4.0.0", "", { "dependencies": { "whatwg-encoding": "^3.1.1" } }, "sha512-Y22oTqIU4uuPgEemfz7NDJz6OeKf12Lsu+QC+s3BVpda64lTiMYCyGwg5ki4vFxkMwQdeZDl2adZoqUgdFuTgQ=="],
 

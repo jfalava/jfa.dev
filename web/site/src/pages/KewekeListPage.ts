@@ -10,6 +10,7 @@ import { Command, Component, Mount, Subscription, UiSchema } from "effect/ui";
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html";
 import { ToastProvider } from "effect/ui/kit";
 
+import { SiteFooter } from "../Footer.ts";
 import {
   AddItem,
   ChangeList,
@@ -350,11 +351,16 @@ const bannerView = (h: H, t: Text, { person }: ListModel, { role }: SavedList) =
 
 const noticeView = (h: H, t: Text, title: string, detail: string) =>
   h.div
-    .class("canvas-notice")
+    .class("flex h-full min-h-0 flex-col")
     .children(
-      h.h1.children(title),
-      detail !== "" && h.p.children(detail),
-      h.a.class("ui-button").attr("href", hrefOf(listsRoute)).children(t.lists.title),
+      h.div
+        .class("canvas-notice min-h-0 flex-1")
+        .children(
+          h.h1.children(title),
+          detail !== "" && h.p.children(detail),
+          h.a.class("ui-button").attr("href", hrefOf(listsRoute)).children(t.lists.title),
+        ),
+      SiteFooter(h),
     );
 
 const isInDialog = (model: ListModel) =>
@@ -843,7 +849,12 @@ export const KewekeListPage = Html.component({
           return noticeView(h, t, t.list.failedOpen, "");
         }
         if (state !== "open" || list === null) {
-          return h.p.class("canvas-notice").children(t.list.loading);
+          return h.div
+            .class("flex h-full min-h-0 flex-col")
+            .children(
+              h.p.class("canvas-notice min-h-0 flex-1").children(t.list.loading),
+              SiteFooter(h),
+            );
         }
         return h.div
           .class("keweke-list")
@@ -856,6 +867,7 @@ export const KewekeListPage = Html.component({
                 model.isSheet && h.p.class("keweke-sheet-note").children(t.sheet.about),
                 itemsView(h, t, context),
                 deletedView(h, t, context, locale),
+                SiteFooter(h),
               ),
             itemDialog(h, t, context),
             duplicateDialog(h, t, context),
