@@ -8,17 +8,17 @@ import type { Html } from "effect/ui/html";
 
 import type { RepositoryLink } from "../data.ts";
 
+import { Atlas } from "./home/Atlas.ts";
 import { Fleet } from "./home/Fleet.ts";
 import { Manifold } from "./home/Manifold.ts";
 import { Companion, Memory } from "./home/Memory.ts";
-import { Poster } from "./home/Poster.ts";
 
 const projects = [
   {
     name: "Branding",
     url: "https://ui.jfa.dev/",
     repository: "ui",
-    demo: Poster,
+    demo: Atlas,
   },
   {
     name: "Clanka",

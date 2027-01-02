@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync } from "node:fs";
+
+import { version } from "@jfalava/ui-brand/package.json";
 
 import { services } from "./services/services.ts";
 import { answerSite } from "./site.server.ts";
@@ -156,7 +159,28 @@ describe("the site's Worker", () => {
     expect(html).toContain("I write code,");
     expect(html).toContain('href="https://bsky.app/profile/jfalava.com"');
     expect(html.includes("data-rail")).toBe(false);
-    expect((await (await get("/")).text()).includes("data-rail")).toBe(true);
+    expect((await (await get("/")).text()).includes("data-rail")).toBe(false);
+    expect(
+      (await (await get("/", { cookie: "a=b; site-rail=collapsed" })).text()).includes("data-rail"),
+    ).toBe(true);
+  });
+
+  test("Home shows six marks up front and offers both editions of the full Atlas set", async () => {
+    const html = (await (await get("/")).text())
+      .split('class="atlas-picker"')[1]
+      ?.split("</details>")[0];
+    const brand = new URL(import.meta.resolve("@jfalava/ui-brand/package.json"));
+    const names = readdirSync(new URL("atlas/", brand)).filter((name) => name.endsWith(".svg"));
+    const grid = html?.split('aria-label="Poster mark"')[1]?.split("</div>")[0];
+    const marks = grid?.match(/<button\b[^>]*>/g) ?? [];
+    expect(marks.filter((tag) => !tag.includes(" hidden"))).toHaveLength(6);
+    expect(html).toContain(`Browse all ${names.length + 1} marks`);
+    expect(html).toContain('download="atlas-symbol-day.svg"');
+    expect(html).toContain('download="atlas-symbol-night.svg"');
+    for (const name of names) {
+      expect(html).toContain(`/${version}/day/atlas/${name}`);
+      expect(html).toContain(`/${version}/atlas/${name}`);
+    }
   });
 
   test("shows projects and open source on Home only, outside the sidebar", async () => {

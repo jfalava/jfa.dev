@@ -38,6 +38,7 @@ import type { View } from "effect/ui";
 import { Html, HtmlCommand, HtmlHead, HtmlSubscription } from "effect/ui/html";
 import { ListNavigation, ToastProvider } from "effect/ui/kit";
 
+import { atlasSymbol } from "./atlas.ts";
 import { RestoreTabs, SaveProviderOrder, SaveRail, SaveTabs, SaveTheme } from "./commands.ts";
 import { GetCanvases, ListName, watchListNames } from "./data.ts";
 import { Grainient } from "./grainient.ts";
@@ -429,7 +430,10 @@ const sidebarView = (h: Html.H<SiteMessage>, model: SiteModel) => {
     brand: h.a
       .attrs({ href: "/", "aria-label": "jfa.dev" })
       .class("font-sans text-lg font-bold tracking-tight text-heading")
-      .children(h.span.children("jfa.dev")),
+      .children(
+        h.span.class("atlas-mark size-8").attr("style", atlasSymbol.style),
+        h.span.children("jfa.dev"),
+      ),
     navLabel: "Navigation",
     home: sections.slice(0, 1).map(link),
     groups: [{ label: "Apps", items: apps.map(link) }],
